@@ -1,8 +1,9 @@
 "use client";
-import "../styles/App.scss";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/index.scss";
+// import "./globals.css"
 import "../styles/custom-bootstrap.scss";
+import "@/styles/App.scss"
 
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";

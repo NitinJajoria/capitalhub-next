@@ -7,8 +7,9 @@ import "./home.scss"; // ✅ Keeping SCSS global
 
 import Features from "@/components/WebsiteComponents/LandingPage/Features/Features";
 import LandingHero from "@/components/WebsiteComponents/LandingPage/LandingHero/LandingHero";
+import WhyChooseUsCard from "./HomeNew/Components/WhyChooseUs/WhyChooseUs";
 import { selectIsMobileApp } from "@/store/features/design/designSlice";
-// import { featuresData } from "../../constants/LandingPageFeatures";
+import featuresData  from "@/constants/LandingPageFeatures";
 
 const Home = () => {
   const isMobileApp = useSelector(selectIsMobileApp);
@@ -36,12 +37,12 @@ const Home = () => {
       {/* Why Choose Us */}
       <div className="container-fluid why_choose_us_container">
         <div className="container">
-          {/* <WhyChooseUsCard /> */}
+          <WhyChooseUsCard />
         </div>
       </div>
 
       {/* Features Section */}
-      {/* <div className="container-fluid m-0 p-0">
+      <div className="container-fluid m-0 p-0">
         <div className="container my-0 mx-auto px-xl-0 px-3 py-4">
           <Features dataObject={featuresData.onelink} btnClass="btn-purple" ltr={true} />
           <Features dataObject={featuresData.angel} btnClass="btn-green" ltr={false} />
@@ -50,7 +51,7 @@ const Home = () => {
           <Features dataObject={featuresData.manageInvestor} btnClass="btn-black" ltr={true} />
           <Features dataObject={featuresData.growthive} btnClass="btn-orange" ltr={false} />
         </div>
-      </div> */}
+      </div>
 
       
     </>
