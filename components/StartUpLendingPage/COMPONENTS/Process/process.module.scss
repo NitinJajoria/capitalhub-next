@@ -1,0 +1,65 @@
+.processContainer {
+  text-align: center;
+  padding: 2rem;
+  background-color: #050505;
+  color: white;
+
+  .title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+  }
+
+  .stepsContainer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.5rem;
+
+      .stepIcon {
+        background-color: #fd5901;
+        padding: 1rem;
+        border-radius: 50%;
+      }
+
+      .stepText {
+        font-size: 1.2rem;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .contentContainer {
+    margin-top: 3rem;
+
+    .contentSection {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 3rem;
+      flex-direction: row;
+
+      &.reverse {
+        flex-direction: row-reverse;
+      }
+
+      .textContent {
+        text-align: left;
+      }
+
+      .learnMore {
+        background: #fd5901;
+        padding: 10px 20px;
+        color: white;
+        border-radius: 5px;
+      }
+    }
+  }
+}

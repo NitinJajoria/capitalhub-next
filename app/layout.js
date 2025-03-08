@@ -1,15 +1,13 @@
 "use client";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/index.scss";
-// import "./globals.css"
 import "../styles/custom-bootstrap.scss";
-import "@/styles/App.scss"
-
-import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
+import "@/styles/App.scss";
+import Navbar2 from "@/components/Navbar/NavbarForSalesLanding/Navbar2";
+import Footer2 from "@/components/Footer/FooterForSalesLanding/Footer2";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Provider } from "react-redux";
-import { store } from "../store/features/store";
+import { store } from "@/store/features/store";
 
 export default function RootLayout({ children }) {
   return (
@@ -17,9 +15,9 @@ export default function RootLayout({ children }) {
       <body>
         <Provider store={store}>
           <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
-            <Navbar />
+            <Navbar2 />
             <main>{children}</main>
-            <Footer />
+            <Footer2 />
           </GoogleOAuthProvider>
         </Provider>
       </body>
