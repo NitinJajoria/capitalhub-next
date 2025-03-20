@@ -13,13 +13,13 @@ import styles from "./process.module.scss";
 
 // Step Data for Navigation
 const steps = [
-  { icon: CgProfile, text: "Create Profile", img: "/images/steps/1.png", className: "step1" },
-  { icon: LuLink, text: "Create OneLink", img: "/images/steps/2.png", className: "step2" },
-  { icon: GiTakeMyMoney, text: "Investors", img: "/images/steps/3.png", className: "step3" },
-  { icon: FaShareAlt, text: "Share OneLink", img: "/images/steps/4.png", className: "step4" },
-  { icon: IoCalendarNumber, text: "Schedule", img: "/images/steps/5.png", className: "step5" },
-  { icon: BsPiggyBankFill, text: "Negotiate", img: "/images/steps/6.png", className: "step6" },
-  { icon: RiFundsLine, text: "Funds", img: "/images/steps/7.png", className: "step7" },
+  { icon: CgProfile, text: "Create Profile", img: "/Images/HomeStartup/1.png", className: "step1" },
+  { icon: LuLink, text: "Create OneLink", img: "/Images/HomeStartup/2.png", className: "step2" },
+  { icon: GiTakeMyMoney, text: "Investors", img: "/Images/HomeStartup/3.png", className: "step3" },
+  { icon: FaShareAlt, text: "Share OneLink", img: "/Images/HomeStartup/4.png", className: "step4" },
+  { icon: IoCalendarNumber, text: "Schedule", img: "/Images/HomeStartup/5.png", className: "step5" },
+  { icon: BsPiggyBankFill, text: "Negotiate", img: "/Images/HomeStartup/6.png", className: "step6" },
+  { icon: RiFundsLine, text: "Funds", img: "/Images/HomeStartup/7.png", className: "step7" },
 ];
 
 // Process Steps Data
@@ -28,43 +28,43 @@ const processSteps = [
     number: "1",
     title: "Create profile seamlessly",
     desc: "Set up your startup profile in just a few minutes with our user-friendly interface. Provide key details about your startup to attract the right investors.",
-    img: "/images/process/Rectangle1.png",
+    img: "/Images/HomeStartup/Rectangle1.png",
   },
   {
     number: "2",
     title: "Create OneLink",
     desc: "Generate a comprehensive link that includes all your essential documents, team details, and more. Make it easy for investors to access and review your startup information in one place.",
-    img: "/images/process/Rectangle2.png",
+    img: "/Images/HomeStartup/Rectangle2.png",
   },
   {
     number: "3",
     title: "Search for Investors",
     desc: "Use advanced filters to find investors who are specifically interested in your industry and stage of growth. Save time by connecting with the most relevant investors for your startup.",
-    img: "/images/process/Rectangle3.png",
+    img: "/Images/HomeStartup/Rectangle3.png",
   },
   {
     number: "4",
     title: "Introduce and Share OneLink",
     desc: "Share your One Link with potential investors via email or direct messaging on the platform. Ensure investors have all the information they need to evaluate your startup.",
-    img: "/images/process/Rectangle4.png",
+    img: "/Images/HomeStartup/Rectangle4.png",
   },
   {
     number: "5",
     title: "Schedule an appointment",
     desc: "Easily set up meetings with interested investors through our integrated scheduling tool. Coordinate and confirm appointments without the hassle of back-and-forth emails.",
-    img: "/images/process/Rectangle5.png",
+    img: "/Images/HomeStartup/Rectangle5.png",
   },
   {
     number: "6",
     title: "Negotiate and Sign Agreement via iSafe",
     desc: "Finalise deals with investors using secure and straightforward iSafe agreements. Streamline the negotiation process and ensure all parties are on the same page.",
-    img: "/images/process/Rectangle6.png",
+    img: "/Images/HomeStartup/Rectangle6.png",
   },
   {
     number: "7",
     title: "Raise and Receive Funds Directly",
     desc: "Secure the necessary funding and receive investments directly through the platform. Monitor the progress of your fundraising efforts and manage funds efficiently.",
-    img: "/images/process/Rectangle7.png",
+    img: "/Images/HomeStartup/Rectangle7.png",
   },
 ];
 

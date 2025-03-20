@@ -1,23 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useSelector } from "react-redux";
+import Link from "next/link";
 import { RxCross2 } from "react-icons/rx";
-import Logo from "@/public/Images/Logo.png";
-import HambergerIcon from "@/public/Images/Hamberger.svg";
-import { setThemeColor } from "@/utils/setThemeColor";
-import "./navbar2.scss";
+import { useSelector } from "react-redux";
+import Logo from "@/public/Images/Logo.png"
+import styles from "./navbar2.module.scss"; // Import styles
 
-function Navbar() {
+export default function Navbar() {
   const [clicked, setClicked] = useState(false);
+  const [selectedLink, setSelectedLink] = useState("home");
   const [isScrolling, setIsScrolling] = useState(false);
-  const pathname = usePathname(); // Get current path
 
+  const router = useRouter();
+
+  const loggedInUser = useSelector((state) => state.user?.loggedInUser);
+  const isLoggedInLocal = typeof window !== "undefined" ? localStorage.getItem("loggedInUser") : null;
+  
   useEffect(() => {
-    setThemeColor();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -31,78 +33,73 @@ function Navbar() {
     setClicked(!clicked);
   };
 
-  const loggedInUser = useSelector((state) => state.user.loggedInUser);
-  const isLoggedInLocal = typeof window !== "undefined" && localStorage.getItem("isLoggedIn");
+  const handleLoginRedirect = () => {
+    if (!isLoggedInLocal || !loggedInUser) {
+      router.push("/login");
+    } else {
+      loggedInUser.isInvestor ? router.push("/investor/home") : router.push("/home");
+    }
+  };
 
   return (
     <>
-      <div className={`navbar-container2 ${isScrolling ? "scrolled" : ""}`}>
-        <div className="navbar-logo">
-          <div className="hamberger-logo">
-            <div id="mobile" onClick={handleClick}>
-              {clicked ? <RxCross2 size={"2rem"} className="i" /> : <Image src={HambergerIcon} alt="hamburger" />}
-            </div>
+      <div className={`${styles.navbarContainer} ${isScrolling ? styles.scrolled : ""}`}>
+        <div className={styles.navbarLogo}>
+          {/* Mobile Hamburger Icon */}
+          <div className={styles.hamburgerIcon} onClick={handleClick}>
+            {clicked ? <RxCross2 size={"2rem"} /> : <Image src="/icons/hamburger.svg" alt="menu" width={30} height={30} />}
           </div>
-          <div className="log">
-            <Link href="/" className="logo">
-              <Image src={Logo} alt="logo" priority />
+
+          {/* Logo */}
+          <div className={styles.logo}>
+            <Link href="/">
+              <Image src={Logo} alt="Capital Hub Logo" width={150} height={50} />
             </Link>
           </div>
         </div>
 
-        <div className={`navbar-items ${clicked ? "active" : ""}`}>
-          <ul id="navbar" className={clicked ? "active" : ""}>
+        {/* Navigation Links */}
+        <div className={`${styles.navbarItems} ${clicked ? styles.active : ""}`}>
+          <ul>
             {[
-              { label: "Home", path: "/" },
-              { label: "About Us", path: "/about" },
-              { label: "Contact Us", path: "/contactus" },
-              { label: "Investor", path: "/investor" },
-              { label: "Start Up", path: "/startup" },
-            ].map((item) => (
-              <li key={item.path}>
-                <Link href={item.path} className={pathname === item.path ? "active" : ""}>
-                  {item.label}
+              { name: "Home", path: "/" },
+              { name: "About Us", path: "/about" },
+              { name: "Contact Us", path: "/contactus" },
+              { name: "Investor", path: "/investor" },
+              { name: "Start Up", path: "/start-up" },
+              { name: "Blog", path: "/blog" }
+            ].map((item, index) => (
+              <li key={index}>
+                <Link href={item.path} className={selectedLink === item.name.toLowerCase() ? styles.active : ""} onClick={() => setSelectedLink(item.name.toLowerCase())}>
+                  {item.name}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="login-btn-container">
-          <button className="login-btn" id="btn-461">
+        {/* Login Buttons */}
+        <div className={styles.loginBtnContainer}>
+          <button className={styles.loginBtn} onClick={handleLoginRedirect}>
             {loggedInUser && isLoggedInLocal ? `${loggedInUser.firstName} ${loggedInUser.lastName}` : "Login"}
-          </button>
-          <button className="login-btn" id="btn-460">
-            {loggedInUser && isLoggedInLocal ? loggedInUser.firstName : "Login"}
           </button>
         </div>
       </div>
 
-      <div className={`navbar-items-wrapper ${clicked ? "active" : ""}`}>
-        <div className="navbar-logo">
-          <div className="hamberger-logo">
-            <div id="mobile" onClick={handleClick}>
-              {clicked ? <RxCross2 size={"2rem"} className="i" /> : <Image src={HambergerIcon} alt="hamburger" />}
-            </div>
-          </div>
-          <div className="log">
-            <Link href="/" className="logo">
-              <Image src={Logo} alt="logo" priority />
-            </Link>
-          </div>
-        </div>
-
-        <ul id="navbar-wrapper" className={clicked ? "active" : ""}>
+      {/* Mobile Navigation Wrapper */}
+      <div className={`${styles.navbarItemsWrapper} ${clicked ? styles.active : ""}`}>
+        <ul>
           {[
-            { label: "Home", path: "/" },
-            { label: "About Us", path: "/about" },
-            { label: "Contact Us", path: "/contactus" },
-            { label: "Investor", path: "/investor" },
-            { label: "Start Up", path: "/startup" },
-          ].map((item) => (
-            <li key={item.path}>
-              <Link href={item.path} className={pathname === item.path ? "active" : ""}>
-                {item.label}
+            { name: "Home", path: "/" },
+            { name: "About Us", path: "/about" },
+            { name: "Contact Us", path: "/contactus" },
+            { name: "Investor", path: "/investor" },
+            { name: "Start Up", path: "/start-up" },
+            { name: "Blog", path: "/blog" }
+          ].map((item, index) => (
+            <li key={index}>
+              <Link href={item.path} className={selectedLink === item.name.toLowerCase() ? styles.active : ""} onClick={() => setSelectedLink(item.name.toLowerCase())}>
+                {item.name}
               </Link>
             </li>
           ))}
@@ -111,5 +108,3 @@ function Navbar() {
     </>
   );
 }
-
-export default Navbar;

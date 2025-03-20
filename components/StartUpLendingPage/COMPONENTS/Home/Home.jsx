@@ -19,14 +19,14 @@ export default function HomePage() {
     <div className={styles.home}>
       <div className={styles.homeContainer}>
         {/* Background Images */}
-        <Image src="/images/home/bg.png" alt="background" className={styles.bgImage} width={900} height={550} />
-        <Image src="/images/home/line.png" alt="line" className={styles.lineImage} width={1920} height={50} />
+        <Image src="/Images/HomeStartup/bg.png" alt="background" className={styles.bgImage} width={900} height={550} />
+        <Image src="/Images/HomeStartup/line.png" alt="line" className={styles.lineImage} width={1920} height={50} />
 
         {/* Best Startup Section */}
         <div className={styles.bestStartup}>
           <h1>
             <b>Best fundraising platform in India</b>
-            <Image src="/images/home/flag.png" className={styles.flag} alt="India" width={40} height={25} />
+            <Image src="/Images/HomeStartup/flag.png" className={styles.flag} alt="India" width={40} height={25} />
           </h1>
         </div>
 
@@ -58,10 +58,10 @@ export default function HomePage() {
         {/* Stats */}
         <div className={styles.stats}>
           {[
-            { label: "STARTUPS", count: 2000, img: "/images/home/StartupPlus.png" },
-            { label: "Angels", count: 800, img: "/images/home/AngelPlus.png" },
-            { label: "VC", count: 27, img: "/images/home/VCPlus.png" },
-            { label: "Syndicates", count: 38, img: "/images/home/SyndicatePlus.png" }
+            { label: "STARTUPS", count: 2000, img: "/Images/HomeStartup/StartupPlus.png" },
+            { label: "Angels", count: 800, img: "/Images/HomeStartup/AngelPlus.png" },
+            { label: "VC", count: 27, img: "/Images/HomeStartup/VCPlus.png" },
+            { label: "Syndicates", count: 38, img: "/Images/HomeStartup/SyndicatePlus.png" }
           ].map((item, index) => (
             <div className={styles.stat} key={index}>
               <Image src={item.img} alt={item.label} className={styles.triangleIcon} width={50} height={50} />
@@ -74,7 +74,7 @@ export default function HomePage() {
         <div className={styles.partner}>
           <h1><strong>VENTURE PARTNER</strong></h1>
           <div className={styles.ventureImg}>
-            <Image src="/images/home/venture-bg.png" alt="Venture" width={300} height={150} />
+            <Image src="/Images/HomeStartup/venture-bg.png" alt="Venture" width={300} height={150} />
             <h1>
               <b>
                 <i>
