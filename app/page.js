@@ -1,8 +1,11 @@
 "use client";
-import Home from "./Home/Home";
+import { useEffect } from "react";
+import HomeNew from "@/app/(website)/HomeNew/page"; // Adjust path if necessary
 
 export default function HomePage() {
-  return (
-      <Home/>
-  );
+  useEffect(() => {
+    document.title = "Home | The Capital Hub";
+  }, []);
+
+  return <HomeNew />;
 }

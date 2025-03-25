@@ -18,19 +18,21 @@ export default function Features({ dataObject, btnClass, ltr }) {
 
   return (
     <div
-      className={`${styles.featuresContainer} ${inView ? styles.opacity1 : styles.opacity0}`}
+      className={`features_container ${
+        inView ? "opacity-1" : "opacity-0"
+      } overflow-hidden`}
       ref={ref}
     >
       <div
-        className={`${styles.contentGrid} d-flex flex-column justify-content-between ${
+        className={`content_grid d-flex flex-column justify-content-between ${
           ltr ? "flex-xl-row" : "flex-xl-row-reverse"
-        }`}
+        } `}
       >
         {/* Text */}
         <div
-          className={`${styles.textColumn} d-flex flex-column gap-xl-4 gap-2 justify-content-center ${
-            ltr ? styles.slideLeft : styles.slideRight
-          } ${inView ? styles.slideReset : ""}`}
+          className={`text_column d-flex flex-column gap-xl-4 gap-2 justify-content-center ${
+            ltr ? "slide-left" : "slide-right"
+          } ${inView ? "slide-reset" : ""} `}
         >
           {/* Heading */}
           <h1>{heading}</h1>
@@ -38,24 +40,24 @@ export default function Features({ dataObject, btnClass, ltr }) {
           {/* Desktop Text */}
           <div>
             {desktopText.map((text, index) => (
-              <p key={index} className={styles.desktopPara}>{text}</p>
+              <p key={index} className="desktop_para">{text}</p>
             ))}
           </div>
 
           {/* Mobile Text */}
-          <p className={styles.mobilePara}>{mobileText}</p>
+          <p className="mobile_para">{mobileText}</p>
 
           {/* Button */}
           <Link href="/signup">
-            <button className={`${styles.btnBase} ${btnClass}`}>{btnText}</button>
+            <button className={`btn-base ${btnClass}`}>{btnText}</button>
           </Link>
         </div>
 
         {/* Image */}
         <div
-          className={`${styles.imageWrapper} ${ltr ? styles.slideRight : styles.slideLeft} ${
-            inView ? styles.slideReset : ""
-          }`}
+          className={`image__wrapper ${ltr ? "slide-right" : "slide-left"} ${
+            inView ? "slide-reset" : ""
+          } `}
         >
           <Image
             className="img-fluid"
