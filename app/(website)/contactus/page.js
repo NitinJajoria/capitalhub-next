@@ -1,206 +1,159 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import emailjs from "emailjs-com";
-import AfterSuccessPopUp from "@/components/Popup/AfterSuccessPopUp/AfterSuccessPopUp";
-import { selectTheme } from "@/store/features/design/designSlice";
-import { useSelector } from "react-redux";
-import { BsTelephone } from "react-icons/bs";
-import { CiLocationOn } from "react-icons/ci";
-import { VscSend } from "react-icons/vsc";
-import "./contactus.scss"; // Ensure it's using Tailwind or properly scoped
+import { useEffect } from "react";
+import { motion } from "framer-motion";
+import { contactInfo, socialLinks } from "@/constants/ContactUs";
+import { MapPin } from "lucide-react";
+import ContactForm from "./ContactForm";
 
-const ContactUs = () => {
-  const initialForm = {
-    name: "",
-    email: "",
-    mobileNumber: "",
-    category: "fundraising",
-    description: "",
-  };
+export default function ContactUs() {
+	useEffect(() => {
+		document.title = "Contact Us | The Capital Hub";
+	}, []);
 
-  const [contactForm, setContactForm] = useState({ ...initialForm });
-  const [formSubmitted, setFormSubmitted] = useState(false);
+	const containerVariants = {
+		hidden: { opacity: 0 },
+		visible: {
+			opacity: 1,
+			transition: {
+				staggerChildren: 0.1,
+				delayChildren: 0.3,
+			},
+		},
+	};
 
-  const onChangeFormHandler = (event) => {
-    const { name, value } = event.target;
-    setContactForm((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-  };
+	const itemVariants = {
+		hidden: { y: 20, opacity: 0 },
+		visible: {
+			y: 0,
+			opacity: 1,
+			transition: { type: "spring", stiffness: 100 },
+		},
+	};
 
-  const formSubmitHandler = (event) => {
-    event.preventDefault();
+	return (
+		<>
+			<div className="min-h-fit flex flex-col bg-[#050505]">
+				<main className="flex-grow">
+					<motion.div
+						className="container mx-auto py-12 px-6 md:px-12"
+						initial="hidden"
+						animate="visible"
+						variants={containerVariants}
+					>
+						<motion.div className="text-center mb-12" variants={itemVariants}>
+							<h1 className="text-4xl font-bold text-white mb-4">Contact Us</h1>
+							<p className="text-gray-300">
+								Our experts will be happy to assist you with your queries
+							</p>
+						</motion.div>
 
-    emailjs
-      .send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-        {
-          name: contactForm.name,
-          email: contactForm.email,
-          mobile: contactForm.mobileNumber,
-          inquiryType: contactForm.category,
-          description: contactForm.description,
-        },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-      )
-      .then(() => {
-        setFormSubmitted(true);
-        setContactForm(initialForm);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  };
+						<div className="bg-[#111125] rounded-xl overflow-hidden shadow-xl">
+							<div className="grid grid-cols-1 md:grid-cols-3">
+								{/* Contact Information */}
+								<motion.div
+									className="bg-[#0d0d20] p-8 text-white"
+									variants={itemVariants}
+								>
+									<h2 className="text-2xl font-semibold mb-4">
+										Contact Information
+									</h2>
+									<p className="text-gray-400 mb-8">
+										Say something to start a live chat!
+									</p>
 
-  useEffect(() => {
-    document.title = "Contact Us | The Capital Hub";
-  }, []);
+									<div className="space-y-6">
+										{contactInfo.map((item, index) => (
+											<motion.a
+												key={index}
+												href={item.href}
+												className="flex items-start gap-4 text-gray-300 hover:text-white transition-colors"
+												whileHover={{ x: 5 }}
+												target={
+													item.icon.type === MapPin ? "_blank" : undefined
+												}
+												rel={
+													item.icon.type === MapPin
+														? "noopener noreferrer"
+														: undefined
+												}
+											>
+												<span className="mt-1 text-orange-500">
+													{item.icon}
+												</span>
+												<span>{item.text}</span>
+											</motion.a>
+										))}
+									</div>
 
-  const theme = useSelector(selectTheme);
+									<div className="flex gap-4 mt-12">
+										{/* Social media icons */}
+										{socialLinks.map((item, index) => (
+											<motion.a
+												key={index}
+												href={item.href}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="text-white hover:text-orange-500 transition-colors"
+												whileHover={{ y: -5 }}
+											>
+												{item.icon}
+											</motion.a>
+										))}
+									</div>
 
-  return (
-    <div className="contact_us_container" data-bs-theme={theme}>
-      {formSubmitted && <AfterSuccessPopUp contactFrom onClose={() => setFormSubmitted(false)} />}
+									{/* Decorative circle */}
+									<div className="relative mt-12">
+										<div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-32 h-32 rounded-full border border-gray-700 opacity-50"></div>
+									</div>
+								</motion.div>
 
-      <div className="container-fluid contactus_container">
-        <div className="title_section">
-          <h2>Contact Us</h2>
-          <span className="mx-2">Our experts will be happy to assist you with your queries</span>
-        </div>
+								{/* Contact Form */}
+								<motion.div className="col-span-2 p-8" variants={itemVariants}>
+									<ContactForm />
 
-        <div className="container mt-5">
-          <form className="d-flex gap-3 flex-column" onSubmit={formSubmitHandler}>
-            <div className="row row-cols-1 row-cols-lg-2">
-              <div className="form-input col">
-                <label htmlFor="name">Name</label>
-                <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  value={contactForm.name}
-                  onChange={onChangeFormHandler}
-                  required
-                />
-              </div>
-              <div className="form-input col">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={contactForm.email}
-                  onChange={onChangeFormHandler}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="row row-cols-1 row-cols-lg-2">
-              <div className="form-input col">
-                <label htmlFor="mobileNumber">Mobile Number</label>
-                <input
-                  id="mobileNumber"
-                  type="tel"
-                  name="mobileNumber"
-                  value={contactForm.mobileNumber}
-                  onChange={onChangeFormHandler}
-                  required
-                />
-              </div>
-              <div className="form-input col">
-                <label htmlFor="category">Choose one</label>
-                <select
-                  id="category"
-                  name="category"
-                  value={contactForm.category}
-                  onChange={(e) => onChangeFormHandler(e)}
-                  required
-                >
-                  <option value="fundraising">Fundraising</option>
-                  <option value="webdevelopment">Web Development</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="form-input px-2">
-              <label htmlFor="description">Description</label>
-              <textarea
-                id="description"
-                name="description"
-                value={contactForm.description}
-                onChange={onChangeFormHandler}
-                rows={5}
-                required
-              />
-            </div>
-
-            <button type="submit">Submit</button>
-          </form>
-
-          <div className="card-container card-container_contact mt-3">
-            <div className="card">
-              <BsTelephone size={75} />
-              <div className="text_content">
-                <h2>Customer Support</h2>
-                <span style={{ color: "#FD5901", fontSize: "15px", cursor: "pointer" }}>
-                  +91 6366255319, +91 8217839506
-                </span>
-                <p>You may call us Monday to Friday 9:00 am - 5:30 pm.</p>
-              </div>
-              <button>
-                <Link href="tel:+918217839506">Call Us</Link>
-              </button>
-            </div>
-
-            <div className="card">
-              <VscSend size={75} />
-              <div className="text_content">
-                <h2>Email us</h2>
-                <span style={{ color: "#FD5901", fontSize: "15px", fontWeight: "500" }}>
-                  investments@thecapitalhub.in
-                </span>
-                <p>Our customer support team will respond as soon as possible.</p>
-              </div>
-              <button>
-                <Link href="mailto:investments@thecapitalhub.in">Send Email</Link>
-              </button>
-            </div>
-
-            <div className="card">
-              <CiLocationOn size={75} />
-              <div className="text_content">
-                <h2>Our address</h2>
-                <p>
-                  The Capital Hub <br />
-                  7th block, Jayanagar, <br /> Bengaluru - 560070
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="title_section mb-5">
-          <h2>Follow us on</h2>
-          <div className="followus_image_section">
-            <Link href="https://facebook.com">
-              <Image src="/Images/fb_contact.svg" alt="Facebook" width={40} height={40} />
-            </Link>
-            <Link href="https://instagram.com/capitalhub_official">
-              <Image src="/Images/insta_contact.svg" alt="Instagram" width={40} height={40} />
-            </Link>
-            <Link href="https://twitter.com/TheCapitalHub_">
-              <Image src="/Images/tw_contact.svg" alt="Twitter" width={40} height={40} />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default ContactUs;
+									{/* Decorative paper plane */}
+									<motion.div
+										className="hidden md:block absolute bottom-12 right-12"
+										animate={{
+											y: [0, -15, 0],
+											rotate: [0, 5, 0],
+										}}
+										transition={{
+											repeat: Number.POSITIVE_INFINITY,
+											duration: 3,
+											ease: "easeInOut",
+										}}
+									>
+										<svg
+											width="80"
+											height="80"
+											viewBox="0 0 80 80"
+											fill="none"
+											xmlns="http://www.w3.org/2000/svg"
+										>
+											<path
+												d="M70 10L36 44"
+												stroke="#FF5722"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+											/>
+											<path
+												d="M70 10L48 70L36 44L10 32L70 10Z"
+												stroke="#FF5722"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+											/>
+										</svg>
+									</motion.div>
+								</motion.div>
+							</div>
+						</div>
+					</motion.div>
+				</main>
+			</div>
+		</>
+	);
+}
