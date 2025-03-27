@@ -7,35 +7,6 @@ $text-gray: #535353;
 .about-us-container {
 	color: $text-light;
 
-	.hero-section {
-		min-height: 300px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-		padding: 3rem 1rem;
-
-		h1 {
-			font-size: 2.5rem;
-			font-weight: 600;
-			margin-bottom: 1.5rem;
-
-			@media (max-width: 768px) {
-				font-size: 2rem;
-			}
-		}
-
-		p {
-			max-width: 800px;
-			margin: 0 auto;
-			line-height: 1.6;
-
-			@media (max-width: 768px) {
-				font-size: 0.9rem;
-			}
-		}
-	}
-
 	.section-title {
 		position: relative;
 		font-weight: 600;
@@ -147,7 +118,7 @@ $text-gray: #535353;
 	.team-member {
 		position: relative;
 		width: 260px !important;
-    margin: 0 auto;
+		margin: 0 auto;
 
 		.member-image-container {
 			position: relative;
@@ -210,6 +181,7 @@ $text-gray: #535353;
 			}
 		}
 	}
+
 	.member-info {
 		text-align: center;
 		margin-top: 1rem;
@@ -242,28 +214,10 @@ $text-gray: #535353;
 		}
 	}
 
-	.founder-section {
-		.founder-content {
-			display: flex;
-			gap: 2rem;
-			align-items: center;
-
-			@media (max-width: 768px) {
-				flex-direction: column;
-			}
-
-			.founder-bio {
-				p {
-					line-height: 1.8;
-				}
-			}
-		}
+	.background-image {
+		position: absolute;
+		right: 0;
+		top: -400px;
+		width: 70%;
 	}
-}
-
-.background-image {
-  position: absolute;
-  right: 0;
-  top: -400px;
-  width: 70%;
 }
