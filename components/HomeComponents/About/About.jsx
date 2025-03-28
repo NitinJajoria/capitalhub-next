@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import Image from "next/image";
 import ComaImg from "@/public/Images/websiteImages/Picture1.png";
 import ComaImg2 from "@/public/Images/websiteImages/Picture2.png";
 import Pic1 from "@/public/Images/websiteImages/Picture3.png";
@@ -12,83 +12,57 @@ import Pic8 from "@/public/Images/websiteImages/Picture10.png";
 import "./About.scss";
 
 const AboutUs = () => {
-	const [email, setEmail] = useState("");
-
-	const handleSubscribe = (e) => {
-		e.preventDefault();
-		// Handle subscription logic here
-		setEmail("");
-	};
 	return (
-		<div className="aboutus-container">
-			<div className="aboutus-title">
-				<h1>
-					<span>What </span>our customer
+		<div className="w-full py-12 px-8 flex flex-col justify-center items-center relative">
+			<div className="text-center">
+				<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+					<span className="bg-[#8484843f] rounded-full py-1 px-3 ">What </span>
+					our customer
 				</h1>
-				<h1>say about us</h1>
+				<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold pb-2 border-b-4 border-yellow-600">
+					say about us
+				</h1>
 			</div>
-			<div className="aboutus-content">
-				<p>
-					<img src={ComaImg} alt="ComaImg" />
+
+			<div className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex justify-center items-center bg-[#d7eedd4d] rounded-3xl">
+				<p className="text-center text-2xl py-4 px-8">
+					<Image src={ComaImg} alt="ComaImg" width={35} height={35} />
 					Elementum delivered the site with inthe timeline as they requested.
 					Inthe end, the client found a 50% increase in traffic with in days
 					since its launch. They also had an impressive ability to use
 					technologies that the company hasn`t used, which have also proved to
 					be easy to use and reliable
-					<img src={ComaImg2} alt="ComaImg2" />
+					<Image
+						src={ComaImg2}
+						alt="ComaImg2"
+						width={35}
+						height={35}
+						className="ml-auto"
+					/>
 				</p>
-			</div>
-			<div className="aboutus-images">
-				<img className="pic1" src={Pic1} alt="Pic1" />
-				<img className="pic2" src={Pic2} alt="Pic2" />
-				<img className="pic3" src={Pic3} alt="Pic3" />
-				<img className="pic4" src={Pic4} alt="Pic4" />
-				<img className="pic5" src={Pic5} alt="Pic5" />
-				<img className="pic6" src={Pic6} alt="Pic6" />
-				<img className="pic7" src={Pic7} alt="Pic7" />
-				<img className="pic8" src={Pic8} alt="Pic8" />
-			</div>
-			<div className="aboutus-images1">
-				<img className="pic" src={Pic1} alt="Pic1" />
-				<img className="pic" src={Pic2} alt="Pic2" />
-				<img className="pic" src={Pic3} alt="Pic3" />
-				<img className="pic" src={Pic4} alt="Pic4" />
-				<img className="pic" src={Pic5} alt="Pic5" />
-				<img className="pic" src={Pic6} alt="Pic6" />
-				<img className="pic" src={Pic7} alt="Pic7" />
-				<img className="pic" src={Pic8} alt="Pic8" />
 			</div>
 
-			{/* <div className="subscribe-container text-center">
-				<h2 className="text-3xl font-bold mb-4">Subscribe Now</h2>
-				<p className="mb-6 max-w-2xl mx-auto">
-					Lorem ipsum dolor sit amet consectetur. At consequat purus hendrerit
-					proin risus Sit purus ante dictum in malesuada id.
-				</p>
-				<form
-					onSubmit={handleSubscribe}
-					className="flex flex-col sm:flex-row max-w-md mx-auto"
-				>
-					<input
-						type="email"
-						placeholder="Enter Your Email"
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						className="px-4 py-2 text-white  flex-grow"
-						id="email-input"
-						required
-						// style={{ borderRadius: "20px 0 0 20px" }}
-					/>
-					<button
-						type="submit"
-						className="px-6 py-2 bg-orange-500 hover:bg-orange-600 text-white transition duration-300"
-						id="subscribe-btn"
-						// style={{ borderRadius: "0 20px 20px 0" }}
-					>
-						Subscribe
-					</button>
-				</form>
-			</div> */}
+			<div className="aboutus-images">
+				<Image className="pic1" src={Pic1} alt="Pic1" />
+				<Image className="pic2" src={Pic2} alt="Pic2" />
+				<Image className="pic3" src={Pic3} alt="Pic3" />
+				<Image className="pic4" src={Pic4} alt="Pic4" />
+				<Image className="pic5" src={Pic5} alt="Pic5" />
+				<Image className="pic6" src={Pic6} alt="Pic6" />
+				<Image className="pic7" src={Pic7} alt="Pic7" />
+				<Image className="pic8" src={Pic8} alt="Pic8" />
+			</div>
+
+			<div className="aboutus-images1">
+				<Image className="pic" src={Pic1} alt="Pic1" />
+				<Image className="pic" src={Pic2} alt="Pic2" />
+				<Image className="pic" src={Pic3} alt="Pic3" />
+				<Image className="pic" src={Pic4} alt="Pic4" />
+				<Image className="pic" src={Pic5} alt="Pic5" />
+				<Image className="pic" src={Pic6} alt="Pic6" />
+				<Image className="pic" src={Pic7} alt="Pic7" />
+				<Image className="pic" src={Pic8} alt="Pic8" />
+			</div>
 		</div>
 	);
 };

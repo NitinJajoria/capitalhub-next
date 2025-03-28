@@ -22,7 +22,7 @@ export default function Navbar() {
 	const pathname = usePathname();
 
 	return (
-		<nav className="fixed top-0 left-0 right-0 z-50 bg-black/50 backdrop-blur-md">
+		<nav className="fixed top-0 left-0 right-0 z-50 bg-black/50 backdrop-blur-sm">
 			<div className="container mx-auto px-4 py-4 flex justify-between items-center">
 				{/* Logo */}
 				<Link href="/" className="flex items-center gap-2">
