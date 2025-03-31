@@ -182,7 +182,7 @@ const HeroSection = () => {
 					className="w-24 h-auto"
 					src={infinity}
 					alt="Infinity Icon"
-					priority
+					// priority
 				/>
 				<Button
 					variant="secondary"
@@ -210,7 +210,13 @@ const HeroSection = () => {
 				{/* Startup Card */}
 				<Card className="w-full max-w-sm bg-gradient-to-br from-[#0e0c15] to-transparent hover:scale-105 transition-transform">
 					<CardContent className="p-6 space-y-4">
-						<Image src={rocket} alt="Startup Icon" width={86} height={87} />
+						<Image
+							src={rocket}
+							alt="Startup Icon"
+							width={85}
+							height={85}
+							className="w-16 h-16"
+						/>
 						<CardTitle className="text-2xl text-white">Startup</CardTitle>
 						<p className="text-white/60 text-sm">
 							An anonymous description of your startup to get the investor
@@ -234,7 +240,13 @@ const HeroSection = () => {
 				{/* Register Now Card */}
 				<Card className="w-full max-w-sm flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#0e0c15] to-transparent">
 					<div className="text-2xl text-white mb-4">Register now as</div>
-					<Image src={caplogo} alt="Capital Hub Logo" />
+					<Image
+						src={caplogo}
+						alt="Capital Hub Logo"
+						width={80}
+						height={80}
+						className="w-48 h-auto"
+					/>
 				</Card>
 
 				{/* Investor Card */}
@@ -268,18 +280,13 @@ const HeroSection = () => {
 			</p>
 
 			<div className="w-full h-20 bg-white/10 flex items-center justify-around">
-				{[
-					"Coinbase",
-					"COINIGY",
-					"COINIGY",
-					"Kraken",
-					"BINANCE",
-					"Collective",
-				].map((company) => (
-					<span key={company} className="text-white/70 text-xl font-semibold">
-						{company}
-					</span>
-				))}
+				{["Coinbase", "COINIGY", "Kraken", "BINANCE", "Collective"].map(
+					(company) => (
+						<span key={company} className="text-white/70 text-xl font-semibold">
+							{company}
+						</span>
+					)
+				)}
 			</div>
 
 			{/* Who Are We Section */}

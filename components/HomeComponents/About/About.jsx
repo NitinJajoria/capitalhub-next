@@ -26,7 +26,13 @@ const AboutUs = () => {
 
 			<div className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex justify-center items-center bg-[#d7eedd4d] rounded-3xl">
 				<p className="text-center text-2xl py-4 px-8">
-					<Image src={ComaImg} alt="ComaImg" width={35} height={35} />
+					<Image
+						src={ComaImg}
+						alt="ComaImg"
+						width={35}
+						height={35}
+						className="w-9 h-auto"
+					/>
 					Elementum delivered the site with inthe timeline as they requested.
 					Inthe end, the client found a 50% increase in traffic with in days
 					since its launch. They also had an impressive ability to use
@@ -37,7 +43,7 @@ const AboutUs = () => {
 						alt="ComaImg2"
 						width={35}
 						height={35}
-						className="ml-auto"
+						className="ml-auto w-9 h-auto"
 					/>
 				</p>
 			</div>

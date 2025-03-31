@@ -127,6 +127,7 @@ export default function WhyChooseUs() {
 												alt={feature.title}
 												width={80}
 												height={80}
+												className="w-full h-full object-contain"
 											/>
 										</div>
 										<h2 className="text-xl font-semibold text-white mb-3">
