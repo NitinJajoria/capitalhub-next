@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import Logo from "@/Public/Images/thecapitalhub-logo.png";
 
 const navItems = [
@@ -21,6 +22,12 @@ export default function Navbar() {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const pathname = usePathname();
 
+	const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+	// console.log(
+	// 	"loggedInUser",
+	// 	loggedInUser?.firstName + " " + loggedInUser?.lastName
+	// );
+
 	return (
 		<nav className="fixed top-0 left-0 right-0 z-50 bg-black/50 backdrop-blur-sm">
 			<div className="container mx-auto px-4 py-4 flex justify-between items-center">
@@ -30,7 +37,11 @@ export default function Navbar() {
 						whileHover={{ rotate: 10 }}
 						transition={{ type: "spring", stiffness: 300 }}
 					>
-						<Image src={Logo} alt="bar" className="w-12" />
+						<Image
+							src={Logo || "/placeholder.svg"}
+							alt="bar"
+							className="w-12"
+						/>
 					</motion.div>
 					<span className="font-bold text-xl text-white">CAPITAL HUB</span>
 				</Link>
@@ -52,23 +63,38 @@ export default function Navbar() {
 					))}
 				</div>
 
-				{/* Login Button */}
-				<motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-					<Link
-						href="/login"
-						className="hidden md:block bg-[#111111] text-white text-sm px-6 py-2 rounded-full border border-[#FD5901] transition-colors"
-					>
-						Login
-					</Link>
-				</motion.div>
+				{/* Theme Toggle and Login Button */}
+				<div className="hidden md:flex items-center gap-4">
+					<ThemeToggle />
+					<motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+						{loggedInUser ? (
+							<Link
+								href="/manage-profile"
+								className="bg-[#111111] text-white text-sm px-6 py-2 rounded-full border border-[#FD5901] transition-colors"
+							>
+								{loggedInUser.firstName + " " + loggedInUser.lastName}
+							</Link>
+						) : (
+							<Link
+								href="/login"
+								className="bg-[#111111] text-white text-sm px-6 py-2 rounded-full border border-[#FD5901] transition-colors"
+							>
+								Login
+							</Link>
+						)}
+					</motion.div>
+				</div>
 
 				{/* Mobile Menu Toggle */}
-				<button
-					className="md:hidden text-white"
-					onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-				>
-					{mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-				</button>
+				<div className="md:hidden flex items-center gap-4">
+					<ThemeToggle />
+					<button
+						className="text-white"
+						onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+					>
+						{mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+					</button>
+				</div>
 			</div>
 
 			{/* Mobile Navigation */}

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Twitter, Instagram, Linkedin, Facebook, Send } from "lucide-react";
 import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export default function Footer() {
 	const [email, setEmail] = useState("");
@@ -34,7 +36,7 @@ export default function Footer() {
 
 	return (
 		<motion.footer
-			className="bg-[#050505] text-white py-12 px-6 md:px-12"
+			className="bg-background text-foreground py-12 px-6 md:px-12 border-t border-border"
 			initial="hidden"
 			whileInView="visible"
 			viewport={{ once: true }}
@@ -70,7 +72,7 @@ export default function Footer() {
 							</Link>
 						</li>
 					</ul>
-					<p className="mt-4 text-gray-400 text-sm">
+					<p className="mt-4 text-muted-foreground text-sm">
 						Lorem ipsum dolor sit amet consectetur. Magna integer enim vitae
 						vulputate eu vitae tristique.
 					</p>
@@ -118,7 +120,7 @@ export default function Footer() {
 				{/* Get in touch */}
 				<motion.div variants={itemAnimation}>
 					<h3 className="text-xl font-semibold mb-4">Get in touch</h3>
-					<p className="text-gray-400 mb-4">
+					<p className="text-muted-foreground mb-4">
 						Follow us on social media and stay updated with the latest
 						information about our services
 					</p>
@@ -128,7 +130,7 @@ export default function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 							whileHover={{ y: -5, color: "#4267B2" }}
-							className="bg-gray-800 p-2 rounded-full"
+							className="bg-secondary p-2 rounded-full"
 						>
 							<Facebook size={20} />
 						</motion.a>
@@ -137,7 +139,7 @@ export default function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 							whileHover={{ y: -5, color: "#1DA1F2" }}
-							className="bg-gray-800 p-2 rounded-full"
+							className="bg-secondary p-2 rounded-full"
 						>
 							<Twitter size={20} />
 						</motion.a>
@@ -146,7 +148,7 @@ export default function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 							whileHover={{ y: -5, color: "#E1306C" }}
-							className="bg-gray-800 p-2 rounded-full"
+							className="bg-secondary p-2 rounded-full"
 						>
 							<Instagram size={20} />
 						</motion.a>
@@ -155,7 +157,7 @@ export default function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 							whileHover={{ y: -5, color: "#0077B5" }}
-							className="bg-gray-800 p-2 rounded-full"
+							className="bg-secondary p-2 rounded-full"
 						>
 							<Linkedin size={20} />
 						</motion.a>
@@ -165,33 +167,32 @@ export default function Footer() {
 				{/* Subscribe */}
 				<motion.div variants={itemAnimation}>
 					<h3 className="text-xl font-semibold mb-4">Subscribe to our Lorem</h3>
-					<p className="text-gray-400 mb-4">
+					<p className="text-muted-foreground mb-4">
 						Lorem ipsum dolor sit amet consectetur. Viverra enim est amet est
 						massa eget. Sed varius convallis netus aliquet duis ut.
 					</p>
 					<form onSubmit={handleSubscribe} className="flex mt-4">
-						<input
+						<Input
 							type="email"
-							placeholder="Enter your mail"
-							className="bg-gray-800 text-white px-4 py-2 rounded-l-md flex-grow focus:outline-none"
+							placeholder="Enter your email"
+							className="rounded-r-none focus-visible:ring-0 focus-visible:ring-offset-0"
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							required
 						/>
-						<motion.button
+						<Button
 							type="submit"
-							className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-r-md"
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
+							className="bg-orange-500 hover:bg-orange-600 text-white rounded-l-none"
+							variant="default"
 						>
 							<Send size={18} />
-						</motion.button>
+						</Button>
 					</form>
 				</motion.div>
 			</div>
 
 			<motion.div
-				className="container mx-auto mt-12 pt-6 border-t border-gray-800 text-center text-gray-400 text-sm"
+				className="container mx-auto mt-12 pt-6 border-t border-border flex justify-center items-center text-muted-foreground text-sm"
 				variants={itemAnimation}
 			>
 				<p>© {new Date().getFullYear()} CAPITAL HUB. All rights reserved.</p>
