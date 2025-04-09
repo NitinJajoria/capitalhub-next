@@ -105,3 +105,11 @@
 ::-webkit-scrollbar-button {
 	background: var(--scrollbarButton);
 }
+
+::-webkit-scrollbar-button:hover {
+	background: var(--scrollbarButtonHover);
+}
+
+::-webkit-scrollbar-button:active {
+	background: var(--scrollbarButtonActive);
+}

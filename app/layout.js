@@ -3,6 +3,7 @@
 import { Provider } from "react-redux";
 import { store } from "@/store/features/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { ThemeProvider } from "@/components/ThemeProvider/ThemeProvider";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
 import "./globals.css";
@@ -15,11 +16,13 @@ export default function RootLayout({ children }) {
 					<GoogleOAuthProvider
 						clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
 					>
-						<div className="fixed top-0 left-0 right-0 z-50 h-20">
-							<Navbar />
-						</div>
-						<main className="flex-grow pt-20">{children}</main>
-						<Footer />
+						<ThemeProvider>
+							<div className="fixed top-0 left-0 right-0 z-50 h-20">
+								<Navbar />
+							</div>
+							<main className="flex-grow pt-20">{children}</main>
+							<Footer />
+						</ThemeProvider>
 					</GoogleOAuthProvider>
 				</Provider>
 			</body>
