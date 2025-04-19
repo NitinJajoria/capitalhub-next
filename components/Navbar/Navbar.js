@@ -23,10 +23,6 @@ export default function Navbar() {
 	const pathname = usePathname();
 
 	const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
-	// console.log(
-	// 	"loggedInUser",
-	// 	loggedInUser?.firstName + " " + loggedInUser?.lastName
-	// );
 
 	return (
 		<nav className="fixed top-0 left-0 right-0 z-50 bg-black/50 backdrop-blur-sm">
