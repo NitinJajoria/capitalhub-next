@@ -13,7 +13,7 @@ const Home = () => {
 	}, []);
 
 	return (
-		<div className="w-full h-full overflow-y-auto overflow-x-hidden">
+		<div className="w-full h-full overflow-y-auto overflow-x-hidden  pt-10">
 			<HeroSection />
 			<WhyChooseUs />
 			<WhyUseCapitalHub />

@@ -40,7 +40,7 @@ export default function AboutPage() {
 
 	return (
 		<>
-			<div className="min-h-fit flex flex-col about-us-container">
+			<div className="min-h-fit flex flex-col about-us-container  pt-10">
 				<main className="flex-grow">
 					{/* Hero Section */}
 					<motion.section

@@ -36,7 +36,7 @@ export default function Footer() {
 
 	return (
 		<motion.footer
-			className="bg-background text-foreground py-12 px-6 md:px-12 border-t border-border"
+			className="bg-background text-foreground py-12 px-6 md:px-12 border-border"
 			initial="hidden"
 			whileInView="visible"
 			viewport={{ once: true }}
@@ -192,7 +192,7 @@ export default function Footer() {
 			</div>
 
 			<motion.div
-				className="container mx-auto mt-12 pt-6 border-t border-border flex justify-center items-center text-muted-foreground text-sm"
+				className="container mx-auto mt-12 pt-6 border-border flex justify-center items-center text-muted-foreground text-sm"
 				variants={itemAnimation}
 			>
 				<p>© {new Date().getFullYear()} CAPITAL HUB. All rights reserved.</p>
