@@ -10,7 +10,7 @@ export function CapitalHubSection() {
 	const [isHovered, setIsHovered] = useState(false);
 	return (
 		<section className="py-10 relative overflow-hidden">
-			{/* <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			{/* <div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div>
 			</div> */}
 
@@ -36,7 +36,7 @@ export function CapitalHubSection() {
 								CAPITAL HUB
 							</span>
 							{isHovered && (
-								<span className="absolute inset-0 bg-gradient-to-r from-[#FD5901] via-[#80FBFF]  to-[#FFB951] bg-clip-text text-transparent transition-all duration-700">
+								<span className="absolute inset-0 bg-linear-to-r from-[#FD5901] via-[#80FBFF]  to-[#FFB951] bg-clip-text text-transparent transition-all duration-700">
 									CAPITAL HUB
 								</span>
 							)}

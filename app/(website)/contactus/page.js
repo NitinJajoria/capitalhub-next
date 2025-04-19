@@ -34,7 +34,7 @@ export default function ContactUs() {
 	return (
 		<>
 			<div className="min-h-fit flex flex-col bg-[#050505] pt-10">
-				<main className="flex-grow">
+				<main className="grow">
 					<motion.div
 						className="container mx-auto py-12 px-6 md:px-12"
 						initial="hidden"

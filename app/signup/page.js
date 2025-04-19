@@ -226,7 +226,7 @@ export default function SignupPage() {
 	};
 
 	return (
-		<div className="min-h-screen flex flex-col bg-gradient-to-br from-pink-50 to-pink-100 dark:from-slate-950 dark:to-slate-900">
+		<div className="min-h-screen flex flex-col bg-linear-to-br from-pink-50 to-pink-100 dark:from-slate-950 dark:to-slate-900">
 			<header className="max-w-6xl p-4 pl-14 flex justify-between items-center">
 				<Link href="/" className="flex items-center text-primary">
 					<ArrowLeft className="mr-2 h-5 w-5" />

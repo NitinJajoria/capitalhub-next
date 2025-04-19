@@ -31,7 +31,7 @@ export function StartupSection() {
 
 	return (
 		<section className="py-20 relative overflow-hidden">
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div>
 			</div>
 
@@ -46,7 +46,7 @@ export function StartupSection() {
 					>
 						<h2 className="text-3xl md:text-4xl font-bold mb-4">
 							Ready to Elevate
-							<span className="bg-gradient-to-r from-white to-orange-500 bg-clip-text text-transparent">
+							<span className="bg-linear-to-r from-white to-orange-500 bg-clip-text text-transparent">
 								Your Startup?
 							</span>
 						</h2>
@@ -66,7 +66,7 @@ export function StartupSection() {
 								key={index}
 								className={`p-6 rounded-xl transition-all duration-300 ${
 									highlightedCard === index
-										? "bg-gradient-to-br from-orange-900/20 to-black border border-orange-900/30 border-l-4 border-l-orange-800"
+										? "bg-linear-to-br from-orange-900/20 to-black border border-orange-900/30 border-l-4 border-l-orange-800"
 										: "border-none border border-transparent border-l-4 border-l-transparent"
 								}`}
 								initial={{
@@ -94,7 +94,7 @@ export function StartupSection() {
 
 					<div className="flex justify-center mt-10">
 						<motion.button
-							className="bg-[#272727] hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+							className="bg-[#272727] hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 							whileHover={{ scale: 1.05 }}
 							whileTap={{ scale: 0.95 }}
 						>

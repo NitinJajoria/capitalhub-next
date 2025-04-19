@@ -52,7 +52,7 @@ export function FaqSection() {
 
 	return (
 		<section className="py-20 relative overflow-hidden">
-			{/* <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			{/* <div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,200,100,0.05),transparent_70%)]"></div>
 			</div> */}
 

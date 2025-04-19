@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
 							<div className="fixed top-0 left-0 right-0 z-50 h-20">
 								<Navbar />
 							</div>
-							<main className="flex-grow">{children}</main>
+							<main className="grow">{children}</main>
 							<Footer />
 						</ThemeProvider>
 					</GoogleOAuthProvider>

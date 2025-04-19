@@ -138,7 +138,7 @@ const ClientManagement = () => {
 					variant="outline"
 					className="
             w-[150px] 
-            bg-gradient-to-r 
+            bg-linear-to-r 
             from-[rgba(136,36,5,0.4)] 
             via-black 
             to-[rgba(0,116,221,0.4)] 

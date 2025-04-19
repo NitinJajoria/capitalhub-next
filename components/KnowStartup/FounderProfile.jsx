@@ -44,7 +44,7 @@ export default function FounderProfile({ handleAction }) {
 							Pramod Badiger
 						</h2>
 						<div className="mb-4">
-							<span className="text-xl font-semibold text-transparent bg-gradient-to-r from-orange-600 vai-orange-600/30 to-white bg-clip-text">
+							<span className="text-xl font-semibold text-transparent bg-linear-to-r from-orange-600 vai-orange-600/30 to-white bg-clip-text">
 								The Force Behind Capital HUB
 							</span>
 						</div>
@@ -122,7 +122,7 @@ export default function FounderProfile({ handleAction }) {
 							transition={{ delay: 1.1, duration: 0.8 }}
 						>
 							<motion.button
-								className="bg-black/60 hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+								className="bg-black/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 								whileHover={{ scale: 1.05 }}
 								whileTap={{ scale: 0.95 }}
 							>

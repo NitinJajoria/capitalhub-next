@@ -23,7 +23,7 @@ export function InvestmentJourney() {
 
 	return (
 		<section className="py-20 relative overflow-hidden">
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,200,100,0.05),transparent_70%)]"></div>
 			</div>
 
@@ -37,7 +37,7 @@ export function InvestmentJourney() {
 				>
 					<h2 className="text-3xl md:text-4xl font-bold mb-2">
 						Seamless{" "}
-						<span className="bg-gradient-to-r from-white to-green-500 text-transparent bg-clip-text">
+						<span className="bg-linear-to-r from-white to-green-500 text-transparent bg-clip-text">
 							Investment Journey
 						</span>
 					</h2>
@@ -59,7 +59,7 @@ export function InvestmentJourney() {
 								key={index}
 								className={`p-6 rounded-xl transition-all duration-300 ${
 									highlightedCard === index
-										? "bg-gradient-to-r from-gray-900/50 to-green-900/20 border-l-4 border-green-400"
+										? "bg-linear-to-r from-gray-900/50 to-green-900/20 border-l-4 border-green-400"
 										: "bg-gray-900/50"
 								} ${index === 2 ? "md:col-span-2" : ""}`}
 								initial={{

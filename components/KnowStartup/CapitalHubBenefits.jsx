@@ -10,9 +10,9 @@ export default function CapitalHubBenefits() {
 	return (
 		<section className="py-16 px-4 bg-black relative overflow-hidden">
 			{/* Background elements */}
-			<div className="absolute top-20 left-20 w-4 h-4 rounded-full bg-orange-500/50 blur-sm"></div>
+			<div className="absolute top-20 left-20 w-4 h-4 rounded-full bg-orange-500/50 blur-xs"></div>
 			<div className="absolute top-40 right-40 w-2 h-2 rounded-full bg-orange-500/30"></div>
-			<div className="absolute bottom-20 left-1/3 w-4 h-4 rounded-full bg-orange-500/50 blur-sm"></div>
+			<div className="absolute bottom-20 left-1/3 w-4 h-4 rounded-full bg-orange-500/50 blur-xs"></div>
 			<div className="absolute top-1/2 right-1/4 w-6 h-6 rounded-full bg-orange-500/20 blur-lg"></div>
 			<div className="absolute bottom-40 right-20 w-6 h-6 rounded-full bg-orange-500/20 blur-lg"></div>
 
@@ -26,7 +26,7 @@ export default function CapitalHubBenefits() {
 				>
 					<h1 className="text-3xl md:text-4xl font-bold">
 						Why Use{" "}
-						<span className="text-transparent bg-gradient-to-r from-orange-600 vai-orange-600/30 to-white bg-clip-text">
+						<span className="text-transparent bg-linear-to-r from-orange-600 vai-orange-600/30 to-white bg-clip-text">
 							Capital HUB&apos;s
 						</span>{" "}
 						Platform ?
@@ -132,7 +132,7 @@ export default function CapitalHubBenefits() {
 					transition={{ duration: 0.8, delay: 0.2 }}
 				>
 					<div className="bg-[#0D0D0D] border border-[#333333] rounded-xl p-6 hover:border-orange-500/50 transition-all">
-						<h3 className="text-2xl font-bold mb-4 text-transparent bg-gradient-to-r from-orange-600 from-20% to-white bg-clip-text">
+						<h3 className="text-2xl font-bold mb-4 text-transparent bg-linear-to-r from-orange-600 from-20% to-white bg-clip-text">
 							Unlock Funding Opportunities
 						</h3>
 						<p className="text-gray-300">
@@ -142,7 +142,7 @@ export default function CapitalHubBenefits() {
 					</div>
 
 					<div className="bg-[#0D0D0D] border border-[#333333] rounded-xl p-6 hover:border-orange-500/50 transition-all">
-						<h3 className="text-2xl font-bold mb-4 text-transparent bg-gradient-to-r from-orange-600 to-white bg-clip-text">
+						<h3 className="text-2xl font-bold mb-4 text-transparent bg-linear-to-r from-orange-600 to-white bg-clip-text">
 							All-in-One Platform
 						</h3>
 						<p className="text-gray-300">
@@ -161,7 +161,7 @@ export default function CapitalHubBenefits() {
 					transition={{ duration: 0.8, delay: 0.4 }}
 				>
 					<motion.button
-						className="bg-gray-900/60 hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+						className="bg-gray-900/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 						whileHover={{ scale: 1.05 }}
 						whileTap={{ scale: 0.95 }}
 					>
