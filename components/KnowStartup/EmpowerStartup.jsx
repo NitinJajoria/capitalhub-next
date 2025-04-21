@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import CustomButton from "@/components/CustomButton";
 
 export default function EmpowerStartup({ handleAction }) {
 	const container = {
@@ -121,19 +121,8 @@ export default function EmpowerStartup({ handleAction }) {
 						<div className="text-4xl md:text-5xl font-bold mb-6 text-orange-500">
 							<span className="text-xl align-top">INR</span> 1,999
 						</div>
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: 1.1, duration: 0.8 }}
-						>
-							<motion.button
-								className="bg-black/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
-								whileHover={{ scale: 1.05 }}
-								whileTap={{ scale: 0.95 }}
-							>
-								Unlock Your Growth Now
-							</motion.button>
-						</motion.div>
+
+						<CustomButton label="Unlock Your Growth Now" />
 					</div>
 				</motion.div>
 			</div>

@@ -5,10 +5,11 @@ import Image from "next/image";
 import AmplifyImg from "@/public/Images/know-startup/amplifyStartup.png";
 import ConnectStartup from "@/public/Images/know-startup/connectStartup.png";
 import Onelink from "@/public/Images/know-startup/onelink.png";
+import CustomButton from "@/components/CustomButton";
 
 export default function CapitalHubBenefits() {
 	return (
-		<section className="py-16 px-4 bg-black relative overflow-hidden">
+		<section className="py-16 px-4 relative overflow-hidden">
 			{/* Background elements */}
 			<div className="absolute top-20 left-20 w-4 h-4 rounded-full bg-orange-500/50 blur-xs"></div>
 			<div className="absolute top-40 right-40 w-2 h-2 rounded-full bg-orange-500/30"></div>
@@ -153,21 +154,9 @@ export default function CapitalHubBenefits() {
 					</div>
 				</motion.div>
 
-				<motion.div
-					className="flex justify-center mt-16"
-					initial={{ opacity: 0, y: 20 }}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true }}
-					transition={{ duration: 0.8, delay: 0.4 }}
-				>
-					<motion.button
-						className="bg-gray-900/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-					>
-						Scale with Capital HUB Today
-					</motion.button>
-				</motion.div>
+				<div className="flex justify-center mt-10">
+					<CustomButton label="Scale with Capital HUB Today" />
+				</div>
 			</div>
 		</section>
 	);

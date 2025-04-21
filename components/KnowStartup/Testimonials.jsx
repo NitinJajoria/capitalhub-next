@@ -2,7 +2,9 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import Typewriter from "typewriter-effect";
 
 import ComaImg from "@/public/Images/websiteImages/Picture1.png";
 import ComaImg2 from "@/public/Images/websiteImages/Picture2.png";
@@ -16,6 +18,8 @@ import Pic7 from "@/public/Images/websiteImages/Picture9.png";
 import Pic8 from "@/public/Images/websiteImages/Picture10.png";
 
 const Testimonials = () => {
+	const [currentTestimonial, setCurrentTestimonial] = useState(0);
+
 	// Animation variants
 	const titleVariants = {
 		hidden: { opacity: 0, y: 30 },
@@ -54,6 +58,49 @@ const Testimonials = () => {
 			},
 		}),
 	};
+
+	// Testimonial data
+	const testimonials = [
+		{
+			text: "Elementum delivered the site within the timeline as they requested. In the end, we found a 50% increase in traffic within days since its launch. Their ability to use new technologies proved to be easy to use and reliable.",
+			name: "Sarah Johnson",
+			position: "Marketing Director",
+			avatar: Pic1,
+		},
+		{
+			text: "Working with Elementum transformed our online presence completely. Our conversion rates increased by 35% and customer feedback has been overwhelmingly positive about the new user experience.",
+			name: "Michael Chen",
+			position: "E-Commerce Manager",
+			avatar: Pic2,
+		},
+		{
+			text: "The team at Elementum truly understands modern web development. They built us a lightning-fast site that's both beautiful and functional. Our bounce rate decreased by 40% after launch.",
+			name: "Emma Rodriguez",
+			position: "Startup Founder",
+			avatar: Pic3,
+		},
+		{
+			text: "I was impressed by how Elementum handled our complex project requirements. The final product exceeded our expectations and has made managing our content so much easier than before.",
+			name: "David Kim",
+			position: "Content Strategist",
+			avatar: Pic5,
+		},
+		{
+			text: "Elementum's attention to detail is unmatched. They carefully considered every aspect of user experience and delivered a website that perfectly represents our brand while performing flawlessly.",
+			name: "Olivia Patel",
+			position: "Brand Director",
+			avatar: Pic7,
+		},
+	];
+
+	// Auto-rotate testimonials
+	useEffect(() => {
+		const interval = setInterval(() => {
+			setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+		}, 10000); // Change testimonial every 10 seconds
+
+		return () => clearInterval(interval);
+	}, [testimonials.length]);
 
 	// Image data for animations
 	const floatingImages = [
@@ -121,6 +168,7 @@ const Testimonials = () => {
 
 	return (
 		<section className="w-full py-12 px-8 flex flex-col justify-center items-center relative overflow-hidden">
+			{/* Heading */}
 			<motion.div
 				className="text-center"
 				initial="hidden"
@@ -157,7 +205,7 @@ const Testimonials = () => {
 				variants={testimonialVariants}
 				whileHover={{ scale: 1.02, boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
 				transition={{ duration: 0.3 }}
-				className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex justify-center items-center bg-[#d7eedd4d] rounded-3xl"
+				className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex flex-col justify-center items-center bg-[#d7eedd4d] rounded-3xl"
 			>
 				<div className="text-center text-lg md:text-xl lg:text-2xl py-6 px-8 relative">
 					<motion.div
@@ -174,18 +222,25 @@ const Testimonials = () => {
 						/>
 					</motion.div>
 
-					<motion.p
+					<motion.div
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						transition={{ duration: 0.8, delay: 0.7 }}
-						className="my-4"
+						className="w-full lg:w-[800px]  my-4 h-fit"
 					>
-						Elementum delivered the site with inthe timeline as they requested.
-						Inthe end, the client found a 50% increase in traffic with in days
-						since its launch. They also had an impressive ability to use
-						technologies that the company hasn't used, which have also proved to
-						be easy to use and reliable
-					</motion.p>
+						<div className="typewriter-container font-medium">
+							<Typewriter
+								options={{
+									strings: testimonials.map((t) => t.text),
+									autoStart: true,
+									loop: true,
+									delay: 50,
+									deleteSpeed: 10,
+									pauseFor: 3000,
+								}}
+							/>
+						</div>
+					</motion.div>
 
 					<motion.div
 						initial={{ opacity: 0, x: 20 }}
@@ -200,6 +255,54 @@ const Testimonials = () => {
 							height={35}
 							className="ml-auto w-9 h-auto"
 						/>
+					</motion.div>
+
+					{/* User stamp */}
+					<motion.div
+						className="mt-6 lg:mt-0 flex flex-col items-center"
+						initial={{ opacity: 0, y: 20 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ delay: 1, duration: 0.5 }}
+					>
+						{/* <div className="flex space-x-2 items-center justify-center">
+							{testimonials.map((testimonial, index) => (
+								<motion.div
+									key={index}
+									className={`cursor-pointer transition-all duration-300 ${
+										currentTestimonial === index
+											? "scale-110"
+											: "opacity-50 hover:opacity-75"
+									}`}
+									onClick={() => setCurrentTestimonial(index)}
+									whileHover={{ scale: 1.1 }}
+									whileTap={{ scale: 0.95 }}
+								>
+									<Avatar className="w-10 h-10 border-2 border-white shadow-md">
+										<AvatarImage
+											src={testimonial.avatar.src}
+											alt={testimonial.name}
+										/>
+										<AvatarFallback>{testimonial.name[0]}</AvatarFallback>
+									</Avatar>
+								</motion.div>
+							))}
+						</div> */}
+
+						<motion.div
+							className="mt-4 text-center"
+							key={currentTestimonial}
+							initial={{ opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -10 }}
+							transition={{ duration: 0.3 }}
+						>
+							<h4 className="font-bold text-lg text-gray-900">
+								{testimonials[currentTestimonial].name}
+							</h4>
+							<p className="text-sm text-gray-300">
+								{testimonials[currentTestimonial].position}
+							</p>
+						</motion.div>
 					</motion.div>
 				</div>
 			</motion.div>

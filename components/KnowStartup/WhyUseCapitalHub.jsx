@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import FoxImg from "../../public/Images/know-startup/fox.png";
 import ExclusiveImg from "../../public/Images/know-startup/exclusive.png";
+import CustomButton from "@/components/CustomButton";
 
 const WhyUseCapitalHub = () => {
 	return (
@@ -25,8 +26,8 @@ const WhyUseCapitalHub = () => {
 				</h2>
 
 				<div className="flex flex-col items-center gap-6 mb-12">
-          {/* Add noise to image */}
-          {/* <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div> */}
+					{/* Add noise to image */}
+					{/* <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div> */}
 					<Image
 						src={FoxImg.src}
 						alt="Events"
@@ -64,12 +65,10 @@ const WhyUseCapitalHub = () => {
 								Learn from top investors and founders. These invite-only
 								sessions will help you sharpen your growth strategies.
 							</p>
-							<Button
-								variant="outline"
-								className="border-orange-500 text-orange-500 hover:bg-orange-500/10"
-							>
-								Buy Now
-							</Button>
+							<div className="w-fit">
+
+							<CustomButton label="Buy Now" />
+							</div>
 						</div>
 						<div className="bg-[#111111] rounded-lg overflow-hidden">
 							<Image
@@ -94,19 +93,7 @@ const WhyUseCapitalHub = () => {
 				</div>
 
 				<div className="flex justify-center">
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ delay: 1.1, duration: 0.8 }}
-					>
-						<motion.button
-							className="bg-gray-900/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-						>
-							Join Hustlers Club Now
-						</motion.button>
-					</motion.div>
+					<CustomButton label="Join Hustlers Club Now" />
 				</div>
 			</motion.div>
 		</div>

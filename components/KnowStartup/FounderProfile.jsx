@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Founder from "@/public/Images/know-startup/pramod-sir-pic.png";
+import CustomButton from "@/components/CustomButton";
 
 export default function FounderProfile({ handleAction }) {
 	return (
@@ -116,19 +117,7 @@ export default function FounderProfile({ handleAction }) {
 							your startup, all at an unbeatable price
 						</p>
 
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: 1.1, duration: 0.8 }}
-						>
-							<motion.button
-								className="bg-black/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
-								whileHover={{ scale: 1.05 }}
-								whileTap={{ scale: 0.95 }}
-							>
-								Claim Your Access Now
-							</motion.button>
-						</motion.div>
+						<CustomButton label="Claim Your Access Now" />
 					</div>
 				</motion.div>
 			</div>

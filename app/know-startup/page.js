@@ -27,7 +27,6 @@ export default function SalesLandingPage() {
 			{/* <ImageCarousel /> */}
 			<ProcessSteps handleAction={handleAction} />
 			<EmpowerStartup handleAction={handleAction} />
-			{/* Why Join CapitalHub */}
 			<WhyUseCapitalHub />
 			<CapitalHubBenefits handleAction={handleAction} />
 			<FounderProfile handleAction={handleAction} />
