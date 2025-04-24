@@ -113,7 +113,7 @@ export default function WhyChooseUs() {
 								<Card
 									className={`
                                         h-full 
-                                        bg-gradient-to-br 
+                                        bg-linear-to-br 
                                         ${feature.color} 
                                         border-none 
                                         shadow-xl 

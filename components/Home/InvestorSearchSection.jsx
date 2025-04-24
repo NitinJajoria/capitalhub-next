@@ -252,7 +252,7 @@ export function InvestorSearchSection() {
 
 	return (
 		<section className="py-20 relative overflow-hidden">
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div>
 			</div>
 
@@ -284,7 +284,7 @@ export function InvestorSearchSection() {
 							<button
 								className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
 									activeTab === "VC"
-										? "bg-gradient-to-r from-orange-600 to-orange-300 text-white"
+										? "bg-linear-to-r from-orange-600 to-orange-300 text-white"
 										: "text-gray-300 hover:text-white"
 								}`}
 								onClick={() => toggleType("VC")}
@@ -294,7 +294,7 @@ export function InvestorSearchSection() {
 							<button
 								className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
 									activeTab === "Investor"
-										? "bg-gradient-to-r from-orange-600 to-orange-300 text-white"
+										? "bg-linear-to-r from-orange-600 to-orange-300 text-white"
 										: "text-gray-300 hover:text-white"
 								}`}
 								onClick={() => toggleType("Investor")}
@@ -428,7 +428,7 @@ export function InvestorSearchSection() {
 						</Popover>
 
 						<Button
-							className="w-full bg-gradient-to-r from-orange-600 to-orange-300 text-white rounded-full"
+							className="w-full bg-linear-to-r from-orange-600 to-orange-300 text-white rounded-full"
 							size="lg"
 							onClick={handleFindVCs}
 						>
@@ -518,12 +518,6 @@ export function InvestorSearchSection() {
 
 					{filteredInvestors.length > 0 && (
 						<div className="p-4 flex justify-center">
-							{/* <Button
-								variant="outline"
-								className="border-gray-800 hover:bg-gray-800/50 text-gray-300 rounded-xl"
-							>
-								Explore More
-							</Button> */}
 							<motion.div
 								initial={{ opacity: 0, x: 20 }}
 								whileInView={{ opacity: 1, x: 0 }}
@@ -531,7 +525,7 @@ export function InvestorSearchSection() {
 								viewport={{ once: true }}
 							>
 								<motion.button
-									className="bg-[#272727] hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+									className="bg-[#272727] hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
 								>

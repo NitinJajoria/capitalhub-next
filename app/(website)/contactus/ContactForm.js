@@ -46,7 +46,7 @@ export default function ContactForm() {
 					type="text"
 					id="firstName"
 					{...register("firstName")}
-					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-orange-500"
 				/>
 				{errors.firstName && (
 					<p className="text-red-500">{errors.firstName.message}</p>
@@ -61,7 +61,7 @@ export default function ContactForm() {
 					type="text"
 					id="lastName"
 					{...register("lastName")}
-					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-orange-500"
 				/>
 				{errors.lastName && (
 					<p className="text-red-500">{errors.lastName.message}</p>
@@ -76,7 +76,7 @@ export default function ContactForm() {
 					type="email"
 					id="email"
 					{...register("email")}
-					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-orange-500"
 				/>
 				{errors.email && <p className="text-red-500">{errors.email.message}</p>}
 			</div>
@@ -89,7 +89,7 @@ export default function ContactForm() {
 					type="tel"
 					id="phone"
 					{...register("phone")}
-					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-orange-500"
 				/>
 				{errors.phone && <p className="text-red-500">{errors.phone.message}</p>}
 			</div>
@@ -127,7 +127,7 @@ export default function ContactForm() {
 					{...register("message")}
 					placeholder="Write your message..."
 					rows={4}
-					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+					className="w-full bg-[#1a1a35] text-white border border-gray-700 rounded-md px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-orange-500"
 				></textarea>
 				{errors.message && (
 					<p className="text-red-500">{errors.message.message}</p>

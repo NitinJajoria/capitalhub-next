@@ -10,11 +10,12 @@ import Avatar2 from "../../public/Images/avatars/Avatar2.png";
 import Avatar3 from "../../public/Images/avatars/Avatar3.jpg";
 import Avatar4 from "../../public/Images/avatars/Avatar4.png";
 import Avatar5 from "../../public/Images/avatars/Avatar5.png";
+import TrustedUsers from "@/components/Shared/TrustedUsers";
 
 export function HeroSection() {
 	const [activeText, setActiveText] = useState(0);
 	const textOptions = ["Discover", "Invest", "Grow"];
-	const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
+	// const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
 	useEffect(() => {
 		const interval = setInterval(() => {
@@ -27,7 +28,7 @@ export function HeroSection() {
 	return (
 		<section className="relative min-h-screen flex flex-col items-center justify-center py-20 overflow-hidden">
 			{/* Animated background */}
-			{/* <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			{/* <div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,200,100,0.1),transparent_70%)]"></div>
 			</div> */}
 
@@ -36,7 +37,7 @@ export function HeroSection() {
 			<div className="w-full h-full bg-gradient absolute bottom-0 left-0 -z-10" />
 
 			{/* Trusted by users */}
-			<div className="relative z-10 mb-8 mt-4 flex items-center justify-center p-2 bg-black/40 rounded-full">
+			{/* <div className="relative z-10 mb-8 mt-4 flex items-center justify-center p-2 bg-black/40 rounded-full">
 				<div className="flex -space-x-2">
 					{Avatars.map((pic, i) => (
 						<Avatar key={i} className="border-2 border-white w-10 h-10">
@@ -50,7 +51,12 @@ export function HeroSection() {
 					<span className="text-green-400 font-semibold">30 Crores</span>
 					<span> User's</span>
 				</div>
-			</div>
+			</div> */}
+			<TrustedUsers
+				className="my-8"
+				countColor="text-green-500"
+				animationDelay={0.1}
+			/>
 
 			{/* Main heading */}
 			<div className="container relative z-10 text-center px-8">
@@ -58,7 +64,7 @@ export function HeroSection() {
 					<AnimatePresence mode="wait">
 						<motion.span
 							key={activeText}
-							className="inline-block bg-gradient-to-b from-green-500 to-white bg-clip-text text-transparent leading-[108px]"
+							className="inline-block bg-linear-to-b from-green-500 to-white bg-clip-text text-transparent leading-[108px]"
 							initial={{ y: 20, opacity: 0 }}
 							animate={{ y: 0, opacity: 1 }}
 							exit={{ y: -20, opacity: 0 }}
@@ -73,7 +79,7 @@ export function HeroSection() {
 					Your Gateway to High-Potential
 				</h2>
 				<h2 className="text-4xl md:text-5xl font-semibold mb-8">
-					<span className="bg-gradient-to-r from-green-500 via-white to-green-500 bg-clip-text text-transparent">
+					<span className="bg-linear-to-r from-green-500 via-white to-green-500 bg-clip-text text-transparent">
 						Startups & Exclusive Deals
 					</span>
 				</h2>

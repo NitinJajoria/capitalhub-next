@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import Image from "next/image";
 import ComaImg from "@/public/Images/websiteImages/Picture1.png";
 import ComaImg2 from "@/public/Images/websiteImages/Picture2.png";
@@ -9,12 +12,17 @@ import Pic5 from "@/public/Images/websiteImages/Picture7.png";
 import Pic6 from "@/public/Images/websiteImages/Picture8.png";
 import Pic7 from "@/public/Images/websiteImages/Picture9.png";
 import Pic8 from "@/public/Images/websiteImages/Picture10.png";
-import "./About.scss";
 
-const AboutUs = () => {
+const Testimonials = () => {
 	return (
-		<div className="w-full py-12 px-8 flex flex-col justify-center items-center relative">
-			<div className="text-center">
+		<section className="w-full py-12 px-8 flex flex-col justify-center items-center relative">
+			<motion.div
+				className="text-center"
+				initial={{ opacity: 0, y: 20 }}
+				whileInView={{ opacity: 1, y: 0 }}
+				viewport={{ once: true }}
+				transition={{ duration: 0.8 }}
+			>
 				<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
 					<span className="bg-[#8484843f] rounded-full py-1 px-3 ">What </span>
 					our customer
@@ -22,9 +30,15 @@ const AboutUs = () => {
 				<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold pb-2 border-b-4 border-yellow-600">
 					say about us
 				</h1>
-			</div>
+			</motion.div>
 
-			<div className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex justify-center items-center bg-[#d7eedd4d] rounded-3xl">
+			<motion.div
+				initial={{ opacity: 0 }}
+				whileInView={{ opacity: 1 }}
+				viewport={{ once: true }}
+				transition={{ duration: 0.8, delay: 0.2 }}
+				className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex justify-center items-center bg-[#d7eedd4d] rounded-3xl"
+			>
 				<p className="text-center text-2xl py-4 px-8">
 					<Image
 						src={ComaImg}
@@ -46,31 +60,95 @@ const AboutUs = () => {
 						className="ml-auto w-9 h-auto"
 					/>
 				</p>
+			</motion.div>
+
+			<div className="hidden lg:block">
+				<Image
+					className="absolute left-52 top-0 w-24 h-24"
+					src={Pic1}
+					alt="Pic1"
+				/>
+				<Image
+					className="absolute left-52 top-52 w-48 h-48"
+					src={Pic2}
+					alt="Pic2"
+				/>
+				<Image
+					className="absolute left-24 top-52 w-12 h-12"
+					src={Pic3}
+					alt="Pic3"
+				/>
+				<Image
+					className="absolute left-24 top-96 w-24 h-24"
+					src={Pic4}
+					alt="Pic4"
+				/>
+				<Image
+					className="absolute right-72 top-80 w-32 h-w-32"
+					src={Pic5}
+					alt="Pic5"
+				/>
+				<Image
+					className="absolute right-24 top-52 w-48 h-48"
+					src={Pic6}
+					alt="Pic6"
+				/>
+				<Image
+					className="absolute right-52 top-24 w-12 h-w-12"
+					src={Pic7}
+					alt="Pic7"
+				/>
+				<Image
+					className="absolute right-24 top-0 w-24 h-24"
+					src={Pic8}
+					alt="Pic8"
+				/>
 			</div>
 
-			<div className="aboutus-images">
-				<Image className="pic1" src={Pic1} alt="Pic1" />
-				<Image className="pic2" src={Pic2} alt="Pic2" />
-				<Image className="pic3" src={Pic3} alt="Pic3" />
-				<Image className="pic4" src={Pic4} alt="Pic4" />
-				<Image className="pic5" src={Pic5} alt="Pic5" />
-				<Image className="pic6" src={Pic6} alt="Pic6" />
-				<Image className="pic7" src={Pic7} alt="Pic7" />
-				<Image className="pic8" src={Pic8} alt="Pic8" />
+			<div className="flex justify-center items-center -m-3 sm:m-5 lg:hidden">
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic1}
+					alt="Pic1"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic2}
+					alt="Pic2"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic3}
+					alt="Pic3"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic4}
+					alt="Pic4"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic5}
+					alt="Pic5"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic6}
+					alt="Pic6"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic7}
+					alt="Pic7"
+				/>
+				<Image
+					className="w-10 sm:w-20 h-10 sm:h-20 -mr-3 sm:-mr-5"
+					src={Pic8}
+					alt="Pic8"
+				/>
 			</div>
-
-			<div className="aboutus-images1">
-				<Image className="pic" src={Pic1} alt="Pic1" />
-				<Image className="pic" src={Pic2} alt="Pic2" />
-				<Image className="pic" src={Pic3} alt="Pic3" />
-				<Image className="pic" src={Pic4} alt="Pic4" />
-				<Image className="pic" src={Pic5} alt="Pic5" />
-				<Image className="pic" src={Pic6} alt="Pic6" />
-				<Image className="pic" src={Pic7} alt="Pic7" />
-				<Image className="pic" src={Pic8} alt="Pic8" />
-			</div>
-		</div>
+		</section>
 	);
 };
 
-export default AboutUs;
+export default Testimonials;

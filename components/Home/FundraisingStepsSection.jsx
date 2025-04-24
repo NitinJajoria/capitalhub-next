@@ -35,7 +35,7 @@ export function FundraisingStepsSection() {
 
 	return (
 		<section className="py-20 relative overflow-hidden">
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div>
 			</div>
 
@@ -82,7 +82,7 @@ export function FundraisingStepsSection() {
 						</div>
 
 						{/* Connecting lines */}
-						<div className="absolute top-8 left-[calc(16.67%+16px)] right-[calc(16.67%+16px)] h-0.5 bg-gradient-to-r from-orange-500/70 to-orange-500/70 z-0">
+						<div className="absolute top-8 left-[calc(16.67%+16px)] right-[calc(16.67%+16px)] h-0.5 bg-linear-to-r from-orange-500/70 to-orange-500/70 z-0">
 							<div className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-1/2 w-2 h-2 bg-orange-500 rounded-full"></div>
 							<div className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-1/2 w-2 h-2 bg-orange-500 rounded-full"></div>
 							<div className="absolute left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 w-2 h-2 bg-orange-500 rounded-full"></div>

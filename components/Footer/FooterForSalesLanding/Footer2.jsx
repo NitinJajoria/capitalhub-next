@@ -101,7 +101,7 @@ const Footer = () => {
               placeholder="Enter Your Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="px-4 py-2 text-white flex-grow"
+              className="px-4 py-2 text-white grow"
               id="email-input"
               required
             />

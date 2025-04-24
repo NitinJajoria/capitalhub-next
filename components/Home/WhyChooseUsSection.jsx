@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 
 export function WhyChooseUsSection() {
 	const stats = [
@@ -33,7 +32,7 @@ export function WhyChooseUsSection() {
 
 	return (
 		<section className="py-20 relative overflow-hidden max-w-[95%] mx-auto">
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,100,50,0.05),transparent_70%)]"></div>
 			</div>
 
@@ -48,7 +47,7 @@ export function WhyChooseUsSection() {
 					>
 						<h2 className="text-3xl md:text-4xl font-bold mb-4">
 							Why Choose{" "}
-							<span className="bg-gradient-to-r from-orange-600 to-white text-transparent bg-clip-text">
+							<span className="bg-linear-to-r from-orange-600 to-white text-transparent bg-clip-text">
 								CapitalHub
 							</span>
 						</h2>
@@ -65,7 +64,7 @@ export function WhyChooseUsSection() {
 						viewport={{ once: true }}
 					>
 						<motion.button
-							className="bg-[#272727] hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+							className="bg-[#272727] hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 							whileHover={{ scale: 1.05 }}
 							whileTap={{ scale: 0.95 }}
 						>
@@ -102,7 +101,9 @@ export function WhyChooseUsSection() {
 				>
 					<h2 className="text-3xl font-bold mb-12">
 						Trusted by the best{" "}
-						<span className="bg-gradient-to-r from-orange-600 to-white text-transparent bg-clip-text">investors</span>
+						<span className="bg-linear-to-r from-orange-600 to-white text-transparent bg-clip-text">
+							investors
+						</span>
 					</h2>
 
 					<div className="flex flex-wrap justify-center items-center gap-8">
@@ -117,15 +118,6 @@ export function WhyChooseUsSection() {
 						))}
 					</div>
 				</motion.div>
-
-				{/* <div className="flex justify-center mt-10">
-					<Button
-						className="bg-black border border-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-lg font-medium"
-						size="lg"
-					>
-						Start Your Journey
-					</Button>
-				</div> */}
 			</div>
 		</section>
 	);

@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
 	}, []);
 
 	return (
-		<html lang="en" className="dark">
+		<html lang="en">
 			<body className="min-h-screen flex flex-col">
 				<Provider store={store}>
 					<GoogleOAuthProvider
@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
 							<div className="fixed top-0 left-0 right-0 z-50 h-20">
 								<Navbar />
 							</div>
-							<main className="flex-grow">{children}</main>
+							<main className="grow">{children}</main>
 							<Footer />
 						</ThemeProvider>
 					</GoogleOAuthProvider>

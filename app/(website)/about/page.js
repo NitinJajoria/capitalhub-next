@@ -41,7 +41,7 @@ export default function AboutPage() {
 	return (
 		<>
 			<div className="min-h-fit flex flex-col about-us-container  pt-10">
-				<main className="flex-grow">
+				<main className="grow">
 					{/* Hero Section */}
 					<motion.section
 						className="min-h-80 flex item-center justify-center text-center py-12 px-4"

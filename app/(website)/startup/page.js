@@ -1,18 +1,26 @@
 "use client";
-import React from 'react'
-import Home from '@/components/StartUpLendingPage/COMPONENTS/Home/Home'
-import Process from '@/components/StartUpLendingPage/COMPONENTS/Process/Process'
-import Deals from '@/components/StartUpLendingPage/COMPONENTS/Deals/Deals'
-import "./style.css"
 
-const StartUpLandingPage = () => {
-  return (
-    <div className='hom-container'>
-      <Home/>
-      <Process/>
-      <Deals/>
-    </div>
-  )
+import { useEffect } from "react";
+import HeroSection from "@/components/Startup/HeroSection";
+import ThreeStepsSection from "@/components/Startup/ThreeStepsSection";
+import WhyChooseUsSection from "@/components/Startup/WhyChooseUsSection";
+import StepsDetailSection from "@/components/Startup/StepsDetailSection";
+import PricingSection from "@/components/Startup/PricingSection";
+
+export default function Startup() {
+	useEffect(() => {
+		document.title = "Startup | The Capital Hub";
+	}, []);
+
+	return (
+		<main className="">
+			<HeroSection />
+			<ThreeStepsSection />
+			<div className="TestimonialFaqBg">
+				<WhyChooseUsSection />
+				<StepsDetailSection />
+			</div>
+			<PricingSection />
+		</main>
+	);
 }
-
-export default StartUpLandingPage

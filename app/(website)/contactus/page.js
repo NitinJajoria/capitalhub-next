@@ -33,8 +33,8 @@ export default function ContactUs() {
 
 	return (
 		<>
-			<div className="min-h-fit flex flex-col bg-[#050505] pt-10">
-				<main className="flex-grow">
+			<div className="min-h-fit flex flex-col pt-10">
+				<main className="grow">
 					<motion.div
 						className="container mx-auto py-12 px-6 md:px-12"
 						initial="hidden"
@@ -42,8 +42,8 @@ export default function ContactUs() {
 						variants={containerVariants}
 					>
 						<motion.div className="text-center mb-12" variants={itemVariants}>
-							<h1 className="text-4xl font-bold text-white mb-4">Contact Us</h1>
-							<p className="text-gray-300">
+							<h1 className="text-4xl font-bold mb-4">Contact Us</h1>
+							<p className="text-[color:var(--primary-accent-foreground)]">
 								Our experts will be happy to assist you with your queries
 							</p>
 						</motion.div>

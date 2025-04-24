@@ -33,7 +33,7 @@ const HeroSection = () => {
 				/>
 				<Button
 					variant="secondary"
-					className="bg-gradient-to-r from-blue-500/40 to-red-500/40 hover:scale-105 transition-transform rounded-full"
+					className="bg-linear-to-r from-blue-500/40 to-red-500/40 hover:scale-105 transition-transform rounded-full"
 				>
 					Loop Your Personal Assistant
 				</Button>
@@ -55,7 +55,7 @@ const HeroSection = () => {
 			{/* Cards Section */}
 			<div className="flex flex-col md:flex-row justify-center items-center gap-8 mb-8 py-8">
 				{/* Startup Card */}
-				<Card className="w-full max-w-sm bg-gradient-to-br from-[#0e0c15] to-transparent hover:scale-105 transition-transform">
+				<Card className="w-full max-w-sm bg-linear-to-br from-[#0e0c15] to-transparent hover:scale-105 transition-transform">
 					<CardContent className="p-6 space-y-4">
 						<Image
 							src={rocket}
@@ -78,14 +78,14 @@ const HeroSection = () => {
 								)
 							)}
 						</div>
-						<Button className="text-white w-full bg-gradient-to-r from-orange-500/40 via-black to-blue-500/40 hover:scale-105 transition-transform rounded-full">
+						<Button className="text-white w-full bg-linear-to-r from-orange-500/40 via-black to-blue-500/40 hover:scale-105 transition-transform rounded-full">
 							Start Up
 						</Button>
 					</CardContent>
 				</Card>
 
 				{/* Register Now Card */}
-				<Card className="w-full max-w-sm flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#0e0c15] to-transparent">
+				<Card className="w-full max-w-sm flex flex-col items-center justify-center p-6 bg-linear-to-br from-[#0e0c15] to-transparent">
 					<div className="text-2xl text-white mb-4">Register now as</div>
 					<Image
 						src={caplogo}
@@ -97,7 +97,7 @@ const HeroSection = () => {
 				</Card>
 
 				{/* Investor Card */}
-				<Card className="w-full max-w-sm bg-gradient-to-br from-[#0e0c15] to-transparent hover:scale-105 transition-transform">
+				<Card className="w-full max-w-sm bg-linear-to-br from-[#0e0c15] to-transparent hover:scale-105 transition-transform">
 					<CardContent className="p-6 space-y-4">
 						<Image src={piggybank} alt="Investor Icon" width={86} height={87} />
 						<CardTitle className="text-2xl text-white">Investor</CardTitle>
@@ -114,7 +114,7 @@ const HeroSection = () => {
 								)
 							)}
 						</div>
-						<Button className="text-white w-full bg-gradient-to-r from-orange-500/40 via-black to-blue-500/40 hover:scale-105 transition-transform rounded-full">
+						<Button className="text-white w-full bg-linear-to-r from-orange-500/40 via-black to-blue-500/40 hover:scale-105 transition-transform rounded-full">
 							Investor
 						</Button>
 					</CardContent>

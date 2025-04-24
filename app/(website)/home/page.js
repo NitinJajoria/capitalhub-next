@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { HomeSection } from "@/components/Home/HomeSection";
 import { CapitalHubSection } from "@/components/Home/CapitalHubSection";
 import { InvestorSearchSection } from "@/components/Home/InvestorSearchSection";
@@ -12,6 +13,10 @@ import { FaqSection } from "@/components/Home/FaqSection";
 import "./style.scss";
 
 export default function Home() {
+	useEffect(() => {
+		document.title = "Home | The Capital Hub";
+	}, []);
+
 	return (
 		<main className="min-h-screen mt-10">
 			<HomeSection />
@@ -22,7 +27,7 @@ export default function Home() {
 			<StartupSection />
 			<WhyChooseUsSection />
 			<div className="TestimonialFaqBg">
-				<TestimonialSection />
+				<TestimonialSection highlightColor="orange" />
 				<FaqSection />
 			</div>
 		</main>

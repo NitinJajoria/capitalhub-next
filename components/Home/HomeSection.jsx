@@ -2,19 +2,13 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Search, Users } from "lucide-react";
 import AnimatedHeroBackground from "@/components/AnimatedHeroBackground";
-import Avatar1 from "../../public/Images/avatars/Avatar1.jpg";
-import Avatar2 from "../../public/Images/avatars/Avatar2.png";
-import Avatar3 from "../../public/Images/avatars/Avatar3.jpg";
-import Avatar4 from "../../public/Images/avatars/Avatar4.png";
-import Avatar5 from "../../public/Images/avatars/Avatar5.png";
 import caplogo from "@/public/Images/Home/caplogo.png";
+import TrustedUsers from "@/components/Shared/TrustedUsers";
 
 export function HomeSection() {
-	const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
 	return (
 		<section className="relative min-h-screen flex flex-col items-center justify-center py-10 pb-20 overflow-hidden">
@@ -24,27 +18,17 @@ export function HomeSection() {
 			<div className="w-full h-full bg-gradient absolute bottom-0 left-0 -z-10" />
 
 			{/* Trusted by users */}
-			<div className="relative z-10 mb-8 mt-4 flex items-center justify-center p-2 bg-black/40 rounded-full">
-				<div className="flex -space-x-2">
-					{Avatars.map((pic, i) => (
-						<Avatar key={i} className="border-2 border-white w-10 h-10">
-							<AvatarImage src={pic.src} />
-							<AvatarFallback>U{i + 1}</AvatarFallback>
-						</Avatar>
-					))}
-				</div>
-				<div className="ml-4 text-sm">
-					<span>Trusted by </span>
-					<span className="text-orange-400 font-semibold">30 Crores</span>
-					<span> User's</span>
-				</div>
-			</div>
+			<TrustedUsers
+				className="my-8"
+				countColor="text-orange-500"
+				animationDelay={0.1}
+			/>
 
 			{/* Main heading */}
 			<div className="container relative z-10 text-center px-4 mb-12">
 				<h1 className="text-5xl md:text-6xl font-bold mb-6">
 					Networking Platform Built <br /> for{" "}
-					<span className="bg-gradient-to-r from-orange-600 via-white to-orange-600 text-transparent bg-clip-text">
+					<span className="bg-linear-to-r from-orange-600 via-white to-orange-600 text-transparent bg-clip-text">
 						Startups & Investors
 					</span>
 				</h1>
@@ -92,7 +76,7 @@ export function HomeSection() {
 						</div>
 						<Button
 							variant="outline"
-							className="w-full bg-black/60 hover:bg-gradient-to-b from-orange-600/70 to-orange-400/50 text-white px-6 py-3 rounded-xl font-medium shadow-inne"
+							className="w-full bg-black/60 hover:bg-linear-to-b from-orange-600/70 to-orange-400/50 text-white px-6 py-3 rounded-xl font-medium shadow-inne"
 						>
 							Startup
 						</Button>
@@ -110,7 +94,7 @@ export function HomeSection() {
 								viewport={{ once: true }}
 							>
 								<motion.button
-									className="bg-black/60 hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+									className="bg-black/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
 								>
@@ -120,7 +104,7 @@ export function HomeSection() {
 						</div>
 
 						<div className="relative w-full h-[100px] flex justify-center items-center  my-6">
-							{/* <div className="absolute w-full h-0.5 bg-gradient-to-r from-gray-500/70 to-gray-500/70 z-0"></div> */}
+							{/* <div className="absolute w-full h-0.5 bg-linear-to-r from-gray-500/70 to-gray-500/70 z-0"></div> */}
 							<div className="absolute w-full border-t-8 border-dashed border-gray-500/70 z-0"></div>
 							<Image
 								src={caplogo}
@@ -139,7 +123,7 @@ export function HomeSection() {
 								viewport={{ once: true }}
 							>
 								<motion.button
-									className="bg-black/60 hover:bg-gradient-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
+									className="bg-black/60 hover:bg-linear-to-b from-orange-600 to-orange-400 text-white px-6 py-3 rounded-xl font-medium shadow-inner"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
 								>
@@ -184,7 +168,7 @@ export function HomeSection() {
 						</div>
 						<Button
 							variant="outline"
-							className="w-full bg-black/60 hover:bg-gradient-to-b from-green-600/70 to-green-400/50 text-white px-6 py-3 rounded-xl font-medium shadow-inne"
+							className="w-full bg-black/60 hover:bg-linear-to-b from-green-600/70 to-green-400/50 text-white px-6 py-3 rounded-xl font-medium shadow-inne"
 						>
 							Investor
 						</Button>

@@ -30,7 +30,7 @@ export function InvestNowSection() {
 	return (
 		<section className="py-20 relative overflow-hidden">
 			{/* Animated background */}
-			<div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black/80 z-0">
+			<div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,200,100,0.1),transparent_70%)]"></div>
 			</div>
 
@@ -47,7 +47,7 @@ export function InvestNowSection() {
 					<span className="relative">
 						<span className="text-gray-700">INVEST NOW</span>
 						{isHovered && (
-							<span className="absolute inset-0 bg-gradient-to-r from-[#FD5901] via-[#80FBFF]  to-[#FFB951] bg-clip-text text-transparent">
+							<span className="absolute inset-0 bg-linear-to-r from-[#FD5901] via-[#80FBFF]  to-[#FFB951] bg-clip-text text-transparent">
 								INVEST NOW
 							</span>
 						)}
