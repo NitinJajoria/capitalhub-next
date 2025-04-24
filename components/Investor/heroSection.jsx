@@ -10,11 +10,12 @@ import Avatar2 from "../../public/Images/avatars/Avatar2.png";
 import Avatar3 from "../../public/Images/avatars/Avatar3.jpg";
 import Avatar4 from "../../public/Images/avatars/Avatar4.png";
 import Avatar5 from "../../public/Images/avatars/Avatar5.png";
+import TrustedUsers from "@/components/Shared/TrustedUsers";
 
 export function HeroSection() {
 	const [activeText, setActiveText] = useState(0);
 	const textOptions = ["Discover", "Invest", "Grow"];
-	const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
+	// const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
 	useEffect(() => {
 		const interval = setInterval(() => {
@@ -36,7 +37,7 @@ export function HeroSection() {
 			<div className="w-full h-full bg-gradient absolute bottom-0 left-0 -z-10" />
 
 			{/* Trusted by users */}
-			<div className="relative z-10 mb-8 mt-4 flex items-center justify-center p-2 bg-black/40 rounded-full">
+			{/* <div className="relative z-10 mb-8 mt-4 flex items-center justify-center p-2 bg-black/40 rounded-full">
 				<div className="flex -space-x-2">
 					{Avatars.map((pic, i) => (
 						<Avatar key={i} className="border-2 border-white w-10 h-10">
@@ -50,7 +51,12 @@ export function HeroSection() {
 					<span className="text-green-400 font-semibold">30 Crores</span>
 					<span> User's</span>
 				</div>
-			</div>
+			</div> */}
+			<TrustedUsers
+				className="my-8"
+				countColor="text-green-500"
+				animationDelay={0.1}
+			/>
 
 			{/* Main heading */}
 			<div className="container relative z-10 text-center px-8">

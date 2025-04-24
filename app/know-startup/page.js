@@ -1,7 +1,8 @@
 "use client";
+
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import Hero from "@/components/KnowStartup/Hero";
-import ImageCarousel from "@/components/KnowStartup/ImageCarousel";
 import ProcessSteps from "@/components/KnowStartup/ProcessSteps";
 import CapitalHubBenefits from "@/components/KnowStartup/CapitalHubBenefits";
 import EmpowerStartup from "@/components/KnowStartup/EmpowerStartup";
@@ -10,11 +11,10 @@ import FounderProfile from "@/components/KnowStartup/FounderProfile";
 import Testimonials from "@/components/KnowStartup/Testimonials";
 import "./style.scss";
 
-export default function SalesLandingPage() {
-	const handleAction = () => {
-		// This will be implemented later with authentication
-		console.log("Action triggered");
-	};
+export default function KnowStartup() {
+	useEffect(() => {
+		document.title = "Know Startup | The Capital Hub";
+	}, []);
 
 	return (
 		<motion.div
@@ -23,13 +23,12 @@ export default function SalesLandingPage() {
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.5 }}
 		>
-			<Hero handleAction={handleAction} />
-			{/* <ImageCarousel /> */}
-			<ProcessSteps handleAction={handleAction} />
-			<EmpowerStartup handleAction={handleAction} />
+			<Hero />
+			<ProcessSteps />
+			<EmpowerStartup />
 			<WhyUseCapitalHub />
-			<CapitalHubBenefits handleAction={handleAction} />
-			<FounderProfile handleAction={handleAction} />
+			<CapitalHubBenefits />
+			<FounderProfile />
 			<Testimonials />
 		</motion.div>
 	);

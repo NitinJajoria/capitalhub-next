@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 
 export function WhyChooseUsSection() {
 	const stats = [
@@ -102,7 +101,9 @@ export function WhyChooseUsSection() {
 				>
 					<h2 className="text-3xl font-bold mb-12">
 						Trusted by the best{" "}
-						<span className="bg-linear-to-r from-orange-600 to-white text-transparent bg-clip-text">investors</span>
+						<span className="bg-linear-to-r from-orange-600 to-white text-transparent bg-clip-text">
+							investors
+						</span>
 					</h2>
 
 					<div className="flex flex-wrap justify-center items-center gap-8">
@@ -117,15 +118,6 @@ export function WhyChooseUsSection() {
 						))}
 					</div>
 				</motion.div>
-
-				{/* <div className="flex justify-center mt-10">
-					<Button
-						className="bg-black border border-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-lg font-medium"
-						size="lg"
-					>
-						Start Your Journey
-					</Button>
-				</div> */}
 			</div>
 		</section>
 	);

@@ -3,9 +3,9 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Founder from "@/public/Images/know-startup/pramod-sir-pic.png";
-import CustomButton from "@/components/CustomButton";
+import CustomButton from "@/components/Shared/CustomButton";
 
-export default function FounderProfile({ handleAction }) {
+export default function FounderProfile() {
 	return (
 		<section className="py-16 px-4 relative overflow-hidden">
 			{/* Glow effects */}

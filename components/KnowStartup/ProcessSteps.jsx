@@ -11,7 +11,7 @@ import Step4Img from "@/public/Images/know-startup/step4ProfileCreated.png";
 import Step5Img from "@/public/Images/know-startup/step5FounderCard.png";
 import Step6Img from "@/public/Images/know-startup/step6StartupCard.png";
 
-export default function ProcessSteps({ handleAction }) {
+export default function ProcessSteps() {
 	const container = {
 		hidden: { opacity: 0 },
 		show: {
@@ -69,11 +69,6 @@ export default function ProcessSteps({ handleAction }) {
 			image: Step5Img.src,
 			imageAlt: "Mentors",
 			imagePosition: "full",
-			// actionButton: {
-			// 	text: "Explore Mentors",
-			// 	variant: "secondary",
-			// 	className: "bg-[#111111]",
-			// },
 		},
 		{
 			stepNumber: 6,
@@ -83,11 +78,6 @@ export default function ProcessSteps({ handleAction }) {
 			image: Step6Img.src,
 			imageAlt: "Investments",
 			imagePosition: "full",
-			// actionButton: {
-			// 	text: "Get Started Now",
-			// 	className: "orange-button",
-			// 	onClick: handleAction,
-			// },
 		},
 	];
 
@@ -196,11 +186,6 @@ export default function ProcessSteps({ handleAction }) {
 				),
 			},
 		],
-		actionButton: {
-			text: "Get Started Now",
-			className: "orange-button",
-			onClick: handleAction,
-		},
 	};
 
 	return (
@@ -214,7 +199,9 @@ export default function ProcessSteps({ handleAction }) {
 					viewport={{ once: true }}
 					transition={{ duration: 0.8 }}
 				>
-					<span className="text-transparent bg-gradient-to-r from-white to-[#636161] bg-clip-text">Follow the Steps</span>
+					<span className="text-transparent bg-gradient-to-r from-white to-[#636161] bg-clip-text">
+						Follow the Steps
+					</span>
 				</motion.h1>
 
 				{/* Steps Section */}
@@ -234,7 +221,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[0].image}
 						imageAlt={stepsData[0].imageAlt}
 						imagePosition={stepsData[0].imagePosition}
-						actionButton={stepsData[0].actionButton}
 					/>
 
 					{/* Step 2 - Left column */}
@@ -245,7 +231,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[1].image}
 						imageAlt={stepsData[1].imageAlt}
 						imagePosition="full"
-						actionButton={stepsData[1].actionButton}
 					/>
 
 					{/* Step 3 - Right column */}
@@ -256,7 +241,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[2].image}
 						imageAlt={stepsData[2].imageAlt}
 						imagePosition="top"
-						actionButton={stepsData[2].actionButton}
 					/>
 
 					{/* Step 4 - Full width */}
@@ -268,7 +252,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[3].image}
 						imageAlt={stepsData[3].imageAlt}
 						imagePosition="top"
-						actionButton={stepsData[3].actionButton}
 					/>
 
 					{/* Step 5 - Left column */}
@@ -279,7 +262,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[4].image}
 						imageAlt={stepsData[4].imageAlt}
 						imagePosition="full"
-						actionButton={stepsData[4].actionButton}
 					/>
 
 					{/* Step 6 - Right column */}
@@ -290,7 +272,6 @@ export default function ProcessSteps({ handleAction }) {
 						image={stepsData[5].image}
 						imageAlt={stepsData[5].imageAlt}
 						imagePosition="full"
-						actionButton={stepsData[5].actionButton}
 					/>
 				</motion.div>
 
@@ -300,7 +281,6 @@ export default function ProcessSteps({ handleAction }) {
 					description={finallyData.description}
 					image={finallyData.image}
 					features={finallyData.features}
-					actionButton={finallyData.actionButton}
 				/>
 			</div>
 		</section>

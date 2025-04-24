@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-const CustomButton = ({ label }) => {
+const CustomButton = ({ label, background = "bg-neutral-900" }) => {
 	return (
 		<motion.div
 			className="w-full perspective-normal"
@@ -14,7 +14,7 @@ const CustomButton = ({ label }) => {
 		>
 			<div className="w-fit mx-auto animate-rotate-border max-w-sm transition-all duration-500 ease-out transform-3d hover:rotate-y-30 rounded-lg cursor-pointer hover:bg-conic/[from_var(--border-angle)] from-[#FFF951] via-[#80FBFF] to-[#FD5901] p-px">
 				<motion.button
-					className="px-6 py-3 rounded-lg text-white bg-neutral-900 border border-neutral-800 text-center text-xs"
+					className={`px-6 py-3 rounded-lg text-white border border-gray-800 text-center text-xs hover:bg-neutral-900 cursor-pointer ${background}`}
 					aria-label={label}
 				>
 					{label}

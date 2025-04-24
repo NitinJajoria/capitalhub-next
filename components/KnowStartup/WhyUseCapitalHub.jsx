@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import FoxImg from "../../public/Images/know-startup/fox.png";
 import ExclusiveImg from "../../public/Images/know-startup/exclusive.png";
-import CustomButton from "@/components/CustomButton";
+import CustomButton from "@/components/Shared/CustomButton";
 
 const WhyUseCapitalHub = () => {
 	return (
@@ -66,8 +66,7 @@ const WhyUseCapitalHub = () => {
 								sessions will help you sharpen your growth strategies.
 							</p>
 							<div className="w-fit">
-
-							<CustomButton label="Buy Now" />
+								<CustomButton label="Buy Now" />
 							</div>
 						</div>
 						<div className="bg-[#111111] rounded-lg overflow-hidden">

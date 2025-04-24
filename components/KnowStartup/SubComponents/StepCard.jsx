@@ -1,131 +1,6 @@
-// "use client";
-
-// import { motion } from "framer-motion";
-// import { Button } from "@/components/ui/button";
-// import Image from "next/image";
-
-// const itemVariant = {
-// 	hidden: { opacity: 0, y: 20 },
-// 	show: { opacity: 1, y: 0 },
-// };
-
-// export default function StepCard({
-// 	className,
-// 	stepNumber,
-// 	title,
-// 	description,
-// 	image,
-// 	imageAlt,
-// 	children,
-// 	actionButton,
-// 	imagePosition = "right", // "right", "top", "full"
-// 	customContent,
-// }) {
-// 	return (
-// 		<motion.div variants={itemVariant} className={`step-card ${className}`}>
-// 			<div className="colored-dots">
-// 				<span></span>
-// 			</div>
-// 			<p className="step-number">Step {stepNumber}</p>
-
-// 			{/* Layout based on imagePosition */}
-// 			{imagePosition === "right" && !customContent && (
-// 				<div className="flex flex-col md:flex-row gap-6">
-// 					<div className="w-full md:w-1/2">
-// 						<h2 className="step-title">{title}</h2>
-// 						<p className="step-description">{description}</p>
-// 						{actionButton && (
-// 							<Button
-// 								variant={actionButton.variant || "default"}
-// 								className={`mt-4 ${actionButton.className || ""}`}
-// 								onClick={actionButton.onClick}
-// 							>
-// 								{actionButton.text}
-// 							</Button>
-// 						)}
-// 					</div>
-// 					{image && (
-// 						<div className="w-full md:w-1/2">
-// 							<div className="rounded-lg overflow-hidden">
-// 								<Image
-// 									src={image}
-// 									alt={imageAlt || title}
-// 									width={150}
-// 									height={150}
-// 									className="w-full h-auto rounded-full bg-gray-800 p-2"
-// 								/>
-// 							</div>
-// 						</div>
-// 					)}
-// 				</div>
-// 			)}
-
-// 			{imagePosition === "top" && !customContent && (
-// 				<>
-// 					<h2 className="step-title">{title}</h2>
-// 					<p className="step-description">{description}</p>
-// 					{image && (
-// 						<div className="mt-4 bg-[#111111] rounded-lg overflow-hidden">
-// 							<Image
-// 								src={image}
-// 								alt={imageAlt || title}
-// 								width={300}
-// 								height={200}
-// 								className="w-full h-auto"
-// 							/>
-// 						</div>
-// 					)}
-// 					{children}
-// 					{actionButton && (
-// 						<Button
-// 							variant={actionButton.variant || "default"}
-// 							className={`mt-4 ${actionButton.className || ""}`}
-// 							onClick={actionButton.onClick}
-// 						>
-// 							{actionButton.text}
-// 						</Button>
-// 					)}
-// 				</>
-// 			)}
-
-// 			{imagePosition === "full" && !customContent && (
-// 				<>
-// 					<h2 className="step-title">{title}</h2>
-// 					{image && (
-// 						<div className="mt-4 bg-[#111111] rounded-lg overflow-hidden">
-// 							<Image
-// 								src={image}
-// 								alt={imageAlt || title}
-// 								width={300}
-// 								height={200}
-// 								className="w-full h-auto"
-// 							/>
-// 						</div>
-// 					)}
-// 					<p className="text-gray-300 mt-4">{description}</p>
-// 					{children}
-// 					{actionButton && (
-// 						<Button
-// 							variant={actionButton.variant || "default"}
-// 							className={`mt-4 ${actionButton.className || ""}`}
-// 							onClick={actionButton.onClick}
-// 						>
-// 							{actionButton.text}
-// 						</Button>
-// 					)}
-// 				</>
-// 			)}
-
-// 			{/* For custom layouts */}
-// 			{customContent && customContent}
-// 		</motion.div>
-// 	);
-// }
-
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 const itemVariant = {
@@ -175,19 +50,6 @@ export default function StepCard({
 					<div className="w-full md:w-3/5 flex flex-col justify-center">
 						<h2 className="text-2xl font-bold text-[#FFCDA1] mb-4">{title}</h2>
 						<p className="text-gray-300 mb-6">{description}</p>
-						{actionButton && (
-							<Button
-								variant={actionButton.variant || "default"}
-								className={`px-6 py-2 ${
-									actionButton.className === "orange-button"
-										? "bg-[#FF5A00] hover:bg-[#FF5A00]/80 text-white"
-										: actionButton.className || ""
-								}`}
-								onClick={actionButton.onClick}
-							>
-								{actionButton.text}
-							</Button>
-						)}
 					</div>
 					{image && (
 						<div className="w-full md:w-2/5">
@@ -221,19 +83,6 @@ export default function StepCard({
 						</div>
 					)}
 					{children}
-					{actionButton && (
-						<Button
-							variant={actionButton.variant || "default"}
-							className={`mt-6 px-6 py-2 ${
-								actionButton.className === "orange-button"
-									? "bg-[#FF5A00] hover:bg-[#FF5A00]/80 text-white"
-									: actionButton.className || ""
-							}`}
-							onClick={actionButton.onClick}
-						>
-							{actionButton.text}
-						</Button>
-					)}
 				</>
 			)}
 
@@ -253,19 +102,6 @@ export default function StepCard({
 						</div>
 					)}
 					{children}
-					{actionButton && (
-						<Button
-							variant={actionButton.variant || "default"}
-							className={`mt-6 px-6 py-2 ${
-								actionButton.className === "orange-button"
-									? "bg-[#FF5A00] hover:bg-[#FF5A00]/80 text-white"
-									: actionButton.className || ""
-							}`}
-							onClick={actionButton.onClick}
-						>
-							{actionButton.text}
-						</Button>
-					)}
 				</>
 			)}
 

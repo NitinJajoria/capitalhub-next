@@ -1,12 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export function TestimonialSection() {
-	const [activeIndex, setActiveIndex] = useState(0);
+// Import different avatar images
+import Avatar1 from "@/public/Images/avatars/Avatar1.jpg";
+import Avatar2 from "@/public/Images/avatars/Avatar2.png";
+import Avatar3 from "@/public/Images/avatars/Avatar3.jpg";
+import Avatar4 from "@/public/Images/avatars/Avatar4.png";
+import Avatar5 from "@/public/Images/avatars/Avatar5.png";
+
+export function TestimonialSection({ highlightColor }) {
+	const [emblaRef, emblaApi] = useEmblaCarousel(
+		{
+			loop: true,
+			align: "start",
+			slidesToScroll: 1,
+		},
+		[Autoplay({ delay: 5000, stopOnInteraction: false, playOnInit: true })]
+	);
+
+	const scrollPrev = useCallback(() => {
+		if (emblaApi) emblaApi.scrollPrev();
+	}, [emblaApi]);
+
+	const scrollNext = useCallback(() => {
+		if (emblaApi) emblaApi.scrollNext();
+	}, [emblaApi]);
 
 	const testimonials = [
 		{
@@ -14,33 +38,42 @@ export function TestimonialSection() {
 			role: "Digital Marketing Specialist",
 			content:
 				"Experience a payment app built on simplicity and transparency. No hidden fees, just a seamless user experience that makes every transaction easy and stress-free. Say goodbye to confusion and hello to straightforward payments.",
+			avatar: Avatar1,
 		},
 		{
 			name: "Daniel Thompson",
 			role: "Product Designer",
 			content:
 				"Discover a payment app focused on transparency. Enjoy a seamless experience with no hidden fees, providing clarity and efficiency in every transaction. It's designed to put your mind at ease with your payments.",
+			avatar: Avatar2,
+		},
+		{
+			name: "Sophia Rodriguez",
+			role: "Financial Analyst",
+			content:
+				"This payment platform has transformed how I manage transactions. The intuitive interface and real-time tracking features make it incredibly easy to monitor expenses. I've recommended it to all my colleagues.",
+			avatar: Avatar3,
+		},
+		{
+			name: "Michael Chen",
+			role: "E-commerce Entrepreneur",
+			content:
+				"As a business owner, I needed a reliable payment solution that could scale with my company. This app provides excellent integration options and the customer service team has been remarkably responsive to all my questions.",
+			avatar: Avatar4,
+		},
+		{
+			name: "Olivia Johnson",
+			role: "UX Researcher",
+			content:
+				"The thoughtful design of this payment system stands out from competitors. It anticipates user needs and streamlines processes that are typically cumbersome. It's refreshing to use a financial tool that puts user experience first.",
+			avatar: Avatar5,
 		},
 	];
 
-	const nextTestimonial = () => {
-		setActiveIndex((prev) => (prev + 1) % testimonials.length);
-	};
-
-	const prevTestimonial = () => {
-		setActiveIndex(
-			(prev) => (prev - 1 + testimonials.length) % testimonials.length
-		);
-	};
-
 	return (
 		<section className="py-20 relative overflow-hidden">
-			{/* <div className="absolute inset-0 bg-linear-to-b from-black via-black/90 to-black/80 z-0">
-				<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,200,100,0.05),transparent_70%)]"></div>
-			</div> */}
-
 			<div className="relative z-10">
-				<div className="max-w-4xl mx-auto">
+				<div className="max-w-6xl mx-auto">
 					<motion.div
 						className="mb-12"
 						initial={{ opacity: 0, y: 20 }}
@@ -48,7 +81,9 @@ export function TestimonialSection() {
 						transition={{ duration: 0.5 }}
 						viewport={{ once: true }}
 					>
-						<div className="text-orange-400 uppercase font-medium mb-2 text-center">
+						<div
+							className={`uppercase font-medium mb-2 text-center text-${highlightColor}-400`}
+						>
 							TESTIMONIAL
 						</div>
 						<h2 className="text-3xl md:text-4xl font-bold text-center">
@@ -64,58 +99,55 @@ export function TestimonialSection() {
 					</motion.div>
 
 					<div className="relative">
-						<AnimatePresence mode="wait">
-							<motion.div
-								key={activeIndex}
-								className="grid grid-cols-1 md:grid-cols-2 gap-6"
-								initial={{ opacity: 0, x: 20 }}
-								animate={{ opacity: 1, x: 0 }}
-								exit={{ opacity: 0, x: -20 }}
-								transition={{ duration: 0.5 }}
-							>
+						<div className="overflow-hidden" ref={emblaRef}>
+							<div className="flex">
 								{testimonials.map((testimonial, index) => (
-									<motion.div
-										key={index}
-										className={`bg-gray-900/30 p-6 rounded-xl border border-gray-800 ${
-											index === activeIndex ? "ring-1 ring-orange-600/30" : ""
-										}`}
-										initial={{ opacity: 0, y: 20 }}
-										animate={{ opacity: 1, y: 0 }}
-										transition={{ duration: 0.5, delay: index * 0.1 }}
-									>
-										<div className="flex mb-4">
-											{[1, 2, 3, 4, 5].map((star) => (
-												<Star
-													key={star}
-													className="w-4 h-4 text-yellow-500 fill-yellow-500"
-												/>
-											))}
-										</div>
-										<p className="text-gray-300 mb-6">{testimonial.content}</p>
-										<div className="flex items-center">
-											<Avatar className="mr-3">
-												<AvatarImage
-													src={`/placeholder.svg?height=40&width=40`}
-												/>
-												<AvatarFallback>
-													{testimonial.name.charAt(0)}
-												</AvatarFallback>
-											</Avatar>
-											<div>
-												<div className="font-medium">{testimonial.name}</div>
-												<div className="text-sm text-gray-400">
-													{testimonial.role}
+									<div key={index} className="flex-none w-[50%] px-3">
+										<motion.div
+											className={`bg-gray-900/30 p-6 rounded-xl border border-gray-800 ring-1 ${
+												highlightColor === "orange"
+													? "ring-orange-600/30"
+													: "ring-green-500/30"
+											} h-full`}
+											initial={{ opacity: 0, y: 20 }}
+											whileInView={{ opacity: 1, y: 0 }}
+											transition={{ duration: 0.5 }}
+											viewport={{ once: true }}
+										>
+											<div className="flex mb-4">
+												{[1, 2, 3, 4, 5].map((star) => (
+													<Star
+														key={star}
+														className="w-4 h-4 text-yellow-500 fill-yellow-500"
+													/>
+												))}
+											</div>
+											<p className="text-gray-300 mb-6">
+												{testimonial.content}
+											</p>
+											<div className="flex items-center mt-auto">
+												<Avatar className="mr-3">
+													<AvatarImage src={testimonial.avatar.src} />
+													<AvatarFallback>
+														{testimonial.name.charAt(0)}
+													</AvatarFallback>
+												</Avatar>
+												<div>
+													<div className="font-medium">{testimonial.name}</div>
+													<div className="text-sm text-gray-400">
+														{testimonial.role}
+													</div>
 												</div>
 											</div>
-										</div>
-									</motion.div>
+										</motion.div>
+									</div>
 								))}
-							</motion.div>
-						</AnimatePresence>
+							</div>
+						</div>
 
 						<div className="flex justify-center mt-8 space-x-2">
 							<motion.button
-								onClick={prevTestimonial}
+								onClick={scrollPrev}
 								className="p-2 rounded-full bg-gray-900/50 hover:bg-gray-800/70 border border-gray-800"
 								whileHover={{ scale: 1.1 }}
 								whileTap={{ scale: 0.9 }}
@@ -123,7 +155,7 @@ export function TestimonialSection() {
 								<ChevronLeft className="w-5 h-5" />
 							</motion.button>
 							<motion.button
-								onClick={nextTestimonial}
+								onClick={scrollNext}
 								className="p-2 rounded-full bg-gray-900/50 hover:bg-gray-800/70 border border-gray-800"
 								whileHover={{ scale: 1.1 }}
 								whileTap={{ scale: 0.9 }}

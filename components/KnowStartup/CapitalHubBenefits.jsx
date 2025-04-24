@@ -5,7 +5,7 @@ import Image from "next/image";
 import AmplifyImg from "@/public/Images/know-startup/amplifyStartup.png";
 import ConnectStartup from "@/public/Images/know-startup/connectStartup.png";
 import Onelink from "@/public/Images/know-startup/onelink.png";
-import CustomButton from "@/components/CustomButton";
+import CustomButton from "@/components/Shared/CustomButton";
 
 export default function CapitalHubBenefits() {
 	return (

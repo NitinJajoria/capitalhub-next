@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import AnimatedHeroBackground from "@/components/AnimatedHeroBackground";
-import CustomButton from "@/components/CustomButton";
+import CustomButton from "@/components/Shared/CustomButton";
 
 export default function Hero() {
 	return (

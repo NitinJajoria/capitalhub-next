@@ -1,17 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import FeatureCard from "./FeatureCard";
-import CustomButton from "@/components/CustomButton";
 
 export default function FinallyCard({
 	title,
 	description,
 	image,
 	features = [],
-	actionButton,
 }) {
 	return (
 		<motion.div
@@ -53,10 +50,6 @@ export default function FinallyCard({
 					))}
 				</div>
 			)}
-
-			<div className="mt-10">
-				{actionButton && <CustomButton label={actionButton.text} />}
-			</div>
 		</motion.div>
 	);
 }

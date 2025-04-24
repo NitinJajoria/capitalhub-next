@@ -167,7 +167,7 @@ const Testimonials = () => {
 	];
 
 	return (
-		<section className="w-full py-12 px-8 flex flex-col justify-center items-center relative overflow-hidden">
+		<section className="w-full py-12 px-4 sm:px-8 flex flex-col justify-center items-center relative overflow-hidden">
 			{/* Heading */}
 			<motion.div
 				className="text-center"
@@ -176,7 +176,7 @@ const Testimonials = () => {
 				viewport={{ once: true, margin: "-50px" }}
 				variants={titleVariants}
 			>
-				<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+				<h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">
 					<motion.span
 						className="bg-[#8484843f] rounded-full py-1 px-3"
 						whileHover={{ backgroundColor: "#84848470", scale: 1.05 }}
@@ -187,7 +187,7 @@ const Testimonials = () => {
 					our customer
 				</h1>
 				<motion.h1
-					className="text-3xl md:text-4xl lg:text-5xl font-bold pb-2 border-b-4 border-yellow-600 inline-block"
+					className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold pb-2 border-b-4 border-yellow-600 inline-block"
 					whileHover={{
 						borderColor: "#f59e0b",
 						scale: 1.02,
@@ -205,20 +205,21 @@ const Testimonials = () => {
 				variants={testimonialVariants}
 				whileHover={{ scale: 1.02, boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
 				transition={{ duration: 0.3 }}
-				className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] my-11 mx-auto flex flex-col justify-center items-center bg-[#d7eedd4d] rounded-3xl"
+				className="w-full md:w-[90%] lg:w-[80%] xl:w-[50%] max-w-[800px] my-8 sm:my-11 mx-auto flex flex-col justify-center items-center bg-[#d7eedd4d] rounded-3xl"
 			>
-				<div className="text-center text-lg md:text-xl lg:text-2xl py-6 px-8 relative">
+				<div className="w-full max-w-[800px] text-center py-6 px-4 sm:px-6 md:px-8 relative">
 					<motion.div
 						initial={{ opacity: 0, x: -20 }}
 						animate={{ opacity: 1, x: 0 }}
 						transition={{ duration: 0.5, delay: 0.5 }}
+						className="flex justify-start"
 					>
 						<Image
 							src={ComaImg}
 							alt="ComaImg"
 							width={35}
 							height={35}
-							className="w-9 h-auto"
+							className="w-6 sm:w-8 md:w-9 h-auto"
 						/>
 					</motion.div>
 
@@ -226,9 +227,9 @@ const Testimonials = () => {
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						transition={{ duration: 0.8, delay: 0.7 }}
-						className="w-full lg:w-[800px]  my-4 h-fit"
+						className="w-full my-4 h-auto min-h-[100px] overflow-hidden"
 					>
-						<div className="typewriter-container font-medium">
+						<div className="typewriter-container text-sm sm:text-base md:text-lg lg:text-xl font-medium px-2 sm:px-4 md:px-6">
 							<Typewriter
 								options={{
 									strings: testimonials.map((t) => t.text),
@@ -237,6 +238,7 @@ const Testimonials = () => {
 									delay: 50,
 									deleteSpeed: 10,
 									pauseFor: 3000,
+									wrapperClassName: "typewriter-text",
 								}}
 							/>
 						</div>
@@ -253,53 +255,29 @@ const Testimonials = () => {
 							alt="ComaImg2"
 							width={35}
 							height={35}
-							className="ml-auto w-9 h-auto"
+							className="ml-auto w-6 sm:w-8 md:w-9 h-auto"
 						/>
 					</motion.div>
 
 					{/* User stamp */}
 					<motion.div
-						className="mt-6 lg:mt-0 flex flex-col items-center"
+						className="mt-4 sm:mt-6 flex flex-col items-center"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 1, duration: 0.5 }}
 					>
-						{/* <div className="flex space-x-2 items-center justify-center">
-							{testimonials.map((testimonial, index) => (
-								<motion.div
-									key={index}
-									className={`cursor-pointer transition-all duration-300 ${
-										currentTestimonial === index
-											? "scale-110"
-											: "opacity-50 hover:opacity-75"
-									}`}
-									onClick={() => setCurrentTestimonial(index)}
-									whileHover={{ scale: 1.1 }}
-									whileTap={{ scale: 0.95 }}
-								>
-									<Avatar className="w-10 h-10 border-2 border-white shadow-md">
-										<AvatarImage
-											src={testimonial.avatar.src}
-											alt={testimonial.name}
-										/>
-										<AvatarFallback>{testimonial.name[0]}</AvatarFallback>
-									</Avatar>
-								</motion.div>
-							))}
-						</div> */}
-
 						<motion.div
-							className="mt-4 text-center"
+							className="text-center"
 							key={currentTestimonial}
 							initial={{ opacity: 0, y: 10 }}
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -10 }}
 							transition={{ duration: 0.3 }}
 						>
-							<h4 className="font-bold text-lg text-gray-900">
+							<h4 className="font-bold text-base sm:text-lg text-gray-900">
 								{testimonials[currentTestimonial].name}
 							</h4>
-							<p className="text-sm text-gray-300">
+							<p className="text-xs sm:text-sm text-gray-500">
 								{testimonials[currentTestimonial].position}
 							</p>
 						</motion.div>
@@ -324,7 +302,6 @@ const Testimonials = () => {
 						<Image
 							src={img.src}
 							alt={img.alt}
-							layout="responsive"
 							width={100}
 							height={100}
 							className="rounded-full hover:shadow-lg transition-shadow duration-300"
@@ -335,13 +312,13 @@ const Testimonials = () => {
 
 			{/* Mobile images with overlapping effect */}
 			<motion.div
-				className="flex justify-center items-center w-full lg:hidden -space-x-4"
+				className="flex justify-center items-center w-full lg:hidden -space-x-3 sm:-space-x-4 mt-4"
 				initial={{ opacity: 0 }}
 				whileInView={{ opacity: 1 }}
 				viewport={{ once: true }}
 				transition={{ duration: 0.5 }}
 			>
-				{mobileImages.map((img, index) => (
+				{mobileImages.slice(0, 6).map((img, index) => (
 					<motion.div
 						key={`mobile-pic-${index}`}
 						initial={{ opacity: 0, y: 20 }}
@@ -360,7 +337,7 @@ const Testimonials = () => {
 							transition: { duration: 0.3 },
 						}}
 					>
-						<Avatar className="w-12 h-12 sm:w-16 sm:h-16 border-2 border-white shadow-md">
+						<Avatar className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 border-2 border-white shadow-md">
 							<AvatarImage src={img.src.src} alt={img.alt} />
 							<AvatarFallback>{img.alt[0]}</AvatarFallback>
 						</Avatar>

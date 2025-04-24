@@ -518,12 +518,6 @@ export function InvestorSearchSection() {
 
 					{filteredInvestors.length > 0 && (
 						<div className="p-4 flex justify-center">
-							{/* <Button
-								variant="outline"
-								className="border-gray-800 hover:bg-gray-800/50 text-gray-300 rounded-xl"
-							>
-								Explore More
-							</Button> */}
 							<motion.div
 								initial={{ opacity: 0, x: 20 }}
 								whileInView={{ opacity: 1, x: 0 }}

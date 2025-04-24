@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import CustomButton from "@/components/CustomButton";
+import CustomButton from "@/components/Shared/CustomButton";
 
-export default function EmpowerStartup({ handleAction }) {
+export default function EmpowerStartup() {
 	const container = {
 		hidden: { opacity: 0 },
 		show: {
