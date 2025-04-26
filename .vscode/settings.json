@@ -1,3 +1,9 @@
 {
-	"reactSnippets.settings.prettierEnabled": true
+	"reactSnippets.settings.prettierEnabled": false,
+	"editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"workbench.colorTheme": "Default Light Modern",
+	"prettier.enableDebugLogs": true,
+	"tailwindcss-intellisense.trace.server": "messages",
+	"tailwindCSS.emmetCompletions": true
 }

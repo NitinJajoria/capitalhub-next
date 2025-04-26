@@ -2,20 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FeatureCard } from "./FeatureCard";
 import AnimatedHeroBackground from "@/components/AnimatedHeroBackground";
-import Avatar1 from "../../public/Images/avatars/Avatar1.jpg";
-import Avatar2 from "../../public/Images/avatars/Avatar2.png";
-import Avatar3 from "../../public/Images/avatars/Avatar3.jpg";
-import Avatar4 from "../../public/Images/avatars/Avatar4.png";
-import Avatar5 from "../../public/Images/avatars/Avatar5.png";
 import TrustedUsers from "@/components/Shared/TrustedUsers";
 
 export function HeroSection() {
 	const [activeText, setActiveText] = useState(0);
 	const textOptions = ["Discover", "Invest", "Grow"];
-	// const Avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
 	useEffect(() => {
 		const interval = setInterval(() => {

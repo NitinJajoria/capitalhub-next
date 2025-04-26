@@ -23,11 +23,11 @@ export default function RootLayout({ children }) {
 						clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
 					>
 						<ThemeProvider>
-							<div className="fixed top-0 left-0 right-0 z-50 h-20">
+							{/* <div className="fixed top-0 left-0 right-0 z-50 h-20">
 								<Navbar />
-							</div>
+							</div> */}
 							<main className="grow">{children}</main>
-							<Footer />
+							{/* <Footer /> */}
 						</ThemeProvider>
 					</GoogleOAuthProvider>
 				</Provider>
