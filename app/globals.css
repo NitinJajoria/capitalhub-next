@@ -76,12 +76,16 @@
 	}
 }
 
+.custom-height {
+	height: calc(100dvh-65px);
+}
+
 /* hide scrollbar */
-.hide_scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar {
 	display: none;
 }
 
-.hide_scrollbar {
+.hide-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
 }
@@ -170,6 +174,10 @@
 	background-size: contain;
 	/* background-position: center; */
 	background-repeat: no-repeat;
+}
+
+.transition-width {
+	transition-property: width;
 }
 
 /* Colors for reference */
