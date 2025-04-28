@@ -3,10 +3,10 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-const CustomButton = ({ label, background = "bg-neutral-900" }) => {
+const CustomButton = ({ width = "w-full", align, label, background = "bg-neutral-900" }) => {
 	return (
 		<motion.div
-			className="w-full perspective-normal"
+			className={` ${width} perspective-normal`}
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ delay: 0.5, duration: 0.8 }}

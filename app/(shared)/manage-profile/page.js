@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Check, Trash2, User } from "lucide-react";
 import Image from "next/image";
@@ -10,7 +10,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function ManageProfile() {
 	const [activeTab, setActiveTab] = useState("account");
-	const user = JSON.parse(localStorage.getItem("loggedInUser"));
+	const [user, setUser] = useState({
+		firstName: "",
+		lastName: "",
+		email: "",
+		profilePicture: "",
+		verified: false,
+	});
 
 	// Password change state
 	const [passwordData, setPasswordData] = useState({
@@ -18,6 +24,18 @@ export default function ManageProfile() {
 		newPassword: "",
 		confirmPassword: "",
 	});
+
+	// Load user data from localStorage only after component mounts
+	useEffect(() => {
+		const storedUser = localStorage.getItem("loggedInUser");
+		if (storedUser) {
+			try {
+				setUser(JSON.parse(storedUser));
+			} catch (error) {
+				console.error("Error parsing user data:", error);
+			}
+		}
+	}, []);
 
 	const handlePasswordChange = (e) => {
 		const { name, value } = e.target;
@@ -76,7 +94,7 @@ export default function ManageProfile() {
 	};
 
 	return (
-		<div className="container mx-auto p-4 md:p-8">
+		<div className="container mx-auto p-4 md:p-8 mt-20">
 			<motion.div
 				className="grid grid-cols-1 md:grid-cols-3 gap-6"
 				variants={containerVariants}
@@ -158,7 +176,7 @@ export default function ManageProfile() {
 
 				{/* Present Account Card */}
 				<motion.div variants={itemVariants}>
-					<Card className=" border-[#2a2a2a] shadow-lg">
+					<Card className="border-[#2a2a2a] shadow-lg">
 						<CardHeader className="flex flex-row items-center gap-3">
 							<div className="w-10 h-10 rounded-full bg-[#FD5901] flex items-center justify-center">
 								<User className="h-5 w-5 text-white" />
@@ -173,7 +191,7 @@ export default function ManageProfile() {
 											user.profilePicture ||
 											"/placeholder.svg?height=60&width=60"
 										}
-										alt={user.name || "User"}
+										alt={user.firstName || "User"}
 										width={60}
 										height={60}
 										className="rounded-full w-14 h-14"
@@ -186,7 +204,9 @@ export default function ManageProfile() {
 								</div>
 								<div>
 									<h3 className="text-lg font-semibold">
-										{user.firstName + " " + user.lastName || "Nitin Kumar"}
+										{user.firstName && user.lastName
+											? `${user.firstName} ${user.lastName}`
+											: "Nitin Kumar"}
 										{user.verified && (
 											<span className="ml-2 text-[#FD5901]">✓</span>
 										)}
@@ -228,7 +248,7 @@ export default function ManageProfile() {
 
 				{/* Accounts Card */}
 				<motion.div variants={itemVariants}>
-					<Card className=" border-[#2a2a2a] shadow-lg">
+					<Card className="border-[#2a2a2a] shadow-lg">
 						<CardHeader className="flex flex-row items-center gap-3">
 							<div className="w-10 h-10 rounded-full bg-[#FD5901] flex items-center justify-center">
 								<User className="h-5 w-5 text-white" />
@@ -245,15 +265,17 @@ export default function ManageProfile() {
 												user.profilePicture ||
 												"/placeholder.svg?height=50&width=50"
 											}
-											alt={user.name || "User"}
+											alt={user.firstName || "User"}
 											width={50}
 											height={50}
 											className="rounded-full w-12 h-12"
 										/>
 									</div>
 									<div>
-										<h3 className="text-lg font-semibold ">
-											{user.firstName + " " + user.lastName || "Nitin Kumar"}
+										<h3 className="text-lg font-semibold">
+											{user.firstName && user.lastName
+												? `${user.firstName} ${user.lastName}`
+												: "Nitin Kumar"}
 											{user.verified && (
 												<span className="ml-2 text-[#FD5901]">✓</span>
 											)}
