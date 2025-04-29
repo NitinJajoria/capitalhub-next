@@ -201,7 +201,7 @@ const ResourcesNew = () => {
 	};
 
 	return (
-		<div className="w-full h-full p-4 font-outfit mt-20">
+		<div className="w-full h-full p-4 font-outfit">
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
