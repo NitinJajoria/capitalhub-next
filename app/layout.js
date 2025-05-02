@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { store } from "@/store/features/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { ThemeProvider } from "@/components/ThemeProvider/ThemeProvider";
-import LocomotiveScroll from "locomotive-scroll";
+import { ThemeProvider } from "@/components/Shared/ThemeProvider/ThemeProvider";
+// import LocomotiveScroll from "locomotive-scroll";
 import "./globals.css";
 
 export default function RootLayout({ children }) {

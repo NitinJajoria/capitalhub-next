@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import HeroSection from "@/components/Startup/HeroSection";
-import ThreeStepsSection from "@/components/Startup/ThreeStepsSection";
-import WhyChooseUsSection from "@/components/Startup/WhyChooseUsSection";
-import StepsDetailSection from "@/components/Startup/StepsDetailSection";
-import PricingSection from "@/components/Startup/PricingSection";
+import HeroSection from "@/components/WebsiteComponents/Startup/HeroSection";
+import ThreeStepsSection from "@/components/WebsiteComponents/Startup/ThreeStepsSection";
+import WhyChooseUsSection from "@/components/WebsiteComponents/Startup/WhyChooseUsSection";
+import StepsDetailSection from "@/components/WebsiteComponents/Startup/StepsDetailSection";
+import PricingSection from "@/components/WebsiteComponents/Startup/PricingSection";
 
 export default function Startup() {
 	useEffect(() => {

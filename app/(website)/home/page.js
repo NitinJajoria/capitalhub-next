@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import { HomeSection } from "@/components/Home/HomeSection";
-import { CapitalHubSection } from "@/components/Home/CapitalHubSection";
-import { InvestorSearchSection } from "@/components/Home/InvestorSearchSection";
-import { FundraisingStepsSection } from "@/components/Home/FundraisingStepsSection";
-import { FundraisingSuiteSection } from "@/components/Home/FundraisingSuiteSection";
-import { StartupSection } from "@/components/Home/StartupSection";
-import { WhyChooseUsSection } from "@/components/Home/WhyChooseUsSection";
-import { TestimonialSection } from "@/components/Home/TestimonialSection";
-import { FaqSection } from "@/components/Home/FaqSection";
+import { HomeSection } from "@/components/WebsiteComponents/Home/HomeSection";
+import { CapitalHubSection } from "@/components/WebsiteComponents/Home/CapitalHubSection";
+import { InvestorSearchSection } from "@/components/WebsiteComponents/Home/InvestorSearchSection";
+import { FundraisingStepsSection } from "@/components/WebsiteComponents/Home/FundraisingStepsSection";
+import { FundraisingSuiteSection } from "@/components/WebsiteComponents/Home/FundraisingSuiteSection";
+import { StartupSection } from "@/components/WebsiteComponents/Home/StartupSection";
+import { WhyChooseUsSection } from "@/components/WebsiteComponents/Home/WhyChooseUsSection";
+import { TestimonialSection } from "@/components/WebsiteComponents/Home/TestimonialSection";
+import { FaqSection } from "@/components/WebsiteComponents/Home/FaqSection";
 import "./style.scss";
 
 export default function Home() {
