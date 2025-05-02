@@ -26,7 +26,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ThemeToggleSidebar } from "@/components/ThemeToggle/ThemeToggleSidebar";
+import { ThemeToggleSidebar } from "@/components/Shared/ThemeToggle/ThemeToggleSidebar";
 import User from "@/Public/Images/avatars/Avatar1.jpg";
 
 export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {

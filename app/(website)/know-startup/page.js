@@ -2,13 +2,13 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import Hero from "@/components/KnowStartup/Hero";
-import ProcessSteps from "@/components/KnowStartup/ProcessSteps";
-import CapitalHubBenefits from "@/components/KnowStartup/CapitalHubBenefits";
-import EmpowerStartup from "@/components/KnowStartup/EmpowerStartup";
-import WhyUseCapitalHub from "@/components/KnowStartup/WhyUseCapitalHub";
-import FounderProfile from "@/components/KnowStartup/FounderProfile";
-import Testimonials from "@/components/KnowStartup/Testimonials";
+import Hero from "@/components/WebsiteComponents/KnowStartup/Hero";
+import ProcessSteps from "@/components/WebsiteComponents/KnowStartup/ProcessSteps";
+import CapitalHubBenefits from "@/components/WebsiteComponents/KnowStartup/CapitalHubBenefits";
+import EmpowerStartup from "@/components/WebsiteComponents/KnowStartup/EmpowerStartup";
+import WhyUseCapitalHub from "@/components/WebsiteComponents/KnowStartup/WhyUseCapitalHub";
+import FounderProfile from "@/components/WebsiteComponents/KnowStartup/FounderProfile";
+import Testimonials from "@/components/WebsiteComponents/KnowStartup/Testimonials";
 import "./style.scss";
 
 export default function KnowStartup() {
