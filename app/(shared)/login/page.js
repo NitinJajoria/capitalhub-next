@@ -21,8 +21,8 @@ import OTPVerificationPopup from "@/components/Popup/OTPVerificationPopup";
 import { sendOTP, verifyOTP, postUserLogin } from "@/lib/Services/user";
 
 // Images
-import LoginRocket from "../../public/Images/LoginRocket.png";
-import otpBanner from "../../public/Images/otpBanner.png";
+import LoginRocket from "../../../public/Images/LoginRocket.png";
+import otpBanner from "../../../public/Images/otpBanner.png";
 
 // Redux
 import { loginSuccess } from "@/store/features/user/userSlice";
