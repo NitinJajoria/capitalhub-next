@@ -1,10 +1,10 @@
 "use client";
 
-import HeroSection from "@/components/StartupSpotlight/HeroSection";
-import StartupSection from "@/components/StartupSpotlight/StartupSection";
-import BenefitsSection from "@/components/StartupSpotlight/BenefitsSection";
-import FeaturesSection from "@/components/StartupSpotlight/FeaturesSection";
-import TestimonialsSection from "@/components/StartupSpotlight/TestimonialsSection";
+import HeroSection from "@/components/WebsiteComponents/StartupSpotlight/HeroSection";
+import StartupSection from "@/components/WebsiteComponents/StartupSpotlight/StartupSection";
+import BenefitsSection from "@/components/WebsiteComponents/StartupSpotlight/BenefitsSection";
+import FeaturesSection from "@/components/WebsiteComponents/StartupSpotlight/FeaturesSection";
+import TestimonialsSection from "@/components/WebsiteComponents/StartupSpotlight/TestimonialsSection";
 
 export default function StartupSpotlightPage() {
 	return (
