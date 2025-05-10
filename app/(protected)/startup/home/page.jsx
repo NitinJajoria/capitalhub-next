@@ -18,9 +18,7 @@ const CommunitiesCorner = lazy(() =>
 	import("@/components/Shared/HomePage/CommunitiesCorner")
 );
 const NewsCard = lazy(() => import("@/components/Shared/HomePage/NewsCard"));
-const NewsCorner = lazy(() =>
-	import("@/components/Shared/HomePage/NewsCorner")
-);
+
 const ProfileCard = lazy(() =>
 	import("@/components/Shared/HomePage/ProfileCard")
 );
@@ -36,6 +34,16 @@ const RecommendationCard = lazy(() =>
 
 const CreatePostPopup = lazy(() =>
 	import("@/components/Shared/HomePage/CreatePostPopup/CreatePostPopup")
+);
+
+const StatsDisplay = lazy(() =>
+	import("@/components/Shared/HomePage/StatsDisplay")
+);
+
+const CtaBanner = lazy(() => import("@/components/Shared/HomePage/CtaBanner"));
+
+const StartupSpotlight = lazy(() =>
+	import("@/components/Shared/HomePage/StartupSpotlight")
 );
 
 // Loading fallback
@@ -188,6 +196,9 @@ export default function HomePage() {
 							/>
 						</motion.div>
 
+						{/* CTA Banner */}
+						<CtaBanner />
+
 						{/* Post Creation */}
 						<div
 							onClick={() => setShowCreatePostPopup(true)}
@@ -247,24 +258,23 @@ export default function HomePage() {
 							</AnimatePresence>
 						</Suspense>
 
+						<Suspense fallback={<LoadingFallback />}>
+							<StartupSpotlight />
+						</Suspense>
+
 						{/* Startup Corner */}
-						{/* <Suspense fallback={<LoadingFallback />}>
+						<Suspense fallback={<LoadingFallback />}>
 							<StartupCorner pageTheme={pageTheme} />
-						</Suspense> */}
+						</Suspense>
 
 						{/* Communities Corner */}
-						{/* <Suspense fallback={<LoadingFallback />}>
+						<Suspense fallback={<LoadingFallback />}>
 							<CommunitiesCorner pageTheme={pageTheme} />
-						</Suspense> */}
+						</Suspense>
 
-						{/* News Corner */}
-						{/* <Suspense fallback={<LoadingFallback />}>
-							<NewsCorner pageTheme={pageTheme} />
-						</Suspense> */}
-
-						{/* <Suspense fallback={<LoadingFallback />}>
+						<Suspense fallback={<LoadingFallback />}>
 							<NewsCard />
-						</Suspense> */}
+						</Suspense>
 					</motion.div>
 
 					{/* Utility Section (30%) */}
@@ -277,6 +287,11 @@ export default function HomePage() {
 						{/* Profile Card */}
 						<Suspense fallback={<LoadingFallback />}>
 							<ProfileCard pageTheme={pageTheme} />
+						</Suspense>
+
+						{/* Stats Card */}
+						<Suspense fallback={<LoadingFallback />}>
+							<StatsDisplay pageTheme={pageTheme} />
 						</Suspense>
 
 						{/* Top Voice Card */}

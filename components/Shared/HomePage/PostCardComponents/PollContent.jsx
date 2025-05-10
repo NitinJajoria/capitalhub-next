@@ -51,7 +51,7 @@ export default function PollContent({ poll, pageTheme = "startup" }) {
 								{/* Background progress bar */}
 								{selectedOption !== null && (
 									<motion.div
-										className={`absolute top-0 left-0 h-full bg-${themeColor}-500/20 rounded-md`}
+										className={`absolute z-10 top-0 left-0 h-full bg-${themeColor}-500/20 rounded-l-full rounded-r-md`}
 										initial={{ width: 0 }}
 										animate={{ width: `${percentage}%` }}
 										transition={{ duration: 0.5, ease: "easeOut" }}
@@ -59,7 +59,7 @@ export default function PollContent({ poll, pageTheme = "startup" }) {
 								)}
 
 								{/* Option content */}
-								<div className="relative z-10 p-3 flex justify-between items-center">
+								<div className="relative -z-10 p-3 flex justify-between items-center bg-[#333333] rounded-full">
 									<span
 										className={
 											isSelected ? `font-medium text-${themeColor}-500` : ""
