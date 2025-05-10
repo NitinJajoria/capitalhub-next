@@ -19,7 +19,7 @@ export default function HeroSection() {
 	}, []);
 
 	return (
-		<section className="relative min-h-screen relative flex flex-col items-center justify-center py-20 overflow-hidden">
+		<section className="relative min-h-screen flex flex-col items-center justify-center py-20 overflow-hidden">
 			{/* Background with gradient overlay */}
 			{/* <div className="absolute inset-0 bg-black z-0">
 				<div className="absolute inset-0 bg-gradient-to-r from-green-900/40 via-black/80 to-orange-900/40"></div>

@@ -110,7 +110,7 @@ export function HomeSection() {
 								alt="Capital Hub Logo"
 								width={80}
 								height={80}
-								className="w-20 h-20 z-10"
+								className="w-20 h-20 flex items-center justify-center z-10 hover:scale-120 transition-all duration-600 cursor-pointer"
 							/>
 						</div>
 

@@ -41,6 +41,7 @@
 		/* Custom colors */
 		--background-primary: #121212;
 		--background-secondary: #333333;
+		--background-tertiary: #27272a;
 	}
 
 	.light {
@@ -205,3 +206,83 @@
 --investor-text: #020202;
 --border-radius: 1rem;
 --hover-bg-grey: #f3f3f3; */
+
+/* TipTap editor styles */
+.ProseMirror {
+	outline: none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+	content: attr(data-placeholder);
+	float: left;
+	color: #adb5bd;
+	pointer-events: none;
+	height: 0;
+}
+
+.ProseMirror .mention {
+	border-radius: 0.25rem;
+	padding: 0.125rem 0.25rem;
+	background-color: rgba(255, 255, 255, 0.1);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* Blockquote styling */
+.ProseMirror blockquote {
+	border-left: 3px solid rgba(255, 255, 255, 0.2);
+	padding-left: 1rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-style: italic;
+}
+
+/* Code block styling */
+.ProseMirror pre {
+	background-color: rgba(0, 0, 0, 0.2);
+	border-radius: 0.25rem;
+	padding: 0.75rem;
+	font-family: monospace;
+	overflow-x: auto;
+}
+
+/* List styling */
+.ProseMirror ul,
+.ProseMirror ol {
+	padding-left: 1.5rem;
+}
+
+.ProseMirror ul li {
+	list-style-type: disc;
+}
+
+.ProseMirror ol li {
+	list-style-type: decimal;
+}
+
+/* Heading styles */
+.ProseMirror h1 {
+	font-size: 1.5rem;
+	font-weight: 700;
+	margin-top: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.ProseMirror h2 {
+	font-size: 1.25rem;
+	font-weight: 600;
+	margin-top: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+
+.ProseMirror h3 {
+	font-size: 1.125rem;
+	font-weight: 600;
+	margin-top: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+
+/* Link styling */
+.ProseMirror a {
+	cursor: pointer;
+}
