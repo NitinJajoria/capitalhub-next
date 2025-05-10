@@ -129,9 +129,10 @@ export default function HomePage() {
 			text: "Here are some amazing places I discovered during my trip to Portugal. The architecture, food, and people were incredible!",
 		},
 		images: [
-			"https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6VK636KKerzAykNdYgwNswExLI6chA.png",
-			"https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-VivRjl9PqA76g39rrLCopvekeK7noO.png",
-			"https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6VK636KKerzAykNdYgwNswExLI6chA.png",
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1737451385/TheCapitalHub/posts/images/v1ggztao2nkq6te75ots.webp",
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1735435923/TheCapitalHub/posts/images/teoducaqqfbc0c32zcu9.webp",
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1735383319/TheCapitalHub/posts/images/ldwpmihxd1a3vy3xfjg0.webp",
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1735105501/TheCapitalHub/posts/images/t8hnm7khjc9w6t5sn5nx.webp",
 		],
 		likesCount: 350,
 		commentsCount: 42,
