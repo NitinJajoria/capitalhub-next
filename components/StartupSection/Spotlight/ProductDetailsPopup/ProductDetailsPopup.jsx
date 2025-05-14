@@ -87,16 +87,6 @@ export default function ProductDetailsPopup({ isOpen, onClose, productId }) {
 		}));
 	};
 
-	// Handle share
-	const handleShare = () => {
-		if (!product) return;
-
-		setProduct((prev) => ({
-			...prev,
-			shares: prev.shares + 1,
-		}));
-	};
-
 	// Handle comment added
 	const handleCommentAdded = (newComment) => {
 		if (!product) return;
@@ -194,7 +184,6 @@ export default function ProductDetailsPopup({ isOpen, onClose, productId }) {
 										product={product}
 										onUpvote={handleUpvote}
 										onDownvote={handleDownvote}
-										onShare={handleShare}
 									/>
 								</Suspense>
 
@@ -242,6 +231,8 @@ export default function ProductDetailsPopup({ isOpen, onClose, productId }) {
 													<ProductContent
 														product={product}
 														onScrollToComments={scrollToComments}
+														onUpvote={handleUpvote}
+														onDownvote={handleDownvote}
 													/>
 												</Suspense>
 											</motion.div>

@@ -18,12 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDistanceToNow } from "date-fns";
 
-export default function ProductHeader({
-	product,
-	onUpvote,
-	onDownvote,
-	onShare,
-}) {
+export default function ProductHeader({ product, onUpvote, onDownvote }) {
 	if (!product) return null;
 
 	const {

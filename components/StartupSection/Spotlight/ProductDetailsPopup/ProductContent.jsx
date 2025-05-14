@@ -11,17 +11,29 @@ import {
 	ThumbsUp,
 	MessageSquare,
 	ThumbsDown,
+	Share2,
+	Bookmark,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "react-hot-toast";
 import ImageCarousel from "@/components/ui/ImageCarousel.jsx";
+import SocialSharePopup from "@/components/Popup/SocialSharePopup.jsx";
 
-export default function ProductContent({ product, onScrollToComments }) {
+export default function ProductContent({
+	product,
+	onScrollToComments,
+	onUpvote,
+	onDownvote,
+}) {
 	const [selectedImage, setSelectedImage] = useState(null);
+	const [isSocialShareOpen, setIsSocialShareOpen] = useState(false);
+	const [isSaved, setIsSaved] = useState(false);
 
 	if (!product) return null;
 
-	const { description, coreValues, team, images, tags, socialLinks } = product;
+	const { description, coreValues, founder, team, images, tags, socialLinks } =
+		product;
 
 	const handleImageClick = (index) => {
 		setSelectedImage(index);
@@ -31,12 +43,73 @@ export default function ProductContent({ product, onScrollToComments }) {
 		setSelectedImage(null);
 	};
 
+	const handleSaveProduct = () => {
+		const message = isSaved
+			? "Product removed from your saved items"
+			: "Product saved to your collection";
+		setIsSaved(!isSaved);
+		toast.success(message);
+	};
+
 	return (
 		<div className="space-y-8">
 			{/* About Section */}
 			<section>
-				<h2 className="text-xl font-bold mb-4">About the Company</h2>
-				<p className="text-gray-300">{description}</p>
+				<div className="flex justify-between">
+					<div className="flex-1 mr-4">
+						<h2 className="text-xl font-bold mb-4">About the Company</h2>
+						<p className="text-gray-300">{description}</p>
+					</div>
+					<div className="flex items-start gap-2">
+						{/* Action buttons */}
+						<Button
+							variant="ghost"
+							size="sm"
+							className="rounded-full bg-green-900/30 text-green-500 hover:bg-green-800/50 flex items-center px-4 py-3 cursor-pointer"
+							// onClick={onUpvote}
+						>
+							<ThumbsUp className="h-5 w-5 mb-1" />
+							<span className="text-xs">Upvote</span>
+						</Button>
+
+						<Button
+							variant="ghost"
+							size="sm"
+							className="rounded-full bg-red-900/30 text-red-500 hover:bg-red-800/50 flex items-center px-4 py-3 cursor-pointer"
+							// onClick={onDownvote}
+						>
+							<ThumbsDown className="h-5 w-5 mb-1" />
+							<span className="text-xs">Downvote</span>
+						</Button>
+
+						<Button
+							variant="ghost"
+							size="sm"
+							className="rounded-full bg-blue-900/30 text-blue-400 hover:bg-blue-800/50 flex items-center px-4 py-3 cursor-pointer"
+							onClick={() => {
+								setIsSocialShareOpen(true);
+							}}
+						>
+							<Share2 className="h-5 w-5 mb-1" />
+							<span className="text-xs">Share</span>
+						</Button>
+
+						<Button
+							variant="ghost"
+							size="sm"
+							className={`rounded-full ${
+								isSaved ? "bg-yellow-900/30 text-yellow-500" : "bg-gray-800"
+							} hover:bg-gray-700 flex items-center px-4 py-3 cursor-pointer`}
+							onClick={handleSaveProduct}
+						>
+							<Bookmark
+								className="h-5 w-5 mb-1"
+								fill={isSaved ? "currentColor" : "none"}
+							/>
+							<span className="text-xs">Save</span>
+						</Button>
+					</div>
+				</div>
 			</section>
 
 			{/* Core Values Section */}
@@ -162,7 +235,43 @@ export default function ProductContent({ product, onScrollToComments }) {
 			{team && team.length > 0 && (
 				<section>
 					<h2 className="text-xl font-bold mb-4">Founding Team</h2>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						{founder && (
+							<motion.div
+								className="bg-gray-800/30 rounded-lg p-4 flex gap-4"
+								initial={{ opacity: 0, y: 20 }}
+								animate={{ opacity: 1, y: 0 }}
+								transition={{ duration: 0.3 }}
+							>
+								<div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+									<img
+										src={
+											founder.avatar || "/placeholder.svg?height=64&width=64"
+										}
+										alt={founder.name}
+										className="w-full h-full object-cover"
+									/>
+								</div>
+								<div>
+									<h3 className="font-semibold">{founder.name}</h3>
+									<p className="text-sm text-orange-500">Founder & CEO</p>
+									{founder.bio && (
+										<p className="text-sm text-gray-400 mt-1">{founder.bio}</p>
+									)}
+									{founder.linkedin && (
+										<a
+											href={founder.linkedin}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="inline-flex items-center gap-1 text-xs text-blue-400 mt-2 hover:text-blue-300"
+										>
+											<Linkedin className="h-3 w-3" />
+											LinkedIn
+										</a>
+									)}
+								</div>
+							</motion.div>
+						)}
 						{team.map((member, index) => (
 							<motion.div
 								key={index}
@@ -239,6 +348,13 @@ export default function ProductContent({ product, onScrollToComments }) {
 					</div>
 				</div>
 			)}
+
+			{/* Social Share Popup */}
+			<SocialSharePopup
+				url={`${process.env.NEXT_PUBLIC_BASE_URL}/spotlight/product/${product.id}`}
+				isOpen={isSocialShareOpen}
+				setIsOpen={setIsSocialShareOpen}
+			/>
 		</div>
 	);
 }
