@@ -160,7 +160,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
-export default function EnhancedImageCarousel({
+export default function ImageCarousel({
 	images,
 	onImageClick,
 	pageTheme = "startup",
