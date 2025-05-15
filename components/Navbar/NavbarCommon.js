@@ -27,23 +27,25 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 				className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-none bg-[#121212] px-4"
 			>
 				{/* Logo and main elements */}
-				<div className="flex items-center gap-4">
+				<div className="flex items-center">
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
 						<Menu
-							className="md:hidden w-8 h-8 cursor-pointer"
+							className="md:hidden w-8 h-8 cursor-pointer mr-4"
 							onClick={onMenuClick}
 						/>
 					</motion.div>
 
-					<Link href="/" className="flex items-center gap-2">
+					<Link href="/" className="flex items-center gap-2 mr-4">
 						<motion.div
 							whileHover={{ rotate: 10 }}
 							transition={{ type: "spring", stiffness: 300 }}
 						>
 							<Image
 								src={Logo || "/placeholder.svg"}
+								width={45}
+								height={45}
 								alt="bar"
-								className="w-10"
+								className="md:w-12 md:h-12 w-10 h-10"
 							/>
 						</motion.div>
 					</Link>

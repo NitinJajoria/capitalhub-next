@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { store } from "@/store/features/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider } from "@/components/Shared/ThemeProvider/ThemeProvider";
+import { Toaster } from "react-hot-toast";
 // import LocomotiveScroll from "locomotive-scroll";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
 					>
 						<ThemeProvider>
 							<main className="grow">{children}</main>
+							<Toaster />
 						</ThemeProvider>
 					</GoogleOAuthProvider>
 				</Provider>
