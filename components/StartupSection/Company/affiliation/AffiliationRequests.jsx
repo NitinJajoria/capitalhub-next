@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Check, X } from "lucide-react";
+
+const DefaultAvatar =
+	"https://res.cloudinary.com/drjt9guif/image/upload/v1723448166/TheCapitalHub/startUps/logos/viprylq9wb7e4qx6u8dt.webp";
 
 // Mock data - in a real app, this would come from an API
 const mockRequests = [
@@ -14,7 +18,7 @@ const mockRequests = [
 			firstName: "Meet",
 			lastName: "Dev",
 			email: "dev.capitalhub@gmail.com",
-			profilePicture: "/placeholder.svg?height=40&width=40",
+			profilePicture: DefaultAvatar,
 		},
 		role: "Developer",
 		description: "I worked on the frontend development of the platform",
@@ -29,7 +33,7 @@ const mockRequests = [
 			firstName: "Sarah",
 			lastName: "Johnson",
 			email: "sarah.j@example.com",
-			profilePicture: "/placeholder.svg?height=40&width=40",
+			profilePicture: DefaultAvatar,
 		},
 		role: "Marketing Specialist",
 		description: "Managed social media campaigns and content strategy",
@@ -44,7 +48,7 @@ const mockRequests = [
 			firstName: "Alex",
 			lastName: "Kumar",
 			email: "alex.k@example.com",
-			profilePicture: "/placeholder.svg?height=40&width=40",
+			profilePicture: DefaultAvatar,
 		},
 		role: "Product Manager",
 		description: "Led product development and roadmap planning",
@@ -82,15 +86,21 @@ export default function AffiliationRequests() {
 					key={request._id}
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
-					className="bg-[var(--background-primary)] border-none rounded-lg p-4 shadow"
+					className="bg-[var(--background-tertiary)] border-none rounded-lg p-4 shadow"
 				>
 					<div className="flex flex-col space-y-4">
 						<div className="flex items-center space-x-3">
-							<img
-								src={request.memberId.profilePicture || "/placeholder.svg"}
-								alt={`${request.memberId.firstName} ${request.memberId.lastName}`}
-								className="w-10 h-10 rounded-full"
-							/>
+							<Avatar className="h-12 w-12 border-2 border-orange-500">
+								<AvatarImage
+									src={request.memberId.profilePicture || DefaultAvatar}
+									alt={`${request.memberId.firstName}'s avatar`}
+									className="h-full w-full object-cover"
+								/>
+								<AvatarFallback>
+									{request.memberId.firstName?.charAt(0)}
+									{request.memberId.lastName?.charAt(0)}
+								</AvatarFallback>
+							</Avatar>
 							<div>
 								<h4 className="font-medium">
 									{request.memberId.firstName} {request.memberId.lastName}

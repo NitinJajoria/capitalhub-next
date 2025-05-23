@@ -12,17 +12,17 @@ export default function CompanyProfilePage() {
 
 	return (
 		<div className="container mx-auto py-6 px-4 md:px-6 lg:px-8 min-h-screen">
-			<h1 className="text-3xl font-bold mb-6">Company Management</h1>
+			<h1 className="text-3xl font-bold mb-6 text-center">Company Management</h1>
 
 			<Tabs
 				defaultValue="company-profile"
 				className="w-full"
 				onValueChange={setActiveTab}
 			>
-				<TabsList className="grid gap-2 md:gap-8 w-full max-w-2xl grid-cols-2 md:grid-cols-3 mb-8 h-fit md:h-12 bg-[var(--background-primary)] rounded-xl p-4 md:p-0 md:rounded-full">
+				<TabsList className="grid gap-2 md:gap-8 w-full max-w-3xl mx-auto grid-cols-2 md:grid-cols-3 mb-8 h-fit md:h-12 bg-[var(--background-primary)] rounded-xl px-6 p-4 md:p-0 md:rounded-full">
 					<TabsTrigger
 						value="company-profile"
-						className={`w-[150px] mx-auto h-[40px] text-base cursor-pointer rounded-full ${
+						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full ${
 							activeTab === "company-profile"
 								? "bg-orange-500 hover:bg-orange-600"
 								: "hover:bg-orange-500/20"
@@ -32,7 +32,7 @@ export default function CompanyProfilePage() {
 					</TabsTrigger>
 					<TabsTrigger
 						value="documentation"
-						className={`w-[150px] mx-auto h-[40px] text-base cursor-pointer rounded-full ${
+						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full ${
 							activeTab === "documentation"
 								? "bg-orange-500 hover:bg-orange-600"
 								: "hover:bg-orange-500/20"
@@ -42,7 +42,7 @@ export default function CompanyProfilePage() {
 					</TabsTrigger>
 					<TabsTrigger
 						value="onelink-profile"
-						className={`w-[150px] mx-auto h-[40px] text-base cursor-pointer rounded-full col-span-2 ${
+						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full col-span-2 md:col-span-1 ${
 							activeTab === "onelink-profile"
 								? "bg-orange-500 hover:bg-orange-600"
 								: "hover:bg-orange-500/20"

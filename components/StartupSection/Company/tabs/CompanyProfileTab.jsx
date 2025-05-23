@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import CompanyProfileForm from "@/components/StartupSection/Company/forms/CompanyProfileForm.jsx";
 import CompanyProfileView from "@/components/StartupSection/Company/views/CompanyProfileView.jsx";
 import AffiliationRequests from "@/components/StartupSection/Company/affiliation/AffiliationRequests.jsx";
+import AffiliatedUsers from "@/components/StartupSection/Company/affiliation/AffiliatedUsers.jsx";
 import CompanySelector from "@/components/StartupSection/Company/CompanySelector.jsx";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit } from "lucide-react";
@@ -72,6 +73,69 @@ const mockCompanyData = {
 	founderId: "user123",
 };
 
+// Mock affiliated users data - in a real app, this would come from an API
+const mockAffiliatedUsers = [
+	{
+		_id: "user1",
+		firstName: "Muttana",
+		lastName: "Harideep",
+		userName: "muttana.harideep",
+		profilePicture: "",
+	},
+	{
+		_id: "user2",
+		firstName: "Dhairya",
+		lastName: "Jain",
+		userName: "dhairya.jain",
+		profilePicture:
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1741440028/undefined/startUps/logos/clesqkv4cswujvw9gb5v.webp",
+	},
+	{
+		_id: "user3",
+		firstName: "Aman",
+		lastName: "Dwivedi",
+		userName: "amandwdi",
+		profilePicture:
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1737452924/undefined/startUps/logos/ks9ymhnp74ydwztbce1x.webp",
+	},
+	{
+		_id: "user4",
+		firstName: "Nitin",
+		lastName: "Kumar",
+		userName: "nitin.kumar",
+		profilePicture:
+			"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
+	},
+	{
+		_id: "user5",
+		firstName: "Megha",
+		lastName: "Rustagi",
+		userName: "megha.rustagi",
+		profilePicture: "",
+	},
+	{
+		_id: "user6",
+		firstName: "Kaveri",
+		lastName: "Badiger",
+		userName: "kaveri.badiger",
+		profilePicture: "",
+	},
+	{
+		_id: "user7",
+		firstName: "Upma",
+		lastName: "Singh",
+		userName: "Upmasingh",
+		profilePicture: "",
+	},
+	{
+		_id: "user8",
+		firstName: "Rohit",
+		lastName: "Sharma",
+		userName: "Rohit.Sharma",
+		profilePicture: "",
+	},
+];
+
 export default function CompanyProfileTab() {
 	const [companyData, setCompanyData] = useState(null);
 	const [isEditing, setIsEditing] = useState(false);
@@ -79,6 +143,7 @@ export default function CompanyProfileTab() {
 	const [pendingRequests, setPendingRequests] = useState(0);
 	const [showRequests, setShowRequests] = useState(false);
 	const [loggedInUserId, setLoggedInUserId] = useState("user123");
+	const [affiliatedUsers, setAffiliatedUsers] = useState([]);
 
 	// Simulate fetching data
 	useEffect(() => {
@@ -86,6 +151,7 @@ export default function CompanyProfileTab() {
 		setTimeout(() => {
 			setCompanyData(mockCompanyData);
 			setPendingRequests(2);
+			setAffiliatedUsers(mockAffiliatedUsers);
 		}, 500);
 	}, []);
 
@@ -116,6 +182,11 @@ export default function CompanyProfileTab() {
 		setIsAdding(false);
 	};
 
+	const handleUserClick = (username) => {
+		// Navigate to user profile - in a real app, this would likely use router.push
+		console.log(`Navigating to user profile: ${username}`);
+	};
+
 	const isOwner = companyData && companyData.founderId === loggedInUserId;
 
 	return (
@@ -124,10 +195,10 @@ export default function CompanyProfileTab() {
 				<motion.div
 					initial={{ opacity: 0, y: -20 }}
 					animate={{ opacity: 1, y: 0 }}
-					className="bg-orange-500 text-white p-4 rounded-lg cursor-pointer"
+					className=" text-white rounded-lg cursor-pointer"
 					onClick={() => setShowRequests(!showRequests)}
 				>
-					<div className="flex justify-between items-center">
+					<div className="flex justify-between items-center bg-orange-500 p-4 rounded-lg">
 						<p className="font-medium">
 							You have {pendingRequests} pending affiliation requests
 						</p>
@@ -138,12 +209,21 @@ export default function CompanyProfileTab() {
 						<motion.div
 							initial={{ opacity: 0, height: 0 }}
 							animate={{ opacity: 1, height: "auto" }}
-							className="mt-4"
+							className="mt-4 p-4 bg-[var(--background-primary)] rounded-lg"
 						>
 							<AffiliationRequests />
 						</motion.div>
 					)}
 				</motion.div>
+			)}
+
+			{/* AffiliatedUsers */}
+			{isOwner && companyData && (
+				<AffiliatedUsers
+					affiliatedUsers={affiliatedUsers}
+					isOwner={isOwner}
+					onUserClick={handleUserClick}
+				/>
 			)}
 
 			{!companyData && !isAdding ? (

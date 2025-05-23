@@ -1,0 +1,77 @@
+.folder-container {
+	position: relative;
+	width: 208px;
+	height: 144px;
+	cursor: pointer;
+	margin: 0 auto;
+}
+
+/* Back Layer (shadow/folder depth) */
+.folder-back {
+	position: absolute;
+	top: 0;
+	left: 16px;
+	width: 208px;
+	height: 128px;
+	clip-path: path(
+		"M 0,0 L 60,0 A 12,12 0,0,1 68,2.4 L 100,25.6 A 12,12 0,0,0 108,28 L 200,28 A 8,8 0,0,1 208,36 L 208,128 L 0,128 Z"
+	);
+	background: linear-gradient(to bottom, #7b8794, #1e2a38);
+	z-index: 0;
+	border-radius: 8px;
+	box-shadow: 0 3.2px 9.6px rgba(0, 0, 0, 0.1);
+}
+
+/* Front Folder Shape */
+.folder-front {
+	position: absolute;
+	top: 20px;
+	left: 0;
+	width: 208px;
+	height: 128px;
+	background: #27272a;
+	color: #fff;
+	clip-path: path(
+		"M 0,0 L 60,0 A 12,12 0,0,1 68,2.4 L 100,25.6 A 12,12 0,0,0 108,28 L 200,28 A 8,8 0,0,1 208,36 L 208,128 L 0,128 Z"
+	);
+	padding: 19.2px;
+	border-radius: 8px;
+	box-shadow: 0 3.2px 9.6px rgba(0, 0, 0, 0.1);
+	z-index: 1;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: end;
+	text-align: center;
+}
+
+/* Icon container */
+.folder-icon-container {
+	position: relative;
+	margin-bottom: 6.4px;
+}
+
+/* Badge */
+.folder-badge {
+	position: absolute;
+	top: -6.4px;
+	right: -6.4px;
+	background: #f97316;
+	color: white;
+	border-radius: 9.6px;
+	padding: 1.6px 4.8px;
+	font-size: 8px;
+	font-weight: 600;
+	min-width: 16px;
+	text-align: center;
+	z-index: 2;
+}
+
+/* Label */
+.folder-label {
+	font-weight: 600;
+	font-size: 12.8px;
+	color: white;
+	margin: 0;
+}
