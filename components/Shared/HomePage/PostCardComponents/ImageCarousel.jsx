@@ -232,7 +232,7 @@ export default function ImageCarousel({
 							<img
 								src={image || "/placeholder.svg"}
 								alt={`Slide ${index + 1}`}
-								className="w-full h-[300px] object-cover cursor-pointer"
+								className="w-full h-[500px] object-cover cursor-pointer"
 								onClick={() => onImageClick?.(index)}
 							/>
 						</div>

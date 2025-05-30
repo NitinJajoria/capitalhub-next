@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import PostCardHeader from "./PostCardComponents/PostCardHeader";
 import PostCardFooter from "./PostCardComponents/PostCardFooter";
 import PostCardSkeleton from "./PostCardComponents/PostCardSkeleton";
-import CapitalHubLogoCircle from "@/public/Images/CapitalHubLogoCircle.png";
+// import CapitalHubLogoCircle from "@/public/Images/CapitalHubLogoCircle.png";
+import { transformServerPostToComponentFormat } from "@/constants/FeedPostCard.js";
 
 // Lazy loaded components for code splitting
 const PostCardContent = lazy(() =>
@@ -18,13 +19,16 @@ const PostCardComments = lazy(() =>
 
 export default function PostCard({
 	pageTheme = "startup",
-	post,
+	post: serverPost,
 	currentUser,
 	onLike,
 	onBookmark,
 	onShare,
 	onComment,
 }) {
+	const post = transformServerPostToComponentFormat(serverPost);
+	console.log("post", post.id, post);
+
 	const [showComments, setShowComments] = useState(false);
 	const [liked, setLiked] = useState(post.isLiked || false);
 	const [bookmarked, setBookmarked] = useState(post.isBookmarked || false);
@@ -78,8 +82,11 @@ export default function PostCard({
 					<Suspense fallback={<PostCardSkeleton type="content" />}>
 						<PostCardContent
 							content={post.content}
+							readinessUpdate={post.readinessUpdate}
+							tractionUpdate={post.tractionUpdate}
 							images={post.images}
 							poll={post.poll}
+							video={post.video}
 							pageTheme={pageTheme}
 						/>
 					</Suspense>

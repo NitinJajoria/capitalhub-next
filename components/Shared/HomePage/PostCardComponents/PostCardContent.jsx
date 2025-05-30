@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { DialogTitle, Dialog, DialogContent } from "@/components/ui/dialog";
 import ImageCarousel from "./ImageCarousel";
 import PollContent from "./PollContent";
-import { DialogTitle, Dialog, DialogContent } from "@/components/ui/dialog";
+import PostCardMetrics from "./PostCardMetrics";
 
 export default function PostCardContent({
 	content,
 	images,
 	poll,
+	video,
+	readinessUpdate,
+	tractionUpdate,
 	pageTheme = "startup",
 }) {
 	const [selectedImage, setSelectedImage] = useState(null);
@@ -42,14 +46,21 @@ export default function PostCardContent({
 				/>
 			)}
 
+			{(readinessUpdate || tractionUpdate) && (
+				<PostCardMetrics
+					readinessUpdate={readinessUpdate}
+					tractionUpdate={tractionUpdate}
+				/>
+			)}
+
 			{/* Images */}
 			{images?.length > 0 && (
 				<div className="mb-4 rounded-lg overflow-hidden">
 					{images.length === 1 ? (
 						<motion.img
-							src={images[0].src}
+							src={images[0]}
 							alt="Post image"
-							className="w-full rounded-lg cursor-pointer object-cover max-h-[500px]"
+							className="w-full rounded-lg cursor-pointer object-contain max-h-[500px]"
 							onClick={() => handleImageClick(0)}
 							whileHover={{ scale: 0.99 }}
 							transition={{ duration: 0.2 }}
@@ -61,6 +72,17 @@ export default function PostCardContent({
 							pageTheme={pageTheme}
 						/>
 					)}
+				</div>
+			)}
+
+			{/* Video */}
+			{video && (
+				<div className="relative aspect-video mb-4 rounded-lg overflow-hidden">
+					<video
+						className="absolute inset-0 w-full h-full object-cover"
+						controls
+						src={video}
+					/>
 				</div>
 			)}
 
