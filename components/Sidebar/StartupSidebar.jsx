@@ -37,7 +37,7 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 		{ title: "Home", icon: Home, url: "/startup/home" },
 		{ title: "Company", icon: Building2, url: "/startup/company" },
 		{ title: "Explore", icon: Compass, url: "/startup/explore" },
-		{ title: "OneLink", icon: LinkIcon, url: "/startup/one-link" },
+		// { title: "OneLink", icon: LinkIcon, url: "/startup/one-link" },
 		{ title: "Resources", icon: BookOpen, url: "/startup/resources" },
 		{ title: "Campaign", icon: Megaphone, url: "/startup/campaign" },
 		{
