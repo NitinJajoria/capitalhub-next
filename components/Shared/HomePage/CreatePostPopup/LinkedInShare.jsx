@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
  */
 const LinkedInShare = ({ checked, onChange }) => {
 	return (
-		<div className="w-full px-4 py-2 border-b flex items-center">
+		<div className="w-fit border border-white/20 rounded-lg px-4 py-2 flex items-center bg-[#333333] cursor-pointer">
 			<Checkbox
 				id="linkedin"
 				checked={checked}
@@ -18,7 +18,7 @@ const LinkedInShare = ({ checked, onChange }) => {
 				className="mr-2"
 			/>
 			<Label htmlFor="linkedin" className="flex items-center cursor-pointer">
-				<FaLinkedin className="mr-2 text-[#0A66C2]" />
+				<FaLinkedin className="w-4 h-4 text-[#0A66C2]" />
 				Share on LinkedIn
 			</Label>
 		</div>

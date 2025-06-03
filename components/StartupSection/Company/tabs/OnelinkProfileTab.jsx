@@ -40,6 +40,9 @@ import OneLinkRequestsDialog from "@/components/StartupSection/Company/onelink/O
 import CompanyUpdateCard from "@/components/StartupSection/Company/onelink/CompanyUpdateCard.jsx";
 import PreviousMessagesDialog from "@/components/StartupSection/Company/onelink/PreviousMessagesDialog.jsx";
 
+import TractionUpdate from "@/components/StartupSection/Company/onelink/TractionUpdate.jsx";
+import ReadinessAssessment from "@/components/StartupSection/Company/onelink/ReadinessAssessment.jsx";
+
 // Mock data - in a real app, this would come from an API
 const mockCompanyData = {
 	_id: "company123",
@@ -346,6 +349,11 @@ export default function OnelinkProfileTab() {
 					</div>
 				</CardContent>
 			</Card>
+
+			{/* Traction and Readiness Update section */}
+			<TractionUpdate />
+
+			<ReadinessAssessment />
 
 			{/* Share OneLink Dialog */}
 			<OneLinkShareDialog

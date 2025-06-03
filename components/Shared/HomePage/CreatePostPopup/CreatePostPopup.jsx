@@ -197,6 +197,12 @@ const CreatePostPopup = ({
 								/>
 							)}
 
+							{/* LinkedIn share option */}
+							<LinkedInShare
+								checked={shareOnLinkedIn}
+								onChange={setShareOnLinkedIn}
+							/>
+
 							{/* Media toolbar */}
 							<div className="mt-4 flex justify-between items-center p-2 border border-white/20 rounded-xl bg-[var(--background-secondary)]">
 								<MediaToolbar
@@ -225,12 +231,6 @@ const CreatePostPopup = ({
 									{posting ? "Posting..." : "Post"}
 								</Button>
 							</div>
-
-							{/* LinkedIn share option */}
-							{/* <LinkedInShare
-								checked={shareOnLinkedIn}
-								onChange={setShareOnLinkedIn}
-							/> */}
 						</CardContent>
 
 						{/* Hidden file inputs */}

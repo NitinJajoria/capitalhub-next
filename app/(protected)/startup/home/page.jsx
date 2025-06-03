@@ -4,10 +4,8 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Check } from "lucide-react";
 import HustlersClubBanner from "@/public/Images/HomeFeed/HustlersClubBanner.svg";
 import Avatar1 from "@/public/Images/avatars/Avatar1.jpg";
-import DummyImg from "@/public/Images/HomeFeed/NewsCardDummyImg.webp";
 
 // Lazy loaded components for code splitting
 const PostCard = lazy(() => import("@/components/Shared/HomePage/PostCard"));
@@ -18,7 +16,6 @@ const CommunitiesCorner = lazy(() =>
 	import("@/components/Shared/HomePage/CommunitiesCorner")
 );
 const NewsCard = lazy(() => import("@/components/Shared/HomePage/NewsCard"));
-
 const ProfileCard = lazy(() =>
 	import("@/components/Shared/HomePage/ProfileCard")
 );
@@ -31,20 +28,19 @@ const MilestoneCard = lazy(() =>
 const RecommendationCard = lazy(() =>
 	import("@/components/Shared/HomePage/RecommendationCard")
 );
-
 const CreatePostPopup = lazy(() =>
 	import("@/components/Shared/HomePage/CreatePostPopup/CreatePostPopup")
 );
-
 const StatsDisplay = lazy(() =>
 	import("@/components/Shared/HomePage/StatsDisplay")
 );
-
 const CtaBanner = lazy(() => import("@/components/Shared/HomePage/CtaBanner"));
-
 const StartupSpotlight = lazy(() =>
 	import("@/components/Shared/HomePage/StartupSpotlight")
 );
+
+// Dummy data for testing
+import { serverData } from "@/constants/FeedPostCard.js";
 
 // Loading fallback
 const LoadingFallback = () => (
@@ -56,6 +52,7 @@ export default function HomePage() {
 	const themeColor = pageTheme === "startup" ? "orange" : "lime";
 
 	const [showCreatePostPopup, setShowCreatePostPopup] = useState(false);
+	const [posts, setPosts] = useState([]);
 
 	const dummyUser = {
 		firstName: "Nitin",
@@ -63,91 +60,163 @@ export default function HomePage() {
 		profilePicture: Avatar1,
 	};
 
+	useEffect(() => {
+		// Set the server data as posts
+		setPosts(serverData.data);
+	}, []);
+
 	// Example post data
-	const examplePost = {
-		id: "1",
-		author: "Dumble Door",
-		verified: true,
-		location: null,
-		position: "Just Say 'Let's Start' - and the magic begins...",
-		timeAgo: "2 days ago",
-		content: {
-			title:
-				"Exploring Portugal: 5 Irresistible Reasons to Dive into This Booming Market",
-			text: "In the world of startups, I always felt right at home. My design journey kicked off at a tiny startup, and since then, I've been part of various companies. Most of my experiences have been with small teams of dedicated individuals eager to experiment, innovate rapidly, and embrace failure.",
-		},
-		images: [
-			DummyImg,
-			// "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6VK636KKerzAykNdYgwNswExLI6chA.png",
-		],
-		likesCount: 2000,
-		commentsCount: 23,
-		isLiked: false,
-		isBookmarked: false,
-		comments: [
-			{
-				id: "c1",
-				author: {
-					name: "Nitin Kumar",
-					position: "Full Stack Developer Intern, Capital Hub",
-					profileImage: "/placeholder.svg?height=40&width=40",
-				},
-				text: "Sound exciting....",
-				createdAt: new Date(Date.now() - 37000).toISOString(),
-				likes: 0,
-			},
-		],
-	};
+	// const examplePost = {
+	// 	id: "1",
+	// 	author: "Dumble Door",
+	// 	verified: true,
+	// 	location: null,
+	// 	position: "Just Say 'Let's Start' - and the magic begins...",
+	// 	timeAgo: "2 days ago",
+	// 	content: {
+	// 		title:
+	// 			"Exploring Portugal: 5 Irresistible Reasons to Dive into This Booming Market",
+	// 		text: "In the world of startups, I always felt right at home. My design journey kicked off at a tiny startup, and since then, I've been part of various companies. Most of my experiences have been with small teams of dedicated individuals eager to experiment, innovate rapidly, and embrace failure.",
+	// 	},
+	// 	images: [DummyImg],
+	// 	likesCount: 2000,
+	// 	commentsCount: 23,
+	// 	isLiked: false,
+	// 	isBookmarked: false,
+	// 	comments: [
+	// 		{
+	// 			id: "c1",
+	// 			author: {
+	// 				name: "Nitin Kumar",
+	// 				position: "Full Stack Developer Intern, Capital Hub",
+	// 				profileImage: "/placeholder.svg?height=40&width=40",
+	// 			},
+	// 			text: "Sound exciting....",
+	// 			createdAt: new Date(Date.now() - 37000).toISOString(),
+	// 			likes: 0,
+	// 		},
+	// 	],
+	// };
 
-	const examplePollPost = {
-		id: "2",
-		author: "Dumble Door",
-		verified: true,
-		location: null,
-		position: "Just Say 'Let's Start' - and the magic begins...",
-		timeAgo: "2 days ago",
-		content: {
-			title: "What are the best places for work location?",
-		},
-		poll: {
-			question: "What are the best places for work location?",
-			options: [
-				{ id: 1, text: "Kodaikanal", votes: 54 },
-				{ id: 2, text: "Ooty", votes: 6 },
-				{ id: 3, text: "Munnar", votes: 40 },
-			],
-			userVote: null,
-		},
-		likesCount: 200,
-		commentsCount: 23,
-		isLiked: false,
-		isBookmarked: false,
-		comments: [],
-	};
+	// const examplePost1 = {
+	// 	id: "4",
+	// 	author: "Dumble Door",
+	// 	verified: true,
+	// 	location: null,
+	// 	position: "Just Say 'Let's Start' - and the magic begins...",
+	// 	timeAgo: "2 days ago",
+	// 	content: {
+	// 		text: "<p>📊 Readiness Assessment Updates: 🎯 Startup Readiness Update: Level: 5/5 Status: Excellent readiness level. Well prepared for growth and scaling. 🎯 Team Readiness Update: Level: 5/5 Status: Excellent readiness level. Well prepared for growth and scaling. 🎯 Business Readiness Update: Level: 5/5 Status: Excellent readiness level. Well prepared for growth and scaling.</p>",
+	// 	},
+	// 	tractionUpdate: {
+	// 		allUsers: 0,
+	// 		update: [],
+	// 	},
+	// 	readinessUpdate: {
+	// 		startup: {
+	// 			clearProblemStatement: "Test",
+	// 			minimumViableProduct: "Test",
+	// 			definedTargetMarket: "Test",
+	// 			marketResearchValidation: "Test",
+	// 			clearRevenueModel: "Test",
+	// 			readinessLevel: 5,
+	// 			readinessDescription:
+	// 				"Excellent readiness level. Well prepared for growth and scaling.",
+	// 			readinessDate: "2025-05-30T05:44:17.474Z",
+	// 		},
+	// 		team: {
+	// 			completeFoundingTeam: "Yes",
+	// 			relevantIndustryExperience: "Yes",
+	// 			definedRolesResponsibilities: "Yes",
+	// 			advisorsAndMentors: "Yes",
+	// 			hiringAndScalingPlan: "Yes",
+	// 			readinessLevel: 5,
+	// 			readinessDescription:
+	// 				"Excellent readiness level. Well prepared for growth and scaling.",
+	// 			readinessDate: "2025-05-30T05:45:09.709Z",
+	// 		},
+	// 		business: {
+	// 			detailedBusinessPlan: "Yes",
+	// 			keyMetricsForSuccess: "Yes",
+	// 			financialProjections: "Yes",
+	// 			keyPartnershipsResources: "Yes",
+	// 			clearCompetitiveAdvantage: "Yes",
+	// 			readinessLevel: 5,
+	// 			readinessDescription:
+	// 				"Excellent readiness level. Well prepared for growth and scaling.",
+	// 			readinessDate: "2025-05-30T05:45:54.790Z",
+	// 		},
+	// 		type: "all",
+	// 	},
+	// 	// images: [DummyImg],
+	// 	likesCount: 2000,
+	// 	commentsCount: 23,
+	// 	isLiked: false,
+	// 	isBookmarked: false,
+	// 	comments: [
+	// 		{
+	// 			id: "c1",
+	// 			author: {
+	// 				name: "Nitin Kumar",
+	// 				position: "Full Stack Developer Intern, Capital Hub",
+	// 				profileImage: "/placeholder.svg?height=40&width=40",
+	// 			},
+	// 			text: "Sound exciting....",
+	// 			createdAt: new Date(Date.now() - 37000).toISOString(),
+	// 			likes: 0,
+	// 		},
+	// 	],
+	// };
 
-	const exampleMultiImagePost = {
-		id: "3",
-		author: "Dumble Door",
-		verified: true,
-		location: "Portugal",
-		position: "Founder & CEO at Capital Hub", //"Just Say 'Let's Start' - and the magic begins..."
-		timeAgo: "3 days ago",
-		content: {
-			title: "Some beautiful places I visited in Portugal",
-			text: "Here are some amazing places I discovered during my trip to Portugal. The architecture, food, and people were incredible!",
-		},
-		images: [
-			"https://res.cloudinary.com/drjt9guif/image/upload/v1737451385/TheCapitalHub/posts/images/v1ggztao2nkq6te75ots.webp",
-			"https://res.cloudinary.com/drjt9guif/image/upload/v1735435923/TheCapitalHub/posts/images/teoducaqqfbc0c32zcu9.webp",
-			"https://res.cloudinary.com/drjt9guif/image/upload/v1735383319/TheCapitalHub/posts/images/ldwpmihxd1a3vy3xfjg0.webp",
-			"https://res.cloudinary.com/drjt9guif/image/upload/v1735105501/TheCapitalHub/posts/images/t8hnm7khjc9w6t5sn5nx.webp",
-		],
-		likesCount: 350,
-		commentsCount: 42,
-		isLiked: true,
-		isBookmarked: false,
-		comments: [],
-	};
+	// const examplePollPost = {
+	// 	id: "2",
+	// 	author: "Dumble Door",
+	// 	verified: true,
+	// 	location: null,
+	// 	position: "Just Say 'Let's Start' - and the magic begins...",
+	// 	timeAgo: "2 days ago",
+	// 	content: {
+	// 		title: "What are the best places for work location?",
+	// 	},
+	// 	poll: {
+	// 		question: "What are the best places for work location?",
+	// 		options: [
+	// 			{ id: 1, text: "Kodaikanal", votes: 54 },
+	// 			{ id: 2, text: "Ooty", votes: 6 },
+	// 			{ id: 3, text: "Munnar", votes: 40 },
+	// 		],
+	// 		userVote: null,
+	// 	},
+	// 	likesCount: 200,
+	// 	commentsCount: 23,
+	// 	isLiked: false,
+	// 	isBookmarked: false,
+	// 	comments: [],
+	// };
+
+	// const exampleMultiImagePost = {
+	// 	id: "3",
+	// 	author: "Dumble Door",
+	// 	verified: true,
+	// 	location: "Portugal",
+	// 	position: "Founder & CEO at Capital Hub", //"Just Say 'Let's Start' - and the magic begins..."
+	// 	timeAgo: "3 days ago",
+	// 	content: {
+	// 		title: "Some beautiful places I visited in Portugal",
+	// 		text: "Here are some amazing places I discovered during my trip to Portugal. The architecture, food, and people were incredible!",
+	// 	},
+	// 	images: [
+	// 		"https://res.cloudinary.com/drjt9guif/image/upload/v1737451385/TheCapitalHub/posts/images/v1ggztao2nkq6te75ots.webp",
+	// 		"https://res.cloudinary.com/drjt9guif/image/upload/v1735435923/TheCapitalHub/posts/images/teoducaqqfbc0c32zcu9.webp",
+	// 		"https://res.cloudinary.com/drjt9guif/image/upload/v1735383319/TheCapitalHub/posts/images/ldwpmihxd1a3vy3xfjg0.webp",
+	// 		"https://res.cloudinary.com/drjt9guif/image/upload/v1735105501/TheCapitalHub/posts/images/t8hnm7khjc9w6t5sn5nx.webp",
+	// 	],
+	// 	likesCount: 350,
+	// 	commentsCount: 42,
+	// 	isLiked: true,
+	// 	isBookmarked: false,
+	// 	comments: [],
+	// };
 
 	const handleLike = (postId, isLiked) => {
 		console.log(`Post ${postId} ${isLiked ? "liked" : "unliked"}`);
@@ -216,7 +285,7 @@ export default function HomePage() {
 						</div>
 
 						{/* Feed Posts */}
-						<Suspense fallback={<LoadingFallback />}>
+						{/* <Suspense fallback={<LoadingFallback />}>
 							<AnimatePresence>
 								<PostCard
 									pageTheme={pageTheme}
@@ -257,6 +326,37 @@ export default function HomePage() {
 								/>
 							</AnimatePresence>
 						</Suspense>
+
+						<Suspense fallback={<LoadingFallback />}>
+							<AnimatePresence>
+								<PostCard
+									pageTheme={pageTheme}
+									post={examplePost1}
+									currentUser={dummyUser}
+									onLike={handleLike}
+									onBookmark={handleBookmark}
+									onShare={handleShare}
+									onComment={handleComment}
+								/>
+							</AnimatePresence>
+						</Suspense> */}
+
+						{/* Feed Posts from Server */}
+						{posts.map((serverPost) => (
+							<Suspense key={serverPost._id} fallback={<LoadingFallback />}>
+								<AnimatePresence>
+									<PostCard
+										pageTheme={pageTheme}
+										post={serverPost} // Pass the raw server data
+										currentUser={dummyUser}
+										onLike={handleLike}
+										onBookmark={handleBookmark}
+										onShare={handleShare}
+										onComment={handleComment}
+									/>
+								</AnimatePresence>
+							</Suspense>
+						))}
 
 						<Suspense fallback={<LoadingFallback />}>
 							<StartupSpotlight />

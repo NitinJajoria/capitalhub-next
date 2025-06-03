@@ -10,6 +10,7 @@ import AffiliatedUsers from "@/components/StartupSection/Company/affiliation/Aff
 import CompanySelector from "@/components/StartupSection/Company/CompanySelector.jsx";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit } from "lucide-react";
+import { MdOutlineExpandLess, MdOutlineExpandMore } from "react-icons/md";
 
 // Mock data - in a real app, this would come from an API
 const mockCompanyData = {
@@ -202,7 +203,14 @@ export default function CompanyProfileTab() {
 						<p className="font-medium">
 							You have {pendingRequests} pending affiliation requests
 						</p>
-						<span>{showRequests ? "↑" : "↓"}</span>
+
+						<span>
+							{showRequests ? (
+								<MdOutlineExpandLess size={24} />
+							) : (
+								<MdOutlineExpandMore size={24} />
+							)}
+						</span>
 					</div>
 
 					{showRequests && (
