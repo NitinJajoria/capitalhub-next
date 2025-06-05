@@ -11,7 +11,7 @@ export default function SeasonSelector({ activeSeason, setActiveSeason }) {
 	const [showRightArrow, setShowRightArrow] = useState(true);
 	const scrollContainerRef = useRef(null);
 
-	const seasons = [
+	const seasones = [
 		{ id: "january", label: "Season January '25" },
 		{ id: "february", label: "Season February '25" },
 		{ id: "march", label: "Season March '25" },
@@ -24,6 +24,21 @@ export default function SeasonSelector({ activeSeason, setActiveSeason }) {
 		{ id: "october", label: "Season October '25" },
 		{ id: "november", label: "Season November '25" },
 		{ id: "december", label: "Season December '25" },
+	];
+
+	const seasons = [
+		{ id: "1", label: "Season 1" },
+		{ id: "2", label: "Season 2" },
+		{ id: "3", label: "Season 3" },
+		{ id: "4", label: "Season 4" },
+		{ id: "5", label: "Season 5" },
+		{ id: "6", label: "Season 6" },
+		// { id: "7", label: "Season 7" },
+		// { id: "8", label: "Season 8" },
+		// { id: "9", label: "Season 9" },
+		// { id: "10", label: "Season 10" },
+		// { id: "11", label: "Season 11" },
+		// { id: "12", label: "Season 12" },
 	];
 
 	const handleScroll = () => {

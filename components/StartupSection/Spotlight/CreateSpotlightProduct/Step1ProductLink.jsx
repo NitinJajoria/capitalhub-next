@@ -187,9 +187,9 @@ export default function Step1ProductLink({
 							>
 								<SelectValue placeholder="Select an industry" />
 							</SelectTrigger>
-							<SelectContent>
+							<SelectContent className="bg-gray-800 border-gray-700">
 								{industryOptions.map((industry) => (
-									<SelectItem key={industry} value={industry}>
+									<SelectItem key={industry} value={industry} className="capitalize hover:bg-gray-700 cursor-pointer">
 										{industry}
 									</SelectItem>
 								))}
