@@ -18,6 +18,8 @@ import {
 	LogOut,
 	ChevronDown,
 	Plus,
+	Check,
+	CheckCheck,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -132,21 +134,7 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 								</Avatar>
 							</motion.div>
 							<div className="absolute bottom-0 right-0 bg-yellow-500 rounded-full p-0.5">
-								<svg
-									width="10"
-									height="10"
-									viewBox="0 0 24 24"
-									fill="none"
-									xmlns="http://www.w3.org/2000/svg"
-								>
-									<path
-										d="M20.25 6.75L9.75 17.25L4.5 12"
-										stroke="black"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-									/>
-								</svg>
+								<Check className="w-4 h-4" />
 							</div>
 						</div>
 
@@ -163,21 +151,7 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 										<span className="font-semibold text-yellow-500">
 											Nitin Kumar
 										</span>
-										<svg
-											width="14"
-											height="14"
-											viewBox="0 0 24 24"
-											fill="none"
-											xmlns="http://www.w3.org/2000/svg"
-										>
-											<path
-												d="M20.25 6.75L9.75 17.25L4.5 12"
-												stroke="#FFD700"
-												strokeWidth="2"
-												strokeLinecap="round"
-												strokeLinejoin="round"
-											/>
-										</svg>
+										<CheckCheck className="w-4 h-4 text-[#FFD700]" />
 									</div>
 									<span className="text-xs text-gray-400">nitin.kumar</span>
 								</motion.div>
