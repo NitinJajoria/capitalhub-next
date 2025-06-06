@@ -100,10 +100,25 @@ export default function Step5Extras({ formData, updateFormData }) {
 						<SelectTrigger id="stage" className="bg-gray-800 border-gray-700">
 							<SelectValue placeholder="Select funding stage" />
 						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="Idea">Idea</SelectItem>
-							<SelectItem value="Early">Early</SelectItem>
-							<SelectItem value="Growth">Growth</SelectItem>
+						<SelectContent className="bg-gray-800 border-gray-700">
+							<SelectItem
+								value="Idea"
+								className="hover:bg-gray-700 cursor-pointer"
+							>
+								Idea
+							</SelectItem>
+							<SelectItem
+								value="Early"
+								className="hover:bg-gray-700 cursor-pointer"
+							>
+								Early
+							</SelectItem>
+							<SelectItem
+								value="Growth"
+								className="hover:bg-gray-700 cursor-pointer"
+							>
+								Growth
+							</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>

@@ -11,15 +11,20 @@ import FilterComponent from "@/components/StartupSection/Spotlight/FilterCompone
 import HorizontalLineWithText from "@/components/StartupSection/Spotlight/HorizontalLineWithText";
 
 // Lazy loaded components for code splitting
-const IdeaStageContent = lazy(() =>
-	import("@/components/StartupSection/Spotlight/IdeaStageContent.jsx")
+// const IdeaStageContent = lazy(() =>
+// 	import("@/components/StartupSection/Spotlight/IdeaStageContent.jsx")
+// );
+// const EarlyStageContent = lazy(() =>
+// 	import("@/components/StartupSection/Spotlight/EarlyStageContent.jsx")
+// );
+// const GrowthStageContent = lazy(() =>
+// 	import("@/components/StartupSection/Spotlight/GrowthStageContent.jsx")
+// );
+
+const ActiveStageContent = lazy(() =>
+	import("@/components/StartupSection/Spotlight/ActiveStageContent.jsx")
 );
-const EarlyStageContent = lazy(() =>
-	import("@/components/StartupSection/Spotlight/EarlyStageContent.jsx")
-);
-const GrowthStageContent = lazy(() =>
-	import("@/components/StartupSection/Spotlight/GrowthStageContent.jsx")
-);
+
 const ProductsList = lazy(() =>
 	import("@/components/StartupSection/Spotlight/ProductsList.jsx")
 );
@@ -32,25 +37,34 @@ const ProductDetailsPopup = lazy(() =>
 
 export default function Spotlight() {
 	const [activeStage, setActiveStage] = useState("idea");
-	const [activeSeason, setActiveSeason] = useState("april");
+	const [activeSeason, setActiveSeason] = useState("1");
 	const [selectedProductId, setSelectedProductId] = useState(null);
 
 	// Sample data for the carousel images
-	const earlyStageImages = [
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1746447610/undefined/early_growth_products/xvvn9o6fw0p6pkbmou5o.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1721205160/TheCapitalHub/posts/images/su21pj9nt0xjzc4omk3m.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1722103583/TheCapitalHub/posts/images/qvicfwpzxz1uhun1ierv.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1722505002/TheCapitalHub/posts/images/ipgge2m317naezenpkcj.webp",
+	const activeStageImages = [
+		"https://res.cloudinary.com/drjt9guif/image/upload/v1748521269/undefined/early_growth_products/q9hwf9cvlybkifbefbxs.webp",
+		"https://res.cloudinary.com/drjt9guif/image/upload/v1748614720/undefined/early_growth_products/bcmcy5elx3khexlfqyzf.webp",
+		"https://res.cloudinary.com/drjt9guif/image/upload/v1748612345/undefined/early_growth_products/m2zt89ja9wrwv0p7vyry.webp",
 	];
 
-	const growthStageImages = [
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1746447610/undefined/early_growth_products/xvvn9o6fw0p6pkbmou5o.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1721205160/TheCapitalHub/posts/images/su21pj9nt0xjzc4omk3m.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1722103583/TheCapitalHub/posts/images/qvicfwpzxz1uhun1ierv.webp",
-		"https://res.cloudinary.com/drjt9guif/image/upload/v1722505002/TheCapitalHub/posts/images/ipgge2m317naezenpkcj.webp",
-	];
+	// const earlyStageImages = [
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1748614720/undefined/early_growth_products/bcmcy5elx3khexlfqyzf.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1746447610/undefined/early_growth_products/xvvn9o6fw0p6pkbmou5o.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1721205160/TheCapitalHub/posts/images/su21pj9nt0xjzc4omk3m.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1722103583/TheCapitalHub/posts/images/qvicfwpzxz1uhun1ierv.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1722505002/TheCapitalHub/posts/images/ipgge2m317naezenpkcj.webp",
+	// ];
+
+	// const growthStageImages = [
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1748612345/undefined/early_growth_products/m2zt89ja9wrwv0p7vyry.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1746447610/undefined/early_growth_products/xvvn9o6fw0p6pkbmou5o.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1721205160/TheCapitalHub/posts/images/su21pj9nt0xjzc4omk3m.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1722103583/TheCapitalHub/posts/images/qvicfwpzxz1uhun1ierv.webp",
+	// 	"https://res.cloudinary.com/drjt9guif/image/upload/v1722505002/TheCapitalHub/posts/images/ipgge2m317naezenpkcj.webp",
+	// ];
 
 	// Sample data for products
+
 	const products = [
 		{
 			id: "A9X3L7B2QD",
@@ -125,12 +139,14 @@ export default function Spotlight() {
 							className="mb-12"
 						>
 							<Suspense fallback={<LoadingSpinner />}>
-								{activeStage === "idea" && <IdeaStageContent />}
+								{activeStage === "idea" && (
+									<ActiveStageContent image={activeStageImages[0]} />
+								)}
 								{activeStage === "early" && (
-									<EarlyStageContent images={earlyStageImages} />
+									<ActiveStageContent image={activeStageImages[1]} />
 								)}
 								{activeStage === "growth" && (
-									<GrowthStageContent images={growthStageImages} />
+									<ActiveStageContent image={activeStageImages[2]} />
 								)}
 							</Suspense>
 						</motion.div>
@@ -150,8 +166,10 @@ export default function Spotlight() {
 					{/* Top 3 Products List */}
 					<div className="mt-8">
 						<h2 className="text-center text-2xl font-bold mb-6">
-							Top 3 Products/Ideas from {CapitalizeFirstLetter(activeSeason)}{" "}
-							'25
+							Top 3 Products/Ideas from the{" "}
+							<span className="text-transparent bg-clip-text bg-linear-to-r from-orange-500 to-orange-400">
+								Season {activeSeason}
+							</span>
 						</h2>
 						<Suspense fallback={<LoadingSpinner />}>
 							<ProductsList
