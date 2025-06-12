@@ -50,9 +50,9 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 			url: "#",
 			hasDropdown: true,
 			subMenu: [
-				{ title: "Create a Community", url: "/startup/create-community" },
-				{ title: "My Communities", url: "/startup/my-communities" },
-				{ title: "Explore Communities", url: "/startup/explore-communities" },
+				{ title: "Create a Community", url: "/startup/community/create" },
+				{ title: "My Communities", url: "/startup/community/my-communities" },
+				{ title: "Explore Communities", url: "/startup/community/explore" },
 			],
 		},
 		{

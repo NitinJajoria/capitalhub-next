@@ -19,9 +19,9 @@ export function ThemeToggleSidebar() {
 				aria-label="Toggle theme"
 			>
 				{theme === "dark" ? (
-					<Sun size={16} className="text-white" />
-				) : (
 					<Moon size={16} className="text-white" />
+				) : (
+					<Sun size={16} className="text-white" />
 				)}
 			</motion.button>
 		</div>
