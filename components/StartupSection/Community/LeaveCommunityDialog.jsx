@@ -31,12 +31,12 @@ export default function LeaveCommunityDialog({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="sm:max-w-md bg-[var(--background-primary)] border-white/20">
 				<DialogHeader>
 					<motion.div
 						initial={{ scale: 0.8, opacity: 0 }}
 						animate={{ scale: 1, opacity: 1 }}
-						className="mx-auto mb-4 h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center"
+						className="mx-auto mb-4 h-12 w-12 rounded-full bg-[var(--background-secondary)] flex items-center justify-center"
 					>
 						<AlertTriangle className="h-6 w-6 text-amber-600" />
 					</motion.div>
@@ -57,18 +57,20 @@ export default function LeaveCommunityDialog({
 							value={reason}
 							onChange={(e) => setReason(e.target.value)}
 							rows={3}
+							className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-1 focus-visible:ring-orange-500"
 						/>
 					</div>
 				</div>
 
 				<DialogFooter className="flex space-x-2 sm:justify-end">
-					<Button variant="outline" onClick={onClose}>
+					<Button variant="outline" onClick={onClose} className="w-fit bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] cursor-pointer border-white/20">
 						Cancel
 					</Button>
 					<Button
 						variant="destructive"
 						onClick={handleConfirm}
 						disabled={isLeaving}
+						className="w-fit bg-orange-500 hover:bg-orange-600 cursor-pointer border-white/20"
 					>
 						{isLeaving ? "Leaving..." : "Leave Community"}
 					</Button>

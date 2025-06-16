@@ -65,7 +65,7 @@ export default function MyCommunitiesPage() {
 	}, [toast]);
 
 	const handleCreateCommunity = () => {
-		router.push("/community/create");
+		router.push("/startup/community/create");
 	};
 
 	const handleLeaveCommunity = (community) => {
@@ -115,7 +115,10 @@ export default function MyCommunitiesPage() {
 					animate={{ opacity: 1, x: 0 }}
 					transition={{ delay: 0.2 }}
 				>
-					<Button onClick={handleCreateCommunity} className="bg-orange-500 hover:bg-orange-600 cursor-pointer">
+					<Button
+						onClick={handleCreateCommunity}
+						className="bg-orange-500 hover:bg-orange-600 cursor-pointer"
+					>
 						<PlusCircle className="h-4 w-4 mr-2" />
 						Create Community
 					</Button>
