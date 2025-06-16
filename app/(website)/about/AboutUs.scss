@@ -197,7 +197,7 @@ $text-gray: #535353;
 		}
 
 		.expertise {
-			color: darken($text-light, 20%);
+			color: color.adjust($text-light, $lightness: -20%);
 			font-size: 0.9rem;
 		}
 

@@ -15,10 +15,8 @@ export default function TrustedUsers({
 	containerStyle = "bg-black/40 rounded-full",
 	animationDelay = 0,
 }) {
-	// Default avatars imported directly in the component
 	const defaultAvatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
-	// Animation variants
 	const containerVariants = {
 		hidden: { opacity: 0, y: 20 },
 		visible: {
@@ -49,19 +47,18 @@ export default function TrustedUsers({
 			initial="hidden"
 			whileInView="visible"
 			viewport={{ once: true }}
-			animate={floatAnimation}
 		>
-			{/* Avatar images */}
-			<div className="flex -space-x-2">
+			{/* Floating avatars */}
+			<motion.div className="flex -space-x-2" animate={floatAnimation}>
 				{defaultAvatars.map((avatar, i) => (
 					<Avatar key={i} className="border-2 border-white w-10 h-10">
-						<AvatarImage src={avatar.src} alt={`User ${i + 1}`} />
+						<AvatarImage src={avatar?.src || ""} alt={`User ${i + 1}`} />
 						<AvatarFallback>U{i + 1}</AvatarFallback>
 					</Avatar>
 				))}
-			</div>
+			</motion.div>
 
-			{/* User count text */}
+			{/* Trusted text */}
 			<motion.div
 				className="ml-4 text-sm"
 				initial={{ opacity: 0 }}
