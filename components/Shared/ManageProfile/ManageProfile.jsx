@@ -2,13 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Check, Trash2, User } from "lucide-react";
 import Image from "next/image";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Check, Trash2, User } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function ManageProfile() {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [activeTab, setActiveTab] = useState("account");
 	const [user, setUser] = useState({
 		firstName: "",
@@ -94,7 +96,7 @@ export default function ManageProfile() {
 	};
 
 	return (
-		<div className="container mx-auto p-4 md:p-8 mt-20">
+		<div className="p-4 md:p-8 mt-20">
 			<motion.div
 				className="grid grid-cols-1 md:grid-cols-3 gap-6"
 				variants={containerVariants}
@@ -105,7 +107,9 @@ export default function ManageProfile() {
 				<motion.div variants={itemVariants}>
 					<Card className="border-[#2a2a2a] shadow-lg">
 						<CardHeader className="flex flex-row items-center gap-3">
-							<div className="w-10 h-10 rounded-full bg-[#FD5901] flex items-center justify-center">
+							<div
+								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
+							>
 								<User className="h-5 w-5 text-white" />
 							</div>
 							<CardTitle className="">Change Password</CardTitle>
@@ -164,7 +168,7 @@ export default function ManageProfile() {
 								>
 									<Button
 										type="submit"
-										className="w-full bg-[#FD5901] hover:bg-[#e04e00] text-white"
+										className={`w-full bg-${highlightColor}-500 hover:bg-${highlightColor}-600 text-white`}
 									>
 										Save Changes
 									</Button>
@@ -178,7 +182,9 @@ export default function ManageProfile() {
 				<motion.div variants={itemVariants}>
 					<Card className="border-[#2a2a2a] shadow-lg">
 						<CardHeader className="flex flex-row items-center gap-3">
-							<div className="w-10 h-10 rounded-full bg-[#FD5901] flex items-center justify-center">
+							<div
+								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
+							>
 								<User className="h-5 w-5 text-white" />
 							</div>
 							<CardTitle className="">Present account</CardTitle>
@@ -197,7 +203,9 @@ export default function ManageProfile() {
 										className="rounded-full w-14 h-14"
 									/>
 									{user.verified && (
-										<div className="absolute -right-1 -bottom-1 bg-[#FD5901] rounded-full p-1">
+										<div
+											className={`absolute -right-1 -bottom-1 bg-${highlightColor}-500 rounded-full p-1`}
+										>
 											<Check className="h-3 w-3 text-white" />
 										</div>
 									)}
@@ -208,7 +216,9 @@ export default function ManageProfile() {
 											? `${user.firstName} ${user.lastName}`
 											: "Nitin Kumar"}
 										{user.verified && (
-											<span className="ml-2 text-[#FD5901]">✓</span>
+											<span className={`ml-2 text-${highlightColor}-500`}>
+												✓
+											</span>
 										)}
 									</h3>
 									<p className="text-sm text-gray-400">
@@ -224,7 +234,7 @@ export default function ManageProfile() {
 								>
 									<Button
 										onClick={handleViewProfile}
-										className="w-full bg-[#FD5901] hover:bg-[#e04e00] text-white"
+										className={`w-full bg-${highlightColor}-500 hover:bg-[#e04e00] text-white`}
 									>
 										View profile
 									</Button>
@@ -250,7 +260,9 @@ export default function ManageProfile() {
 				<motion.div variants={itemVariants}>
 					<Card className="border-[#2a2a2a] shadow-lg">
 						<CardHeader className="flex flex-row items-center gap-3">
-							<div className="w-10 h-10 rounded-full bg-[#FD5901] flex items-center justify-center">
+							<div
+								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
+							>
 								<User className="h-5 w-5 text-white" />
 							</div>
 							<CardTitle className="">Accounts</CardTitle>
@@ -277,7 +289,9 @@ export default function ManageProfile() {
 												? `${user.firstName} ${user.lastName}`
 												: "Nitin Kumar"}
 											{user.verified && (
-												<span className="ml-2 text-[#FD5901]">✓</span>
+												<span className={`ml-2 text-${highlightColor}-500`}>
+													✓
+												</span>
 											)}
 										</h3>
 										<p className="text-sm text-gray-400 truncate max-w-[180px]">

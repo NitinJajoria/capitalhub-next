@@ -101,42 +101,6 @@
 	scrollbar-width: none;
 }
 
-::-webkit-scrollbar {
-	width: 5px;
-}
-
-::-webkit-scrollbar-track {
-	background: var(--scrollbarBG);
-}
-
-::-webkit-scrollbar-thumb {
-	background: var(--scrollbarThumb);
-}
-
-::-webkit-scrollbar-thumb:hover {
-	background: var(--scrollbarThumbHover);
-}
-
-::-webkit-scrollbar-thumb:active {
-	background: var(--scrollbarThumbActive);
-}
-
-::-webkit-scrollbar-corner {
-	background: var(--scrollbarCorner);
-}
-
-::-webkit-scrollbar-button {
-	background: var(--scrollbarButton);
-}
-
-::-webkit-scrollbar-button:hover {
-	background: var(--scrollbarButtonHover);
-}
-
-::-webkit-scrollbar-button:active {
-	background: var(--scrollbarButtonActive);
-}
-
 /* Custom animated button */
 @property --border-angle {
 	syntax: "<angle>";
@@ -190,22 +154,6 @@
 .transition-width {
 	transition-property: width;
 }
-
-/* Colors for reference */
-/* --scrollbarBG: #eee;
---thumbBG: #7e7e7e;
-
---startup: #fd5901;
---startup-light: #fd590133;
---startup-dark: #e95100;
---startup-text: #ffffff;
-
---investor: #d3f36b;
---investor-dark: #a5be52;
---investor-light: #dbfa7580;
---investor-text: #020202;
---border-radius: 1rem;
---hover-bg-grey: #f3f3f3; */
 
 /* TipTap editor styles */
 .ProseMirror {
