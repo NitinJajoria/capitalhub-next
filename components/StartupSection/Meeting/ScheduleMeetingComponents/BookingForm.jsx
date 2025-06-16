@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 const BookingForm = ({
 	selectedDate,
@@ -17,6 +18,7 @@ const BookingForm = ({
 	onSubmit,
 	onBack,
 }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const calculateDiscountedPrice = (price, discount) => {
 		if (discount > 0) {
 			return Math.round(price * (1 - discount / 100));
@@ -53,7 +55,7 @@ const BookingForm = ({
 								}
 								required
 								placeholder="Enter your name"
-								className="bg-[var(--background-secondary)] border-white/20"
+								className={`bg-[var(--background-secondary)] border-white/20 focus-visible:ring-${highlightColor}-500`}
 							/>
 						</div>
 
@@ -71,7 +73,7 @@ const BookingForm = ({
 								}
 								required
 								placeholder="Enter your email"
-								className="bg-[var(--background-secondary)] border-white/20"
+								className={`bg-[var(--background-secondary)] border-white/20 focus-visible:ring-${highlightColor}-500`}
 							/>
 						</div>
 
@@ -88,7 +90,7 @@ const BookingForm = ({
 								}
 								rows={3}
 								placeholder="Enter any additional information"
-								className="bg-[var(--background-secondary)] border-white/20"
+								className={`bg-[var(--background-secondary)] border-white/20 focus-visible:ring-${highlightColor}-500 focus-visible:ring-1`}
 							/>
 						</div>
 
@@ -124,7 +126,7 @@ const BookingForm = ({
 						<Button
 							type="button"
 							onClick={onSubmit}
-							className="w-fit mx-auto bg-orange-500 hover:bg-orange-600 rounded-full cursor-pointer"
+							className={`w-fit mx-auto bg-${highlightColor}-500 hover:bg-${highlightColor}-600 rounded-full cursor-pointer`}
 						>
 							{eventData.event.price > 0
 								? "Schedule & Pay"

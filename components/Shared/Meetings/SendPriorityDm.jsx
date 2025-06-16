@@ -24,6 +24,7 @@ import {
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 // Dummy data
 const dummyFounderData = {
@@ -35,6 +36,7 @@ const dummyFounderData = {
 };
 
 export default function PriorityDMPage() {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const params = useParams();
 	const router = useRouter();
 	const [loading, setLoading] = useState(true);
@@ -130,8 +132,8 @@ export default function PriorityDMPage() {
 								notification when the founder responds.
 							</p>
 							<Button
-								onClick={() => router.push("/startup/priority-dms")}
-								className="w-full bg-orange-500 hover:bg-orange-600 rounded-full cursor-pointer"
+								onClick={() => router.push(`/${currentSection}/priority-dms`)}
+								className={`w-full bg-${highlightColor} hover:bg-${highlightColor}-600 rounded-full cursor-pointer`}
 							>
 								View My Messages
 							</Button>
@@ -186,10 +188,12 @@ export default function PriorityDMPage() {
 					{/* Main Content */}
 					<Card className="bg-[var(--background-primary)] border-none">
 						<CardHeader>
-							<CardTitle className="text-2xl">Have A Question?</CardTitle>
+							<CardTitle className={`text-2xl text-${highlightColor}-500`}>
+								Have A Question?
+							</CardTitle>
 							<p className="text-lg text-primary font-medium">Priority DM</p>
 							<div className="space-y-2 text-muted-foreground">
-								<p>Ask away anything related to my expertise.</p>
+								<p>Ask anything related to my expertise.</p>
 								<p>I'll try my best to help you out in a detailed answer 😊</p>
 								<p className="font-medium">Please ask only one question!</p>
 							</div>
@@ -207,7 +211,7 @@ export default function PriorityDMPage() {
 										className={
 											errors.name
 												? "border-red-500 bg-[var(--background-tertiary)]"
-												: "border-white/20 bg-[var(--background-tertiary)]"
+												: `border-white/20 bg-[var(--background-tertiary)] focus-visible:ring-${highlightColor}-500`
 										}
 									/>
 									{errors.name && (
@@ -226,7 +230,7 @@ export default function PriorityDMPage() {
 										className={
 											errors.email
 												? "border-red-500 bg-[var(--background-tertiary)]"
-												: "border-white/20 bg-[var(--background-tertiary)]"
+												: `border-white/20 bg-[var(--background-tertiary)] focus-visible:ring-${highlightColor}-500`
 										}
 									/>
 									{errors.email && (
@@ -247,7 +251,7 @@ export default function PriorityDMPage() {
 										className={
 											errors.question
 												? "border-red-500 bg-[var(--background-tertiary)]"
-												: "border-white/20 bg-[var(--background-tertiary)]"
+												: `border-white/20 bg-[var(--background-tertiary)] focus-visible:ring-1 focus-visible:ring-${highlightColor}-500`
 										}
 									/>
 									{errors.question && (
@@ -272,7 +276,7 @@ export default function PriorityDMPage() {
 											className={`rounded-l-none ${
 												errors.mobile
 													? "border-red-500 bg-[var(--background-tertiary)]"
-													: "border-white/20 bg-[var(--background-tertiary)]"
+													: `border-white/20 bg-[var(--background-tertiary)] focus-visible:ring-${highlightColor}-500`
 											}`}
 										/>
 									</div>
@@ -308,7 +312,7 @@ export default function PriorityDMPage() {
 											<span>Platform fee</span>
 											<span className="text-green-600">
 												<span className="line-through text-muted-foreground mr-1">
-													₹10
+													₹49
 												</span>
 												FREE
 											</span>
@@ -338,12 +342,12 @@ export default function PriorityDMPage() {
 								</div>
 
 								<div className="text-center text-xs text-muted-foreground">
-									Powered by topmate.io
+									Powered by CapitalHub.
 								</div>
 
 								<Button
 									type="submit"
-									className="w-fit mx-auto bg-orange-500 hover:bg-orange-600 rounded-full cursor-pointer disabled:bg-orange-500/50 disabled:cursor-not-allowed"
+									className={`w-fit mx-auto bg-${highlightColor}-500 hover:bg-${highlightColor}-600 rounded-full cursor-pointer disabled:bg-${highlightColor}-500/50 disabled:cursor-not-allowed`}
 									disabled={isSubmitting}
 								>
 									{isSubmitting ? (

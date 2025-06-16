@@ -12,8 +12,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [formData, setFormData] = useState({
 		title: "",
 		description: "",
@@ -63,7 +65,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 							onChange={(e) => handleChange("title", e.target.value)}
 							required
 							placeholder="Please enter webinar title"
-							className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+							className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500`}
 						/>
 					</div>
 
@@ -75,7 +77,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 							onChange={(e) => handleChange("description", e.target.value)}
 							rows={3}
 							placeholder="Please enter webinar description"
-							className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-1 focus-visible:ring-orange-500"
+							className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-1 focus-visible:ring-${highlightColor}-500`}
 						/>
 					</div>
 
@@ -88,7 +90,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 								value={formData.date}
 								onChange={(e) => handleChange("date", e.target.value)}
 								required
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500"`}
 							/>
 						</div>
 
@@ -100,7 +102,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 								value={formData.startTime}
 								onChange={(e) => handleChange("startTime", e.target.value)}
 								required
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500"`}
 							/>
 						</div>
 					</div>
@@ -117,7 +119,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 								}
 								min="1"
 								required
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500"`}
 							/>
 						</div>
 
@@ -131,7 +133,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 									handleChange("price", Number.parseInt(e.target.value))
 								}
 								min="0"
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500"`}
 							/>
 						</div>
 
@@ -146,7 +148,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 								}
 								min="0"
 								max="100"
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500"`}
 							/>
 						</div>
 					</div>
@@ -154,7 +156,7 @@ export default function CreateWebinarPopup({ isOpen, onClose, onSubmit }) {
 					<div className="flex gap-2 pt-4">
 						<Button
 							type="submit"
-							className="flex-1 bg-orange-500 hover:bg-orange-600 cursor-pointer"
+							className={`flex-1 bg-${highlightColor}-500 hover:bg-${highlightColor}-600 cursor-pointer`}
 						>
 							Create Webinar
 						</Button>

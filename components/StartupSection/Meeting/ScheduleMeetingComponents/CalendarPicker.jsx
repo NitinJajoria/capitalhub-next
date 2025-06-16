@@ -4,9 +4,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 // Enhanced CalendarPicker Component
 const CalendarDatePicker = ({ selectedDate, onDateSelect }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [currentDate, setCurrentDate] = useState(new Date());
 
 	const today = new Date();
@@ -183,7 +185,7 @@ const CalendarDatePicker = ({ selectedDate, onDateSelect }) => {
                   h-10 w-10 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer
                   ${
 										selected
-											? "bg-orange-500 text-white shadow-lg shadow-orange-500/25"
+											? `bg-${highlightColor}-500 text-white shadow-lg shadow-orange-500/25`
 											: today && isCurrentMonth
 											? "bg-[var(--background-secondary)] text-white"
 											: isCurrentMonth && !isDisabled
