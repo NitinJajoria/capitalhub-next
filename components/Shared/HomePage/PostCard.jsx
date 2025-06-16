@@ -27,7 +27,7 @@ export default function PostCard({
 	onComment,
 }) {
 	const post = transformServerPostToComponentFormat(serverPost);
-	console.log("post", post.id, post);
+	// console.log("post", post.id, post);
 
 	const [showComments, setShowComments] = useState(false);
 	const [liked, setLiked] = useState(post.isLiked || false);

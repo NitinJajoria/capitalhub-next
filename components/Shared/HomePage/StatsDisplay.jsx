@@ -1,8 +1,10 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 const StatsDisplay = ({ stats = [] }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const ref = useRef(null);
 	const isInView = useInView(ref, { once: true, amount: 0.3 });
 
@@ -73,7 +75,7 @@ const StatsDisplay = ({ stats = [] }) => {
 				initial="hidden"
 				animate={counterIsInView ? "visible" : "hidden"}
 				variants={variants}
-				className="text-5xl md:text-6xl font-bold text-orange-500"
+				className={`text-5xl md:text-6xl font-bold text-${highlightColor}-500`}
 			>
 				{counterIsInView ? (
 					<Counter from={0} to={value} duration={duration} />
@@ -148,7 +150,9 @@ const StatsDisplay = ({ stats = [] }) => {
 							whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
 						>
 							{/* Subtle background glow */}
-							<div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent rounded-2xl" />
+							<div
+								className={`absolute inset-0 bg-gradient-to-br from-${highlightColor}-500/5 to-transparent rounded-2xl`}
+							/>
 
 							<div className="relative z-10">
 								<CounterAnimation value={stat.value} />
