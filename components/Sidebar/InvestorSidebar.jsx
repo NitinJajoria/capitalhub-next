@@ -41,7 +41,7 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 		{ title: "Home", icon: Home, url: "/investor/home" },
 		{ title: "Company", icon: Building2, url: "/investor/company" },
 		{ title: "Explore", icon: Compass, url: "/investor/explore" },
-		{ title: "OneLink", icon: LinkIcon, url: "/investor/one-link" },
+		// { title: "OneLink", icon: LinkIcon, url: "/investor/one-link" },
 		{ title: "My Startups", icon: ChartSpline, url: "/investor/my-startups" },
 		{ title: "Live Deals", icon: Handshake, url: "/investor/live-deals" },
 		{
@@ -50,9 +50,9 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 			url: "#",
 			hasDropdown: true,
 			subMenu: [
-				{ title: "Create a Community", url: "/investor/create-community" },
-				{ title: "My Communities", url: "/investor/my-communities" },
-				{ title: "Explore Communities", url: "/investor/explore-communities" },
+				{ title: "Create a Community", url: "/investor/community/create" },
+				{ title: "My Communities", url: "/investor/community/my-communities" },
+				{ title: "Explore Communities", url: "/investor/community/explore" },
 			],
 		},
 		{

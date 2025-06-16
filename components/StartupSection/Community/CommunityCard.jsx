@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import toast from "react-hot-toast";
 import ShareCommunityDialog from "@/components/StartupSection/Community/ShareCommunityDialog.jsx";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 export default function CommunityCard({
 	community,
@@ -23,6 +24,7 @@ export default function CommunityCard({
 	isJoining = false,
 }) {
 	const router = useRouter();
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
 
 	const handleCardClick = () => {
@@ -88,13 +90,16 @@ export default function CommunityCard({
 								{community.name}
 							</h3>
 							{(isOwner || isMember) && (
-								<Badge variant={isOwner ? "default" : "secondary"} className="bg-[var(--background-secondary)]">
+								<Badge
+									variant={isOwner ? "default" : "secondary"}
+									className="bg-[var(--background-secondary)]"
+								>
 									{isOwner ? "Owner" : "Member"}
 								</Badge>
 							)}
 						</div>
 
-						<p className="text-sm text-orange-500 mb-2">
+						<p className={`text-sm text-${highlightColor}-500 mb-2`}>
 							{community.size}
 						</p>
 
@@ -107,24 +112,30 @@ export default function CommunityCard({
 						</div>
 
 						{community.subscription === "paid" && (
-							<Badge variant="default" className="mt-2 bg-[var(--background-secondary)]">
+							<Badge
+								variant="default"
+								className="mt-2 bg-[var(--background-secondary)]"
+							>
 								₹{community.amount} subscription
 							</Badge>
 						)}
 
 						{community.subscription === "free" && (
-							<Badge variant="default" className="mt-2 bg-[var(--background-secondary)]">
+							<Badge
+								variant="default"
+								className="mt-2 bg-[var(--background-secondary)]"
+							>
 								Free to join
 							</Badge>
 						)}
 					</CardContent>
- 
+
 					<CardFooter className="pb-3 flex justify-between">
 						<Button
 							variant="ghost"
 							size="sm"
 							onClick={handleShare}
-							className="cursor-pointer bg-orange-500 text-white hover:bg-orange-600"
+							className={`cursor-pointer bg-${highlightColor}-500 text-white hover:bg-${highlightColor}-600`}
 						>
 							<Share className="h-4 w-4 mr-1 cursor-pointer" />
 							Share
@@ -135,7 +146,7 @@ export default function CommunityCard({
 								variant="ghost"
 								size="sm"
 								onClick={handleLeave}
-								className="cursor-pointer bg-orange-500 text-white hover:bg-orange-600"
+								className={`cursor-pointer bg-${highlightColor}-500 text-white hover:bg-${highlightColor}-600`}
 							>
 								<LogOut className="h-4 w-4 mr-1" />
 								Leave
@@ -146,7 +157,7 @@ export default function CommunityCard({
 								size="sm"
 								onClick={handleJoin}
 								disabled={isJoining}
-								className="cursor-pointer bg-orange-500 text-white hover:bg-orange-600"
+								className={`cursor-pointer bg-${highlightColor}-500 text-white hover:bg-${highlightColor}-600`}
 							>
 								{isJoining ? "Joining..." : "Join"}
 							</Button>

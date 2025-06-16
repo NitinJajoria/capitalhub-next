@@ -1,6 +1,8 @@
 "use client";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 const Switch = ({ checked, onCheckedChange, className = "" }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	return (
 		<button
 			type="button"
@@ -11,7 +13,11 @@ const Switch = ({ checked, onCheckedChange, className = "" }) => {
         relative inline-flex h-6 w-11 items-center rounded-full border-1 border-white/20 
         transition-colors
         cursor-pointer
-        ${checked ? "bg-orange-500" : "bg-[var(--background-primary)]"}
+        ${
+					checked
+						? `bg-${highlightColor}-500`
+						: "bg-[var(--background-primary)]"
+				}
         ${className}
       `}
 		>
