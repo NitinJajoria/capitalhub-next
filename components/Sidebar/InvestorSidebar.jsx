@@ -69,7 +69,8 @@ export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 			],
 		},
 		{ title: "Connections", icon: UserPlus, url: "/investor/connections" },
-		{ title: "Settings", icon: Settings, url: "/investor/settings" },
+		// { title: "Settings", icon: Settings, url: "/investor/settings" },
+			{ title: "Help", icon: HelpCircle, url: "/investor/help" },
 		{ title: "Log out", icon: LogOut, url: "/investor/log-out" },
 	];
 

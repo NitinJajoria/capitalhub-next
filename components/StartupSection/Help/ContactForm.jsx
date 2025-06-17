@@ -13,8 +13,10 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { CheckCircle } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function ContactForm() {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [formState, setFormState] = useState({
 		name: "",
 		email: "",
@@ -193,7 +195,7 @@ export default function ContactForm() {
 
 			<Button
 				type="submit"
-				className="bg-orange-500 hover:bg-orange-600"
+				className={`bg-${highlightColor}-500 hover:bg-${highlightColor}-600`}
 				disabled={isSubmitting}
 			>
 				{isSubmitting ? "Sending..." : "Send Message"}
