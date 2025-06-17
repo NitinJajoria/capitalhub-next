@@ -101,6 +101,42 @@
 	scrollbar-width: none;
 }
 
+::-webkit-scrollbar {
+	width: 5px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--scrollbarBG);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--scrollbarThumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbarThumbHover);
+}
+
+::-webkit-scrollbar-thumb:active {
+	background: var(--scrollbarThumbActive);
+}
+
+::-webkit-scrollbar-corner {
+	background: var(--scrollbarCorner);
+}
+
+::-webkit-scrollbar-button {
+	background: var(--scrollbarButton);
+}
+
+::-webkit-scrollbar-button:hover {
+	background: var(--scrollbarButtonHover);
+}
+
+::-webkit-scrollbar-button:active {
+	background: var(--scrollbarButtonActive);
+}
+
 /* Custom animated button */
 @property --border-angle {
 	syntax: "<angle>";
