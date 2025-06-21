@@ -2,21 +2,49 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell, Menu, Search, MessageCircleMore, X } from "lucide-react";
+import {
+	Bell,
+	Menu,
+	Search,
+	MessageCircleMore,
+	X,
+	HomeIcon as House,
+} from "lucide-react";
 import Logo from "@/Public/Images/thecapitalhub-logo.png";
 import User from "@/Public/Images/avatars/Avatar1.jpg";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
+import NotificationPopup from "@/components/Popup/NotificationPopup.jsx";
 
 export function Navbar({ onMenuClick, sidebarExpanded }) {
+	const { currentSection } = useCurrentSection();
+
+	const pathname = usePathname();
 	const [searchFocused, setSearchFocused] = useState(false);
 	const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+	const [notificationOpen, setNotificationOpen] = useState(false);
+	const [notificationCount, setNotificationCount] = useState(5);
 
 	const toggleMobileSearch = () => {
 		setMobileSearchOpen(!mobileSearchOpen);
 	};
+
+	const toggleNotifications = () => {
+		setNotificationOpen(!notificationOpen);
+	};
+
+	const handleMarkAllRead = () => {
+		setNotificationCount(0);
+		// Handle mark all as read logic here
+		console.log("Mark all notifications as read");
+	};
+
+	// Check if user is on chats page
+	const isOnChatsPage = pathname?.includes("/chats");
 
 	return (
 		<>
@@ -30,7 +58,7 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 				<div className="flex items-center">
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
 						<Menu
-							className="md:hidden w-8 h-8 cursor-pointer mr-4"
+							className="md:hidden w-8 h-8 cursor-pointer mr-4 text-white"
 							onClick={onMenuClick}
 						/>
 					</motion.div>
@@ -44,7 +72,7 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 								src={Logo || "/placeholder.svg"}
 								width={45}
 								height={45}
-								alt="bar"
+								alt="The Capital Hub"
 								className="md:w-12 md:h-12 w-10 h-10"
 							/>
 						</motion.div>
@@ -63,15 +91,31 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 				</div>
 
 				<div className="flex items-center gap-5">
+					{/* Dashboard button - only show when user is on chats page */}
+					{isOnChatsPage && (
+						<motion.div
+							whileHover={{ scale: 1.1 }}
+							whileTap={{ scale: 0.9 }}
+							className="cursor-pointer"
+						>
+							<Link href={`/${currentSection}/home`}>
+								<div className="flex items-center md:py-1 md:px-3 rounded-lg md:bg-[#242427] text-white hover:bg-[#242427] hover:text-white cursor-pointer">
+									<House className="md:mr-2 md:h-4 md:w-4" />
+									<span className="hidden md:block">Dashboard</span>
+								</div>
+							</Link>
+						</motion.div>
+					)}
+
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
 						{mobileSearchOpen ? (
 							<X
-								className="h-8 w-8 md:hidden cursor-pointer"
+								className="h-8 w-8 md:hidden cursor-pointer text-white"
 								onClick={toggleMobileSearch}
 							/>
 						) : (
 							<Search
-								className="h-8 w-8 md:hidden cursor-pointer"
+								className="h-8 w-8 md:hidden cursor-pointer text-white"
 								onClick={toggleMobileSearch}
 							/>
 						)}
@@ -81,21 +125,31 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 						className="relative cursor-pointer"
 						whileHover={{ scale: 1.1 }}
 						whileTap={{ scale: 0.9 }}
+						onClick={toggleNotifications}
 					>
-						<Bell className="h-8 w-8" />
-						<span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs  animate-ping"></span>
-						<span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs">
-							5
-						</span>
+						<Bell className="h-8 w-8 text-white" />
+						{notificationCount > 0 && (
+							<>
+								<motion.span
+									animate={{ scale: [1, 1.2, 1] }}
+									transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+									className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs"
+								>
+									{notificationCount}
+								</motion.span>
+							</>
+						)}
 					</motion.div>
 
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-						<MessageCircleMore className="h-8 w-8 cursor-pointer" />
+						<Link href="/chats">
+							<MessageCircleMore className="h-8 w-8 cursor-pointer text-white" />
+						</Link>
 					</motion.div>
 
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
 						<Avatar className="h-8 w-8 border cursor-pointer">
-							<AvatarImage src={User.src} />
+							<AvatarImage src={User.src || "/placeholder.svg"} />
 							<AvatarFallback>U</AvatarFallback>
 						</Avatar>
 					</motion.div>
@@ -124,6 +178,13 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 					</motion.div>
 				)}
 			</AnimatePresence>
+
+			{/* Notification Popup */}
+			<NotificationPopup
+				isOpen={notificationOpen}
+				onClose={() => setNotificationOpen(false)}
+				onMarkAllRead={handleMarkAllRead}
+			/>
 		</>
 	);
 }
