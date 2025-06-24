@@ -13,9 +13,11 @@ const navItems = [
 	{ name: "Home", href: "/" },
 	{ name: "Startup", href: "/startup" },
 	{ name: "Investor", href: "/investor" },
-	// { name: "Services", href: "/services" },
 	{ name: "About Us", href: "/about" },
 	{ name: "Contact Us", href: "/contactus" },
+	{ name: "Spotlight", href: "/spotlight" },
+	{ name: "Know Startup", href: "/know-startup" },
+	{ name: "Startup Interest", href: "/startup-interest" },
 ];
 
 export default function Navbar() {
