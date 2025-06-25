@@ -3,8 +3,10 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 const TimeSlotPicker = ({ selectedTime, onTimeSelect, timeSlots }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	return (
 		<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
 			<Card className="bg-[var(--background-primary)] border-none">
@@ -21,8 +23,8 @@ const TimeSlotPicker = ({ selectedTime, onTimeSelect, timeSlots }) => {
 								onClick={() => onTimeSelect(time)}
 								className={`cursor-pointer border-none ${
 									selectedTime === time
-										? "bg-orange-500 hover:bg-orange-600"
-										: "bg-[var(--background-secondary)] hover:bg-orange-500/50"
+										? `bg-${highlightColor}-500 hover:bg-${highlightColor}-600`
+										: `bg-[var(--background-secondary)] hover:bg-${highlightColor}-500/50`
 								}`}
 							>
 								{time}

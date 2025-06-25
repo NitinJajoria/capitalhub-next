@@ -191,22 +191,6 @@
 	transition-property: width;
 }
 
-/* Colors for reference */
-/* --scrollbarBG: #eee;
---thumbBG: #7e7e7e;
-
---startup: #fd5901;
---startup-light: #fd590133;
---startup-dark: #e95100;
---startup-text: #ffffff;
-
---investor: #d3f36b;
---investor-dark: #a5be52;
---investor-light: #dbfa7580;
---investor-text: #020202;
---border-radius: 1rem;
---hover-bg-grey: #f3f3f3; */
-
 /* TipTap editor styles */
 .ProseMirror {
 	outline: none;

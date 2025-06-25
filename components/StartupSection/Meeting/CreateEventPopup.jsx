@@ -19,8 +19,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [formData, setFormData] = useState({
 		title: "",
 		description: "",
@@ -65,7 +67,7 @@ export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
 							value={formData.title}
 							onChange={(e) => handleChange("title", e.target.value)}
 							placeholder="Please enter event title"
-							className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+							className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500`}
 							required
 						/>
 					</div>
@@ -78,7 +80,7 @@ export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
 							onChange={(e) => handleChange("description", e.target.value)}
 							rows={3}
 							placeholder="Please enter event description"
-							className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-1 focus-visible:ring-orange-500"
+							className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-1 focus-visible:ring-${highlightColor}-500`}
 						/>
 					</div>
 
@@ -94,7 +96,7 @@ export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
 								}
 								min="1"
 								required
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500`}
 							/>
 						</div>
 
@@ -108,7 +110,7 @@ export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
 									handleChange("price", Number.parseInt(e.target.value))
 								}
 								min="0"
-								className="border-white/20 bg-[var(--background-secondary)] focus-visible:ring-orange-500"
+								className={`border-white/20 bg-[var(--background-secondary)] focus-visible:ring-${highlightColor}-500`}
 							/>
 						</div>
 					</div>
@@ -148,7 +150,7 @@ export default function CreateEventPopup({ isOpen, onClose, onSubmit }) {
 					<div className="flex gap-2 pt-4">
 						<Button
 							type="submit"
-							className="flex-1 bg-orange-500 hover:bg-orange-600 cursor-pointer"
+							className={`flex-1 bg-${highlightColor}-500 hover:bg-${highlightColor}-600 cursor-pointer`}
 						>
 							Create Event
 						</Button>

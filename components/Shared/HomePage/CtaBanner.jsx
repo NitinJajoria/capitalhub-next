@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useRef } from "react";
 import { useInView } from "framer-motion";
+import { useCurrentSection } from "@/hooks/useCurrentSection.js";
 
 const CtaBanner = ({
 	title = "Discover your dream Company with Capital HUB",
@@ -12,6 +13,7 @@ const CtaBanner = ({
 }) => {
 	const bannerRef = useRef(null);
 	const isInView = useInView(bannerRef, { once: true, amount: 0.3 });
+	const { currentSection, highlightColor } = useCurrentSection();
 
 	// Main container animation
 	const containerVariants = {
@@ -41,7 +43,7 @@ const CtaBanner = ({
 		visible: {
 			opacity: 1,
 			scale: 1,
-			transition: { duration: 0.5, ease: "easeOut", delay: 0.4 },
+			transition: { duration: 0.2, ease: "easeOut" },
 		},
 		hover: {
 			scale: 1.05,
@@ -109,9 +111,10 @@ const CtaBanner = ({
 						variants={buttonVariants}
 						whileHover="hover"
 						whileTap="tap"
+						className="w-fit"
 					>
 						<Button
-							className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-6"
+							className={`w-fit bg-${highlightColor}-500 hover:bg-${highlightColor}-600 text-white rounded-full px-6 cursor-pointer`}
 							onClick={buttonAction}
 						>
 							{buttonText}
@@ -201,7 +204,7 @@ const CtaBanner = ({
 							custom={i}
 							variants={dotVariants}
 							className={`w-2 h-2 rounded-full ${
-								i === 0 ? "bg-orange-500" : "bg-gray-600"
+								i === 0 ? `bg-${highlightColor}-500` : "bg-gray-600"
 							}`}
 						/>
 					))}
