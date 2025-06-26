@@ -5,7 +5,7 @@ $text-dark: #000000;
 $text-gray: #535353;
 
 .about-us-container {
-	color: $text-light;
+	// color: $text-light;
 
 	.section-title {
 		position: relative;
@@ -196,10 +196,10 @@ $text-gray: #535353;
 			margin-bottom: 0.5rem;
 		}
 
-		.expertise {
-			color: color.adjust($text-light, $lightness: -20%);
-			font-size: 0.9rem;
-		}
+		// .expertise {
+		// 	color: color.adjust($text-light, $lightness: -20%);
+		// 	font-size: 0.9rem;
+		// }
 
 		.social-link {
 			display: inline-flex;

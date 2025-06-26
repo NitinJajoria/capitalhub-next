@@ -81,7 +81,7 @@ export default function LoginPage() {
 					// save token to local storage
 					localStorage.setItem("accessToken", response?.token);
 					router.push(
-						response?.user?.isInvestor === "true" ? "/investor/home" : "/"
+						response?.user?.isInvestor === "true" ? "/investor/home" : "/startup/home"
 					);
 				} else {
 					toast.error("Login failed. Please try again.");
