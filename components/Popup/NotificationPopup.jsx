@@ -1,9 +1,11 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { X } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 const mockNotifications = [
 	{
@@ -78,6 +80,8 @@ const mockNotifications = [
 
 export default function NotificationPopup({ isOpen, onClose, onMarkAllRead }) {
 	if (!isOpen) return null;
+	const { currentSection } = useCurrentSection();
+	const router = useRouter();
 
 	return (
 		<AnimatePresence>
@@ -201,8 +205,8 @@ export default function NotificationPopup({ isOpen, onClose, onMarkAllRead }) {
 							variant="outline"
 							className="w-full bg-[var(--background-secondary)] border-white/10 hover:bg-[var(--background-tertiary)] cursor-pointer"
 							onClick={() => {
-								// Handle show all notifications
-								console.log("Show all notifications");
+								onClose();
+								router.push(`/${currentSection}/notifications`);
 							}}
 						>
 							Show all notifications
