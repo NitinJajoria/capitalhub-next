@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
+// import { useEffect } from "react";
 import { Provider } from "react-redux";
-import { store } from "@/store/features/store";
+import { store } from "@/redux/store.js";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider } from "@/components/Shared/ThemeProvider/ThemeProvider";
-import LocomotiveScroll from "locomotive-scroll";
+// import LocomotiveScroll from "locomotive-scroll";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
 import "../globals.css";
 
 export default function Layout({ children }) {
-	useEffect(() => {
-		const locomotiveScroll = new LocomotiveScroll();
-	}, []);
+	// useEffect(() => {
+	// 	const locomotiveScroll = new LocomotiveScroll();
+	// }, []);
 
 	return (
 		<Provider store={store}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/Shared/ThemeToggle/ThemeToggle";
 import Logo from "@/Public/Images/thecapitalhub-logo.png";
+import { useUserDetails } from "@/hooks/useUserDetails.js";
 
 const navItems = [
 	{ name: "Home", href: "/" },
@@ -21,17 +22,9 @@ const navItems = [
 ];
 
 export default function Navbar() {
-	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-	const [loggedInUser, setLoggedInUser] = useState(null);
+	const { fullName, isAuthenticated } = useUserDetails();
 	const pathname = usePathname();
-
-	// Safe localStorage access with useEffect
-	useEffect(() => {
-		const user = localStorage.getItem("loggedInUser");
-		if (user) {
-			setLoggedInUser(JSON.parse(user));
-		}
-	}, []);
+	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	return (
 		<nav className="fixed top-0 left-0 right-0 z-50 bg-black/50 backdrop-blur-xs">
@@ -89,12 +82,12 @@ export default function Navbar() {
 				<div className="hidden md:flex items-center gap-2 lg:gap-4">
 					<ThemeToggle />
 					<motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-						{loggedInUser ? (
+						{isAuthenticated ? (
 							<Link
-								href="/manage-profile"
+								href="/startup/accounts"
 								className="bg-[#111111] text-white text-xs lg:text-sm px-3 lg:px-6 py-2 rounded-full border border-[#FD5901] transition-colors whitespace-nowrap overflow-hidden text-ellipsis max-w-32"
 							>
-								{loggedInUser.firstName + " " + loggedInUser.lastName}
+								{fullName}
 							</Link>
 						) : (
 							<Link
