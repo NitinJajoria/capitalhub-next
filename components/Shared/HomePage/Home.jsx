@@ -39,7 +39,7 @@ const CtaBanner = lazy(() => import("@/components/Shared/HomePage/CtaBanner"));
 const StartupSpotlight = lazy(() =>
 	import("@/components/Shared/HomePage/StartupSpotlight")
 );
-
+import { useUserDetails } from "@/hooks/useUserDetails.js";
 // Dummy data for testing
 import { serverData } from "@/constants/FeedPostCard.js";
 
@@ -50,6 +50,7 @@ const LoadingFallback = () => (
 
 export default function HomePage() {
 	const { currentSection, highlightColor } = useCurrentSection();
+	const { fullName, isAuthenticated } = useUserDetails();
 
 	const [showCreatePostPopup, setShowCreatePostPopup] = useState(false);
 	const [posts, setPosts] = useState([]);

@@ -17,20 +17,28 @@ import { useRouter } from "next/navigation";
 // Components
 import OTPVerificationPopup from "@/components/Popup/OTPVerificationPopup";
 
-// Services
-import { sendOTP, verifyOTP, postUserLogin } from "@/lib/Services/user";
+// RTK Query hooks
+import {
+	useSendOtpMutation,
+	useVerifyOtpMutation,
+	useLoginMutation,
+} from "@/redux/api/authApi";
+
+// Redux actions
+import { setUser } from "@/redux/slices/authSlice";
 
 // Images
-import LoginRocket from "@/public/Images/LoginRocket.png";
-import otpBanner from "@/public/Images/otpBanner.png";
-
-// Redux
-import { loginSuccess } from "@/store/features/user/userSlice";
+import LoginRocket from "@/public/Images/login/LoginRocket.png";
+import otpBanner from "@/public/Images/login/LoginRocket.png";
 
 export default function LoginPage() {
-	const [loading, setLoading] = useState(false);
 	const dispatch = useDispatch();
 	const router = useRouter();
+
+	// RTK Query mutations
+	const [sendOtp, { isLoading: isOtpSending }] = useSendOtpMutation();
+	const [verifyOtp, { isLoading: isOtpVerifying }] = useVerifyOtpMutation();
+	const [login, { isLoading: isLoggingIn }] = useLoginMutation();
 
 	// State for form controls
 	const [userType, setUserType] = useState("startup");
@@ -54,34 +62,50 @@ export default function LoginPage() {
 	// Handle form submission
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		setLoading(true);
 
 		try {
 			if (loginMethod === "mobile") {
 				// Mobile login with OTP
-				const res = await sendOTP("+91" + inputValues.phoneNumber);
-				if (res?.orderId) {
+				const response = await sendOtp(
+					"+91" + inputValues.phoneNumber
+				).unwrap();
+
+				if (response?.orderId) {
 					toast.success("OTP sent successfully!");
-					setOrderId(res.orderId);
+					setOrderId(response.orderId);
 					setShowVerification(true);
 				} else {
 					toast.error("Failed to send OTP. Try again later.");
 				}
 			} else {
 				// Email/username login
-				const response = await postUserLogin({
+				const response = await login({
 					phoneNumber: inputValues.usernameOrEmail,
 					password: inputValues.password,
 					userType: userType,
-				});
+				}).unwrap();
 
-				if (response?.token) {
+				if (response?.token && response?.user) {
 					toast.success("Login successful!");
-					dispatch(loginSuccess(response?.user));
-					// save token to local storage
-					localStorage.setItem("accessToken", response?.token);
+
+					// Store token in localStorage
+					localStorage.setItem("accessToken", response.token);
+					localStorage.setItem("isLoggedIn", "true");
+					localStorage.setItem("userType", userType);
+					// localStorage.setItem("user", response.user);
+
+					// Handle visit count for onboarding/tutorial flows
+					const userVisitCount = localStorage.getItem("userVisit");
+					localStorage.setItem("userVisit", userVisitCount ? "2" : "1");
+
+					// Update Redux state with user and token
+					dispatch(setUser({ ...response.user, token: response.token }));
+
+					// Redirect based on user type
 					router.push(
-						response?.user?.isInvestor === "true" ? "/investor/home" : "/startup/home"
+						response.user.isInvestor === "true"
+							? "/investor/home"
+							: "/startup/home"
 					);
 				} else {
 					toast.error("Login failed. Please try again.");
@@ -89,97 +113,76 @@ export default function LoginPage() {
 			}
 		} catch (error) {
 			console.error("Login error:", error);
-			toast.error("An error occurred. Please try again.");
-		} finally {
-			setLoading(false);
+			const errorMessage =
+				error?.data?.message || "An error occurred. Please try again.";
+			toast.error(errorMessage);
 		}
 	};
 
 	// Handle OTP verification
 	const handleVerify = async (otp) => {
-		setLoading(true);
 		try {
-			const res = await verifyOTP({
+			const response = await verifyOtp({
 				otp: otp,
 				orderId,
 				phoneNumber: `+91${inputValues.phoneNumber}`,
-			});
+			}).unwrap();
 
-			if (res.isOTPVerified) {
-				// Proceed with login if OTP is verified
-				const response = await postUserLogin({
-					phoneNumber: `+91${inputValues.phoneNumber}`,
-					password: "",
-				});
+			if (response?.isOTPVerified && response?.token && response?.user) {
+				const user = response.user;
 
-				if (response?.token) {
-					const user = response.user;
+				// Store token and login status
+				localStorage.setItem("accessToken", response.token);
+				localStorage.setItem("isLoggedIn", "true");
+				localStorage.setItem("userType", userType);
+				// localStorage.setItem("user", response.user);
 
-					// Store token and login status
-					localStorage.setItem("accessToken", response.token);
-					localStorage.setItem("isLoggedIn", "true");
+				// Handle visit count for onboarding/tutorial flows
+				const userVisitCount = localStorage.getItem("userVisit");
+				localStorage.setItem("userVisit", userVisitCount ? "2" : "1");
 
-					// Handle visit count for onboarding/tutorial flows
-					const userVisitCount = localStorage.getItem("userVisit");
-					localStorage.setItem("userVisit", userVisitCount ? "2" : "1");
+				// Update Redux state with user and token
+				dispatch(setUser({ ...user, token: response.token }));
 
-					// Store account in appropriate storage
-					const storedAccountsKey =
-						user.isInvestor === "true" ? "InvestorAccounts" : "StartupAccounts";
-					const storedAccounts =
-						JSON.parse(localStorage.getItem(storedAccountsKey)) || [];
+				toast.success("Login successful!");
 
-					// Only add if not already present
-					if (
-						!storedAccounts.some((account) => account.user?._id === user?._id)
-					) {
-						storedAccounts.push(response);
-						localStorage.setItem(
-							storedAccountsKey,
-							JSON.stringify(storedAccounts)
-						);
-					}
+				// Redirect based on user type
+				router.push(user.isInvestor === "true" ? "/investor/home" : "/startup/home");
 
-					// Update Redux state
-					dispatch(loginSuccess(user));
-
-					toast.success("Login successful!");
-
-					// Redirect based on user type
-					router.push(user.isInvestor === "true" ? "/investor/home" : "/");
-
-					setShowVerification(false);
-				} else {
-					throw new Error("Login failed. Please try again.");
-				}
+				setShowVerification(false);
 			} else {
 				throw new Error("Invalid OTP. Please try again.");
 			}
 		} catch (error) {
-			toast.error(
-				error.response?.data?.message ||
-					"Verification failed. Please try again."
-			);
+			console.error("OTP verification error:", error);
+			const errorMessage =
+				error?.data?.message || "Verification failed. Please try again.";
+			toast.error(errorMessage);
 			throw error;
-		} finally {
-			setLoading(false);
 		}
 	};
 
 	// Resend OTP
 	const handleResendOTP = async () => {
 		try {
-			const res = await sendOTP("+91" + inputValues.phoneNumber);
-			if (res?.orderId) {
-				setOrderId(res.orderId);
+			const response = await sendOtp("+91" + inputValues.phoneNumber).unwrap();
+
+			if (response?.orderId) {
+				setOrderId(response.orderId);
 				toast.success("OTP resent successfully!");
 			} else {
 				toast.error("Failed to resend OTP. Try again later.");
 			}
 		} catch (error) {
-			toast.error("Error sending OTP. Please try again.");
+			console.error("Resend OTP error:", error);
+			const errorMessage =
+				error?.data?.message || "Error sending OTP. Please try again.";
+			toast.error(errorMessage);
 		}
 	};
+
+	// Determine loading state
+	const loading = isOtpSending || isOtpVerifying || isLoggingIn;
 
 	// Animation variants
 	const containerVariants = {

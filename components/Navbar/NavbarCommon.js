@@ -19,9 +19,11 @@ import Logo from "@/Public/Images/thecapitalhub-logo.png";
 import User from "@/Public/Images/avatars/Avatar1.jpg";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
 import NotificationPopup from "@/components/Popup/NotificationPopup.jsx";
+import { useUserDetails } from "@/hooks/useUserDetails.js";
 
 export function Navbar({ onMenuClick, sidebarExpanded }) {
 	const { currentSection } = useCurrentSection();
+	const { profilePic } = useUserDetails();
 
 	const pathname = usePathname();
 	const [searchFocused, setSearchFocused] = useState(false);
@@ -69,7 +71,7 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 							transition={{ type: "spring", stiffness: 300 }}
 						>
 							<Image
-								src={Logo || "/placeholder.svg"}
+								src={Logo}
 								width={45}
 								height={45}
 								alt="The Capital Hub"
@@ -148,8 +150,8 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 					</motion.div>
 
 					<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-						<Avatar className="h-8 w-8 border cursor-pointer">
-							<AvatarImage src={User.src || "/placeholder.svg"} />
+						<Avatar className="h-8 w-8 cursor-pointer">
+							<AvatarImage src={profilePic ? profilePic : User.src} />
 							<AvatarFallback>U</AvatarFallback>
 						</Avatar>
 					</motion.div>
