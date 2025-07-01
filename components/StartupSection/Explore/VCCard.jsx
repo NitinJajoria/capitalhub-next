@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -11,6 +12,8 @@ export default function VCCard({
 	onSelect,
 	type,
 }) {
+	console.log("vc", vc);
+
 	return (
 		<div
 			className={`border rounded-lg overflow-hidden bg-[var(--background-primary)] mb-6 transition-all ${
@@ -41,13 +44,24 @@ export default function VCCard({
 								)}
 
 								<div className="w-16 h-16 relative rounded-lg overflow-hidden flex-shrink-0">
-									<Image
+									{/* <Image
 										src={vc.logo || "/placeholder.svg?height=64&width=64"}
 										alt={vc.name}
 										width={64}
 										height={64}
 										className="object-cover"
-									/>
+									/> */}
+									<Avatar className="w-16 h-16 object-cover">
+										<AvatarImage
+											src={
+												vc.logo
+													? vc.logo
+													: "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp"
+											}
+											alt={vc.name}
+										/>
+										<AvatarFallback>{vc.name.charAt(0)}</AvatarFallback>
+									</Avatar>
 								</div>
 
 								<div>
@@ -58,14 +72,14 @@ export default function VCCard({
 
 							<div className="text-right">
 								<div className="text-sm text-gray-400">Ticket Size</div>
-								<div className="font-semibold">{vc.ticketSize}</div>
+								<div className="font-semibold">{vc.ticket_size}</div>
 							</div>
 						</div>
 
 						<div className="mt-4">
 							<h4 className="text-sm text-gray-400 mb-2">Stage Focus</h4>
 							<div className="flex flex-wrap gap-2">
-								{vc.stageFocus.map((stage, index) => (
+								{vc.stage_focus.map((stage, index) => (
 									<span
 										key={index}
 										className="bg-purple-900/50 text-purple-300 text-xs px-3 py-1 rounded-full"
@@ -79,7 +93,7 @@ export default function VCCard({
 						<div className="mt-4">
 							<h4 className="text-sm text-gray-400 mb-2">Sector Focus</h4>
 							<div className="flex flex-wrap gap-2">
-								{vc.sectorFocus.map((sector, index) => (
+								{vc.sector_focus.map((sector, index) => (
 									<span
 										key={index}
 										className="bg-purple-900/50 text-purple-300 text-xs px-3 py-1 rounded-full"

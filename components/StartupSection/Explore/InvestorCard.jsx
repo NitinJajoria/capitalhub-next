@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,6 +15,7 @@ export default function InvestorCard({
 	type,
 }) {
 	const [isExpanded, setIsExpanded] = useState(false);
+	console.log("investor", investor);
 
 	return (
 		<div
@@ -42,13 +44,24 @@ export default function InvestorCard({
 					)}
 
 					<div className="w-16 h-16 relative rounded-full overflow-hidden flex-shrink-0">
-						<Image
+						{/* <Image
 							src={investor.avatar || "/placeholder.svg?height=64&width=64"}
 							alt={investor.name}
 							width={64}
 							height={64}
 							className="object-cover"
-						/>
+						/> */}
+						<Avatar className="w-20 h-20">
+							<AvatarImage
+								src={
+									investor.profilePicture
+										? investor.profilePicture
+										: "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp"
+								}
+								alt={investor.name}
+							/>
+							<AvatarFallback>{investor.name.charAt(0)}</AvatarFallback>
+						</Avatar>
 					</div>
 
 					<div className="flex-1">
@@ -56,7 +69,7 @@ export default function InvestorCard({
 							<div>
 								<h3 className="text-xl font-bold">{investor.name}</h3>
 								<p className="text-gray-400">{investor.location}</p>
-								<p className="text-sm text-gray-400">{investor.role}</p>
+								<p className="text-sm text-gray-400">{investor.designation}</p>
 							</div>
 
 							<Button
@@ -74,7 +87,7 @@ export default function InvestorCard({
 						<div className="mt-3">
 							<div className="flex items-center text-sm text-gray-400 mb-1">
 								<Briefcase className="h-4 w-4 mr-1" />
-								{investor.company}
+								{investor.companyName}
 							</div>
 						</div>
 					</div>
@@ -102,16 +115,16 @@ export default function InvestorCard({
 					</div>
 				)}
 
-				{investor.investedIn && (
+				{investor.startupsInvested && (
 					<div className="mt-4">
 						<h4 className="font-medium mb-2">Companies Invested</h4>
 						<div className="flex flex-wrap gap-2">
-							{investor.investedIn.map((company, index) => (
+							{investor.startupsInvested.map((company, index) => (
 								<span
 									key={index}
 									className="bg-[var(--background-secondary)] text-white px-3 py-1 rounded-full text-sm"
 								>
-									{company}
+									{company.name}
 								</span>
 							))}
 						</div>

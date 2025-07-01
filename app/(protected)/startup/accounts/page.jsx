@@ -1,12 +1,12 @@
 import React from "react";
-import ManageProfile from "@/components/Shared/ManageProfile/ManageProfile";
+import ManageAccounts from "@/components/Shared/ManageAccounts/ManageAccounts";
 
-const ManageProfilePage = () => {
+const ManageAccountsPage = () => {
 	return (
 		<>
-			<ManageProfile />
+			<ManageAccounts />
 		</>
 	);
 };
 
-export default ManageProfilePage;
+export default ManageAccountsPage;

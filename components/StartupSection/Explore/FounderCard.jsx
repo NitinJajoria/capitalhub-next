@@ -1,22 +1,39 @@
 "use client";
 
 import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Calendar, Building } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function FounderCard({ founder, type }) {
+	// console.log("founder", founder);
 	return (
 		<div className="border-none rounded-lg overflow-hidden bg-[var(--background-primary)] mb-6">
 			<div className="p-6">
 				<div className="flex items-start gap-4">
 					<div className="w-20 h-20 relative rounded-full overflow-hidden flex-shrink-0">
-						<Image
-							src={founder.avatar || "/placeholder.svg?height=80&width=80"}
+						{/* <Image
+							src={
+								founder.profilePicture
+									? founder.profilePicture
+									: "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp"
+							}
 							alt={founder.name}
 							width={80}
 							height={80}
 							className="object-cover"
-						/>
+						/> */}
+						<Avatar className="w-20 h-20">
+							<AvatarImage
+								src={
+									founder.profilePicture
+										? founder.profilePicture
+										: "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp"
+								}
+								alt={founder.name}
+							/>
+							<AvatarFallback>{founder.name.charAt(0)}</AvatarFallback>
+						</Avatar>
 					</div>
 
 					<div className="flex-1">
@@ -47,12 +64,14 @@ export default function FounderCard({ founder, type }) {
 
 							<div className="flex items-center text-sm text-gray-400">
 								<Calendar className="h-4 w-4 mr-1" />
-								Founded in {founder.foundedYear}
+								Founded in{" "}
+								{founder.startedAtDate ? founder.startedAtDate : "N/A"}
 							</div>
 
 							<div className="flex items-center text-sm text-gray-400">
 								<Building className="h-4 w-4 mr-1" />
-								Last funding in {founder.lastFunding || "N/A"}
+								Last funding in{" "}
+								{founder.lastFunding ? founder.lastFunding : "N/A"}
 							</div>
 						</div>
 					</div>
@@ -65,56 +84,47 @@ export default function FounderCard({ founder, type }) {
 					</div>
 				)}
 
-				{founder.personalInfo && (
-					<div className="mt-4">
-						<h4 className="font-medium mb-2">Personal Information:</h4>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+				<div className="mt-4">
+					<h4 className="font-medium mb-2">Personal Information:</h4>
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+						<div>
+							<div className="text-sm text-gray-400">Company Name:</div>
+							<div>{founder.company}</div>
+						</div>
+						<div>
+							<div className="text-sm text-gray-400">Education:</div>
 							<div>
-								<div className="text-sm text-gray-400">Company Name:</div>
-								<div>{founder.personalInfo.companyName}</div>
-							</div>
-							<div>
-								<div className="text-sm text-gray-400">Education:</div>
-								<div>
-									{founder.personalInfo.education || "Data Not Available"}
-								</div>
-							</div>
-							<div>
-								<div className="text-sm text-gray-400">Experience:</div>
-								<div>{founder.personalInfo.experience || "0"}</div>
+								{founder.education || "Data Not Available"}
 							</div>
 						</div>
+						<div>
+							<div className="text-sm text-gray-400">Experience:</div>
+							<div>{founder.experience || "0"}</div>
+						</div>
 					</div>
-				)}
+				</div>
 
-				{founder.publicLinks && (
+				{founder.socialLinks && (
 					<div className="mt-4">
 						<h4 className="font-medium mb-2">Public Links</h4>
 						<div className="flex gap-3">
-							{founder.publicLinks.website && (
+							{founder.socialLinks.map((item, index) => (
 								<a
-									href={founder.publicLinks.website}
+									key={index}
+									href={item.link}
 									target="_blank"
 									rel="noopener noreferrer"
-									className={`hover:underline cursor-pointer ${
-										type === "investor" ? "text-lime-500" : "text-orange-500"
-									}`}
 								>
-									Website
+									<img
+										key={index}
+										src={item.logo}
+										alt={item.name}
+										width={24}
+										height={24}
+										className="w-6 h-6"
+									/>
 								</a>
-							)}
-							{founder.publicLinks.linkedin && (
-								<a
-									href={founder.publicLinks.linkedin}
-									target="_blank"
-									rel="noopener noreferrer"
-									className={`hover:underline cursor-pointer ${
-										type === "investor" ? "text-lime-500" : "text-orange-500"
-									}`}
-								>
-									LinkedIn
-								</a>
-							)}
+							))}
 						</div>
 					</div>
 				)}
