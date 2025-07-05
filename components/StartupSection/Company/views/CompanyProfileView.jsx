@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 
 export default function CompanyProfileView({ companyData }) {
+	console.log("Company Data:", companyData);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
 	const handleDelete = () => {
@@ -64,7 +65,7 @@ export default function CompanyProfileView({ companyData }) {
 							{companyData.logo ? (
 								<img
 									src={companyData.logo || "/placeholder.svg"}
-									alt={companyData.company}
+									alt={companyData.name}
 									className="w-full h-full object-cover"
 								/>
 							) : (
@@ -73,7 +74,7 @@ export default function CompanyProfileView({ companyData }) {
 						</div>
 
 						<div>
-							<h2 className="text-2xl font-bold">{companyData.company}</h2>
+							<h2 className="text-2xl font-bold">{companyData.name}</h2>
 							<p className="text-muted-foreground">{companyData.tagline}</p>
 
 							<div className="flex flex-wrap gap-2 mt-2">
@@ -299,18 +300,21 @@ export default function CompanyProfileView({ companyData }) {
 				<Card className="p-6 bg-[var(--background-primary)] border-none">
 					<h3 className="text-lg font-medium mb-4">Public Links</h3>
 					<div className="flex flex-wrap gap-4">
-						{companyData.socialLinks?.website && (
+						{companyData.socialLinks?.map((link) => (
 							<a
-								href={companyData.socialLinks.website}
+								href={link.link}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="flex items-center text-sm hover:underline"
 							>
-								<span className="mr-2">🌐</span> Website
+								{/* <span className="mr-2">🌐</span>  */}
+								<img src={link.logo} alt={link.name} className="mr-2 w-6 h-6 object-cover" />
+								{link.name}
 							</a>
-						)}
+						))}
+					
 
-						{companyData.socialLinks?.linkedin && (
+						{/* {companyData.socialLinks?.linkedin && (
 							<a
 								href={companyData.socialLinks.linkedin}
 								target="_blank"
@@ -341,14 +345,14 @@ export default function CompanyProfileView({ companyData }) {
 							>
 								<span className="mr-2">📘</span> Facebook
 							</a>
-						)}
+						)} */}
 					</div>
 				</Card>
 
 				<Card className="p-6 bg-[var(--background-primary)] border-none">
 					<h3 className="text-lg font-medium mb-4">Key Focus</h3>
 					<div className="flex flex-wrap gap-2">
-						{companyData.keyFocus?.split(",").map((tag, index) => (
+						{companyData.keyFocus?.map((tag, index) => (
 							<Badge
 								key={index}
 								variant="secondary"

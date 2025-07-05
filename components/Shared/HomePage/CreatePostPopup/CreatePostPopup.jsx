@@ -32,7 +32,6 @@ import { suggestion } from "./MentionSuggestion";
  * Main post creation popup component
  */
 const CreatePostPopup = ({
-	user,
 	isOpen,
 	onClose,
 	onSubmit,
@@ -164,7 +163,6 @@ const CreatePostPopup = ({
 					<Card className="w-full max-w-3xl bg-[var(--background-primary)] border-none">
 						<CardHeader className="pb-6">
 							<PostHeader
-								user={user}
 								postType={postType}
 								setPostType={setPostType}
 								onClose={onClose}

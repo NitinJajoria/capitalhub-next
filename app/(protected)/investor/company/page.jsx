@@ -1,7 +1,12 @@
-import React from "react";
+import CompanyProfilePage from "@/components/StartupSection/Company/CompanyProfilePage.jsx";
 
-const page = () => {
-	return <div>Company</div>;
+export const metadata = {
+	title: "Company Profile",
+	description: "Company profile management system",
 };
 
-export default page;
+const Company = () => {
+	return <CompanyProfilePage />;
+};
+
+export default Company;

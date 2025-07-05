@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { toast } from "react-hot-toast";
 import {
 	FileText,
 	File,
@@ -41,7 +42,20 @@ export default function FolderView({
 	};
 
 	const handleDownload = (document) => {
-		console.log("Downloading:", document.name);
+		if (document.url || document.file_url) {
+			// Create a temporary link to download the file
+			const link = document.createElement("a");
+			link.href = document.fileUrl;
+			link.download = document.fileName || "download";
+			link.target = "_blank";
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+
+			toast.success("Download started");
+		} else {
+			toast.error("Download link is not available for this document.");
+		}
 	};
 
 	const confirmDelete = (document) => {
@@ -51,7 +65,7 @@ export default function FolderView({
 
 	const handleDelete = () => {
 		if (documentToDelete) {
-			onDeleteDocument(documentToDelete.id);
+			onDeleteDocument(documentToDelete._id || documentToDelete.id);
 			setShowDeleteDialog(false);
 			setDocumentToDelete(null);
 		}
@@ -59,7 +73,8 @@ export default function FolderView({
 
 	// Get the appropriate icon based on file type
 	const getFileIcon = (document) => {
-		const extension = document.name.split(".").pop().toLowerCase();
+		const fileName = document.name || document.file_name || "";
+		const extension = fileName.split(".").pop()?.toLowerCase() || "";
 
 		switch (extension) {
 			case "pdf":
@@ -74,6 +89,7 @@ export default function FolderView({
 			case "avi":
 				return <FileVideo className="h-8 w-8 text-purple-500" />;
 			case "xlsx":
+			case "xls":
 			case "csv":
 				return <FileSpreadsheet className="h-8 w-8 text-green-500" />;
 			case "html":
@@ -87,19 +103,34 @@ export default function FolderView({
 	};
 
 	// Format file size
-	const formatFileSize = (sizeStr) => {
-		return sizeStr;
-	};
+	// const formatFileSize = (size) => {
+	// 	if (typeof size === "string") return size;
+	// 	if (!size) return "Unknown size";
+
+	// 	const bytes = Number.parseInt(size);
+	// 	if (isNaN(bytes)) return size;
+
+	// 	if (bytes === 0) return "0 Bytes";
+	// 	const k = 1024;
+	// 	const sizes = ["Bytes", "KB", "MB", "GB"];
+	// 	const i = Math.floor(Math.log(bytes) / Math.log(k));
+	// 	return (
+	// 		Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+	// 	);
+	// };
 
 	// Format date
-	const formatDate = (dateStr) => {
-		const date = new Date(dateStr);
-		return date.toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		});
-	};
+	// const formatDate = (dateStr) => {
+	// 	if (!dateStr) return "Unknown date";
+	// 	const date = new Date(dateStr);
+	// 	if (isNaN(date.getTime())) return dateStr;
+
+	// 	return date.toLocaleDateString("en-US", {
+	// 		year: "numeric",
+	// 		month: "short",
+	// 		day: "numeric",
+	// 	});
+	// };
 
 	return (
 		<div className="space-y-4">
@@ -122,7 +153,7 @@ export default function FolderView({
 					<AnimatePresence>
 						{documents.map((document) => (
 							<motion.div
-								key={document.id}
+								key={document._id || document.id}
 								initial={{ opacity: 0, y: 10 }}
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0, height: 0, overflow: "hidden" }}
@@ -133,11 +164,9 @@ export default function FolderView({
 										<div className="flex items-center space-x-3">
 											{getFileIcon(document)}
 											<div>
-												<p className="font-medium">{document.name}</p>
+												<p className="font-medium">{document.fileName}</p>
 												<div className="flex items-center space-x-2 text-xs text-muted-foreground">
-													<span>{formatFileSize(document.size)}</span>
-													<span>•</span>
-													<span>{formatDate(document.date)}</span>
+													{/* Adiditional document details */}
 												</div>
 											</div>
 										</div>
@@ -179,31 +208,23 @@ export default function FolderView({
 			<Dialog open={!!previewDocument} onOpenChange={handleClosePreview}>
 				<DialogContent className="max-w-4xl bg-[var(--background-primary)] border-white/20">
 					<DialogHeader>
-						<DialogTitle>{previewDocument?.name}</DialogTitle>
+						<DialogTitle>
+							{previewDocument?.name || previewDocument?.file_name}
+						</DialogTitle>
 					</DialogHeader>
 					<div className="h-[60vh] bg-muted rounded-md flex items-center justify-center">
-						{previewDocument?.type === "pdf" ? (
-							<div className="text-center">
-								<FileText className="h-16 w-16 mx-auto text-red-500" />
-								<p className="mt-4">PDF Preview</p>
-								<p className="text-sm text-muted-foreground">
-									PDF preview is not available in this demo.
-								</p>
-							</div>
-						) : previewDocument?.type === "video" ? (
-							<div className="text-center">
-								<FileVideo className="h-16 w-16 mx-auto text-purple-500" />
-								<p className="mt-4">Video Preview</p>
-								<p className="text-sm text-muted-foreground">
-									Video preview is not available in this demo.
-								</p>
-							</div>
+						{previewDocument?.url || previewDocument?.file_url ? (
+							<iframe
+								src={previewDocument.url || previewDocument.file_url}
+								className="w-full h-full rounded-md"
+								title="Document Preview"
+							/>
 						) : (
 							<div className="text-center">
-								<File className="h-16 w-16 mx-auto text-gray-500" />
+								{getFileIcon(previewDocument || {})}
 								<p className="mt-4">File Preview</p>
 								<p className="text-sm text-muted-foreground">
-									File preview is not available in this demo.
+									Preview is not available for this document.
 								</p>
 							</div>
 						)}
@@ -229,12 +250,13 @@ export default function FolderView({
 
 			{/* Delete Confirmation Dialog */}
 			<Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-				<DialogContent className="max-w-6xl w-full bg-[var(--background-primary)] border-white/20">
+				<DialogContent className="max-w-md bg-[var(--background-primary)] border-white/20">
 					<DialogHeader>
 						<DialogTitle>Delete Document</DialogTitle>
 					</DialogHeader>
 					<p>
-						Are you sure you want to delete "{documentToDelete?.name}"? This
+						Are you sure you want to delete "
+						{documentToDelete?.name || documentToDelete?.file_name}"? This
 						action cannot be undone.
 					</p>
 					<DialogFooter>
@@ -248,7 +270,7 @@ export default function FolderView({
 						<Button
 							variant="destructive"
 							onClick={handleDelete}
-							className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer"
+							className="bg-red-600 hover:bg-red-700 text-white cursor-pointer"
 						>
 							Delete
 						</Button>

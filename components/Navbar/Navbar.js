@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/Shared/ThemeToggle/ThemeToggle";
 import Logo from "@/Public/Images/thecapitalhub-logo.png";
-import { useUserDetails } from "@/hooks/useUserDetails.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 
 const navItems = [
 	{ name: "Home", href: "/" },
@@ -22,7 +22,7 @@ const navItems = [
 ];
 
 export default function Navbar() {
-	const { fullName, isAuthenticated } = useUserDetails();
+	const { fullName, isAuthenticated } = useCurrentUserData();
 	const pathname = usePathname();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

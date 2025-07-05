@@ -28,11 +28,11 @@ import { cn } from "@/lib/utils";
 import { ThemeToggleSidebar } from "@/components/Shared/ThemeToggle/ThemeToggleSidebar";
 import User from "@/Public/Images/avatars/Avatar1.jpg";
 import LogoutPopup from "@/components/Popup/LogoutPopup.jsx";
-import { useUserDetails } from "@/hooks/useUserDetails.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 
 export function Sidebar({ className, isExpanded, onHoverChange, ...props }) {
 	const pathname = usePathname();
-	const { fullName, isAuthenticated, profilePic, userName } = useUserDetails();
+	const { fullName, isAuthenticated, profilePic, userName } = useCurrentUserData();
 
 	const [isHovered, setIsHovered] = useState(false);
 	const [openSubMenu, setOpenSubMenu] = useState(null);

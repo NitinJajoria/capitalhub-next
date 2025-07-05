@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, Building, LinkIcon } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 import OneLink from "@/public/Images/Milestone/OneLink.png";
 import Linkedin from "@/public/Images/Milestone/Linkedin.png";
@@ -64,7 +65,20 @@ const milestones = [
 	},
 ];
 
-export default function MilestonesCard({ user, company }) {
+export default function MilestonesCard({ user }) {
+	console.log("user", user);
+	const { highlightColor } = useCurrentSection();
+
+	const milestone = [
+		user.milestone_profile,
+		user.milestone_company,
+		user.milestone_onelink,
+		user.milestone_documents,
+		user.milestone_posts,
+	];
+
+	console.log("milestone", milestone);
+
 	const CircularProgress = ({ progress }) => {
 		const circumference = 2 * Math.PI * 20;
 		const strokeDasharray = circumference;
@@ -80,7 +94,7 @@ export default function MilestonesCard({ user, company }) {
 						stroke="currentColor"
 						strokeWidth="3"
 						fill="none"
-						className="text-slate-600"
+						className="text-white"
 					/>
 					<circle
 						cx="22"
@@ -91,12 +105,12 @@ export default function MilestonesCard({ user, company }) {
 						fill="none"
 						strokeDasharray={strokeDasharray}
 						strokeDashoffset={strokeDashoffset}
-						className="text-orange-500 transition-all duration-300"
+						className={`text-${highlightColor}-500 transition-all duration-300`}
 						strokeLinecap="round"
 					/>
 				</svg>
 				<div className="absolute inset-0 flex items-center justify-center">
-					<span className="text-xs font-semibold text-white">{progress}%</span>
+					<span className="text-xs font-semibold">{progress}%</span>
 				</div>
 			</div>
 		);
@@ -105,13 +119,13 @@ export default function MilestonesCard({ user, company }) {
 	return (
 		<Card className="bg-[var(--background-primary)] border-white/20 backdrop-blur-sm">
 			<CardHeader>
-				<h2 className="text-xl font-semibold text-white">Milestones</h2>
+				<h2 className="text-xl font-semibold">Milestones</h2>
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-6">
-					{milestones.map((milestone, index) => (
+					{milestone.map((milestone, index) => (
 						<motion.div
-							key={milestone.id}
+							key={milestone.name}
 							initial={{ opacity: 0, x: -20 }}
 							animate={{ opacity: 1, x: 0 }}
 							transition={{ delay: index * 0.1 }}
@@ -125,19 +139,19 @@ export default function MilestonesCard({ user, company }) {
 								/>
 								<div className="flex-1">
 									<p className="text-sm leading-relaxed">
-										{milestone.title}
+										{milestone.description}
 									</p>
 								</div>
-								<CircularProgress progress={milestone.progress} />
+								<CircularProgress progress={milestone.completion} />
 							</div>
 
 							<div className="flex justify-center">
 								<Button
 									size="sm"
-									className="bg-orange-600 hover:bg-orange-700 px-6"
+									className={`w-[120px] bg-${highlightColor}-600 hover:bg-${highlightColor}-700 px-6`}
 									asChild
 								>
-									<a href={milestone.buttonLink}>{milestone.buttonText}</a>
+									<a href="#">{milestone.name}</a>
 								</Button>
 							</div>
 						</motion.div>

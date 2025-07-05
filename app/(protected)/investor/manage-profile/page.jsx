@@ -1,12 +1,9 @@
-import React from "react";
-import ManageProfile from "@/components/Shared/ManageProfile/ManageProfile";
+import React from 'react'
 
-const ManageProfilePage = () => {
-	return (
-		<>
-			<ManageProfile />
-		</>
-	);
-};
+const page = () => {
+  return (
+    <div>page</div>
+  )
+}
 
-export default ManageProfilePage;
+export default page

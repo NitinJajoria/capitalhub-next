@@ -16,7 +16,7 @@ import {
 	selectDesignation,
 } from "@/redux/slices/authSlice.js";
 
-export const useUserDetails = () => {
+export const useCurrentUserData = () => {
 	const user = useSelector(selectUser);
 	const isAuthenticated = useSelector(selectIsAuthenticated);
 	const isAdmin = useSelector(selectIsAdmin);

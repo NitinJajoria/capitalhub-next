@@ -4,8 +4,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ExperienceSection from "@/components/Shared/Profile/EducationExperience/ExperienceSection.jsx";
 import EducationSection from "@/components/Shared/Profile/EducationExperience/EducationSection.jsx";
 import { useEducationExperience } from "@/components/Shared/Profile/EducationExperience/useEducationExperience.jsx";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function EducationExperienceCard() {
+	const { highlightColor } = useCurrentSection();
 	const {
 		experiences,
 		education,
@@ -24,22 +26,20 @@ export default function EducationExperienceCard() {
 	return (
 		<Card className="bg-[var(--background-primary)] border-white/20 backdrop-blur-sm">
 			<CardHeader>
-				<h2 className="text-xl font-semibold">
-					Education & Experience
-				</h2>
+				<h2 className="text-xl font-semibold">Education & Experience</h2>
 			</CardHeader>
 			<CardContent>
 				<Tabs defaultValue="experience" className="w-full">
 					<TabsList className="grid w-full grid-cols-2 bg-[var(--background-secondary)]">
 						<TabsTrigger
 							value="experience"
-							className="data-[state=active]:bg-orange-600"
+							className={`data-[state=active]:bg-${highlightColor}-600`}
 						>
 							Experience
 						</TabsTrigger>
 						<TabsTrigger
 							value="education"
-							className="data-[state=active]:bg-orange-600"
+							className={`data-[state=active]:bg-${highlightColor}-600`}
 						>
 							Education
 						</TabsTrigger>

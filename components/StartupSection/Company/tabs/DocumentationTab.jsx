@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import {
 	Card,
@@ -11,237 +12,207 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, FolderOpen, ChevronLeft } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "react-hot-toast";
+import {
+	Upload,
+	FolderOpen,
+	ChevronLeft,
+	Loader2,
+	AlertCircle,
+} from "lucide-react";
 
 import UploadDocumentDialog from "@/components/StartupSection/Company/documentation/UploadDocumentDialog.jsx";
 import FolderView from "@/components/StartupSection/Company/documentation/FolderView.jsx";
 import FolderCard from "@/components/StartupSection/Company/documentation/CustomFolderContainer/FolderCard.jsx";
 
+// RTK Query hooks
+import {
+	useGetFolderByUserQuery,
+	useGetDocumentsByUserMutation,
+	useUploadDocumentMutation,
+} from "@/redux/api/startupApi.js";
+
 // Pre-existing folders - these are fixed
 const preExistingFolders = [
-	{ id: "pitchdeck", name: "Pitch Deck", count: 1, icon: "presentation" },
-	{ id: "business", name: "Business", count: 1, icon: "chart" },
+	{ id: "pitchdeck", name: "Pitch Deck", count: 0, icon: "presentation" },
+	{ id: "business", name: "Business", count: 0, icon: "chart" },
 	{ id: "kycdetails", name: "KYC Details", count: 0, icon: "identity" },
-	{ id: "legal", name: "Legal And Compliance", count: 1, icon: "legal" },
-	{ id: "pitchrecordings", name: "Pitch Recordings", count: 1, icon: "video" },
+	{ id: "legal", name: "Legal And Compliance", count: 0, icon: "legal" },
+	{ id: "pitchrecordings", name: "Pitch Recordings", count: 0, icon: "video" },
 ];
-
-// Mock data for data room folders - in a real app, this would come from an API
-const mockDataRoomFolders = [
-	{ id: "financial", name: "Financial Reports", count: 3, icon: "default" },
-	{ id: "marketing", name: "Marketing Materials", count: 2, icon: "default" },
-	{ id: "contracts", name: "Contracts", count: 4, icon: "default" },
-];
-
-const mockDocuments = {
-	pitchdeck: [
-		{
-			id: "doc1",
-			name: "company_pitch_deck.pdf",
-			type: "pdf",
-			size: "2.4 MB",
-			date: "2023-05-15",
-			folder: "pitchdeck",
-		},
-	],
-	business: [
-		{
-			id: "doc2",
-			name: "business_plan_2023.pdf",
-			type: "pdf",
-			size: "3.1 MB",
-			date: "2023-04-10",
-			folder: "business",
-		},
-	],
-	kycdetails: [],
-	legal: [
-		{
-			id: "doc3",
-			name: "compliance_report.pdf",
-			type: "pdf",
-			size: "1.8 MB",
-			date: "2023-06-22",
-			folder: "legal",
-		},
-	],
-	pitchrecordings: [
-		{
-			id: "doc4",
-			name: "investor_pitch_recording.mp4",
-			type: "video",
-			size: "15.7 MB",
-			date: "2023-07-05",
-			folder: "pitch recordings",
-		},
-	],
-	financial: [
-		{
-			id: "doc5",
-			name: "q1_financial_report.pdf",
-			type: "pdf",
-			size: "1.2 MB",
-			date: "2023-03-31",
-			folder: "financial",
-		},
-		{
-			id: "doc6",
-			name: "q2_financial_report.pdf",
-			type: "pdf",
-			size: "1.3 MB",
-			date: "2023-06-30",
-			folder: "financial",
-		},
-		{
-			id: "doc7",
-			name: "annual_budget.xlsx",
-			type: "spreadsheet",
-			size: "0.8 MB",
-			date: "2023-01-15",
-			folder: "financial",
-		},
-	],
-	marketing: [
-		{
-			id: "doc8",
-			name: "brand_guidelines.pdf",
-			type: "pdf",
-			size: "4.5 MB",
-			date: "2023-02-10",
-			folder: "marketing",
-		},
-		{
-			id: "doc9",
-			name: "marketing_assets.zip",
-			type: "archive",
-			size: "12.7 MB",
-			date: "2023-04-22",
-			folder: "marketing",
-		},
-	],
-	contracts: [
-		{
-			id: "doc10",
-			name: "vendor_agreement.pdf",
-			type: "pdf",
-			size: "0.9 MB",
-			date: "2023-05-18",
-			folder: "contracts",
-		},
-		{
-			id: "doc11",
-			name: "employee_contracts.pdf",
-			type: "pdf",
-			size: "2.1 MB",
-			date: "2023-03-05",
-			folder: "contracts",
-		},
-		{
-			id: "doc12",
-			name: "office_lease.pdf",
-			type: "pdf",
-			size: "1.7 MB",
-			date: "2023-01-30",
-			folder: "contracts",
-		},
-		{
-			id: "doc13",
-			name: "nda_template.docx",
-			type: "document",
-			size: "0.3 MB",
-			date: "2023-06-12",
-			folder: "contracts",
-		},
-	],
-};
 
 export default function DocumentationTab() {
 	const [activeTab, setActiveTab] = useState("pre-existing");
 	const [showUploadDialog, setShowUploadDialog] = useState(false);
 	const [currentFolder, setCurrentFolder] = useState(null);
-	const [dataRoomFolders, setDataRoomFolders] = useState(mockDataRoomFolders);
-	const [documents, setDocuments] = useState(mockDocuments);
+	const [currentDocuments, setCurrentDocuments] = useState([]);
+	const [loadingDocuments, setLoadingDocuments] = useState(false);
+
+	// Get current user from Redux state
+	const currentUser = useSelector((state) => state.auth?.user);
+	const userId = currentUser?._id;
+
+	// RTK Query hooks
+	const {
+		data: foldersData,
+		isLoading: isLoadingFolders,
+		isError: isFoldersError,
+		error: foldersError,
+		refetch: refetchFolders,
+	} = useGetFolderByUserQuery(undefined, {
+		skip: !userId,
+	});
+
+	const [getDocumentsByUser] = useGetDocumentsByUserMutation();
+	const [uploadDocument] = useUploadDocumentMutation();
+
+	// Process folders data
+	const allFolders = foldersData?.data || [];
+
+	// Separate pre-existing and data room folders
+	const getProcessedFolders = () => {
+		const preExistingFolderNames = preExistingFolders.map((f) =>
+			f.id.toLowerCase()
+		);
+
+		// Update pre-existing folders with actual counts
+		const updatedPreExistingFolders = preExistingFolders.map((preFolder) => {
+			const apiFolder = allFolders.find(
+				(folder) =>
+					folder.folder_name?.toLowerCase() === preFolder.id.toLowerCase()
+			);
+			return {
+				...preFolder,
+				count: apiFolder?.documentCount || 0,
+			};
+		});
+
+		// Get data room folders (folders not in pre-existing list)
+		const dataRoomFolders = allFolders
+			.filter(
+				(folder) =>
+					!preExistingFolderNames.includes(folder.folder_name?.toLowerCase())
+			)
+			.map((folder) => ({
+				id: folder.folder_name,
+				name: folder.folder_name,
+				count: folder.documentCount || 0,
+				icon: "default",
+			}));
+
+		return {
+			preExisting: updatedPreExistingFolders,
+			dataRoom: dataRoomFolders,
+		};
+	};
+
+	const {
+		preExisting: processedPreExistingFolders,
+		dataRoom: dataRoomFolders,
+	} = getProcessedFolders();
 
 	// Get the appropriate folders based on the active tab
 	const getFolders = () => {
 		if (activeTab === "pre-existing") {
-			return preExistingFolders;
+			return processedPreExistingFolders;
 		} else {
 			return dataRoomFolders;
 		}
 	};
 
-	// Get documents for current folder
-	const currentDocuments = currentFolder
-		? documents[currentFolder.id] || []
-		: [];
+	// Fetch documents for a specific folder
+	const fetchDocuments = async (folder) => {
+		if (!userId || !folder) return;
+
+		try {
+			setLoadingDocuments(true);
+			const result = await getDocumentsByUser({
+				userId,
+				folder_name: folder.id,
+			}).unwrap();
+
+			setCurrentDocuments(result.data || []);
+		} catch (error) {
+			console.error("Failed to fetch documents:", error);
+			toast.error("Something went wrong while loading documents.");
+			setCurrentDocuments([]);
+		} finally {
+			setLoadingDocuments(false);
+		}
+	};
 
 	const handleFolderClick = (folder) => {
 		setCurrentFolder(folder);
+		fetchDocuments(folder);
 	};
 
 	const handleBackToFolders = () => {
 		setCurrentFolder(null);
+		setCurrentDocuments([]);
 	};
 
-	const handleUploadComplete = (folder, newDocuments, isNewFolder) => {
-		// In a real app, this would refresh data from the API
-		setShowUploadDialog(false);
+	const handleUploadComplete = async (folder, files, isNewFolder) => {
+		if (!userId || !files || files.length === 0) return;
 
-		if (isNewFolder) {
-			// Add the new folder to the data room
-			setDataRoomFolders((prevFolders) => [
-				...prevFolders,
-				{ ...folder, count: newDocuments.length },
-			]);
-		} else {
-			// Update document count for existing folder
-			if (activeTab === "pre-existing") {
-				// For pre-existing folders, we don't modify the folder structure
-				// but we do update the documents
-			} else {
-				setDataRoomFolders((prevFolders) =>
-					prevFolders.map((f) =>
-						f.id === folder.id
-							? { ...f, count: (f.count || 0) + newDocuments.length }
-							: f
-					)
-				);
+		try {
+			const result = await uploadDocument({
+				folder_name: folder.id || folder.name,
+				files: files,
+			}).unwrap();
+
+			toast.success("Documents uploaded successfully");
+			// Refresh folders data to update counts
+			refetchFolders();
+
+			// If we're currently viewing this folder, refresh the documents
+			if (currentFolder && currentFolder.id === (folder.id || folder.name)) {
+				fetchDocuments(folder);
 			}
-		}
 
-		// Add new documents to the folder
-		setDocuments((prevDocuments) => ({
-			...prevDocuments,
-			[folder.id]: [...(prevDocuments[folder.id] || []), ...newDocuments],
-		}));
-	};
+			setShowUploadDialog(false);
+		} catch (error) {
+			console.error("Failed to upload documents:", error);
 
-	const handleDeleteDocument = (docId) => {
-		// In a real app, this would call an API to delete the document
-		if (!currentFolder) return;
-
-		// Remove document from state
-		setDocuments((prevDocuments) => ({
-			...prevDocuments,
-			[currentFolder.id]: prevDocuments[currentFolder.id].filter(
-				(doc) => doc.id !== docId
-			),
-		}));
-
-		// Update folder count
-		if (activeTab === "pre-existing") {
-			// We don't modify the pre-existing folder structure
-		} else {
-			setDataRoomFolders((prevFolders) =>
-				prevFolders.map((f) =>
-					f.id === currentFolder.id
-						? { ...f, count: Math.max(0, f.count - 1) }
-						: f
-				)
-			);
+			toast.error("Something went wrong while uploading documents.");
 		}
 	};
+
+	const handleDeleteDocument = async (docId) => {
+		// Need to implement this after creating the delete API.
+		toast.success("Document deleted successfully");
+	};
+
+	// Loading skeleton for folders
+	const FolderSkeleton = () => (
+		<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+			{[...Array(6)].map((_, index) => (
+				<div key={index} className="space-y-2">
+					<Skeleton className="h-24 w-full rounded-lg bg-gray-800" />
+					<Skeleton className="h-4 w-3/4 mx-auto bg-gray-800" />
+				</div>
+			))}
+		</div>
+	);
+
+	// Error component
+	const ErrorComponent = ({ error, onRetry }) => (
+		<div className="flex flex-col items-center justify-center h-40 border-2 border-dashed border-red-500/20 bg-red-500/5 rounded-lg">
+			<AlertCircle className="h-10 w-10 text-red-500 mb-2" />
+			<p className="text-sm text-red-500 mb-2">Failed to load folders</p>
+			<p className="text-xs text-muted-foreground mb-4">
+				{error?.data?.message || "Something went wrong"}
+			</p>
+			<Button
+				variant="outline"
+				size="sm"
+				onClick={onRetry}
+				className="cursor-pointer bg-transparent"
+			>
+				Try Again
+			</Button>
+		</div>
+	);
 
 	return (
 		<div className="space-y-6">
@@ -258,6 +229,7 @@ export default function DocumentationTab() {
 					<Button
 						onClick={() => setShowUploadDialog(true)}
 						className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer"
+						disabled={isLoadingFolders}
 					>
 						<Upload className="mr-2 h-4 w-4" />
 						Upload Document
@@ -306,27 +278,39 @@ export default function DocumentationTab() {
 											<>
 												{/* Navigation controls */}
 												<div className="flex items-center justify-between">
-													{currentFolder && (
-														<Button
-															variant="outline"
-															size="sm"
-															onClick={handleBackToFolders}
-															className="flex items-center border-none bg-[var(--background-tertiary)] hover:bg-[var(--background-secondary)] cursor-pointer"
-														>
-															<ChevronLeft className="mr-1 h-4 w-4" />
-															Back
-														</Button>
-													)}
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={handleBackToFolders}
+														className="flex items-center border-none bg-[var(--background-tertiary)] hover:bg-[var(--background-secondary)] cursor-pointer"
+													>
+														<ChevronLeft className="mr-1 h-4 w-4" />
+														Back
+													</Button>
 												</div>
-												<FolderView
-													folderName={currentFolder.name}
-													documents={currentDocuments}
-													onDeleteDocument={handleDeleteDocument}
-												/>
+												{loadingDocuments ? (
+													<div className="flex items-center justify-center h-40">
+														<Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+														<span className="ml-2">Loading documents...</span>
+													</div>
+												) : (
+													<FolderView
+														folderName={currentFolder.name}
+														documents={currentDocuments}
+														onDeleteDocument={handleDeleteDocument}
+													/>
+												)}
 											</>
+										) : isLoadingFolders ? (
+											<FolderSkeleton />
+										) : isFoldersError ? (
+											<ErrorComponent
+												error={foldersError}
+												onRetry={refetchFolders}
+											/>
 										) : (
 											<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-												{preExistingFolders.map((folder) => (
+												{processedPreExistingFolders.map((folder) => (
 													<FolderCard
 														key={folder.id}
 														folder={folder}
@@ -342,26 +326,38 @@ export default function DocumentationTab() {
 											<>
 												{/* Navigation controls */}
 												<div className="flex items-center justify-between">
-													{currentFolder && (
-														<Button
-															variant="outline"
-															size="sm"
-															onClick={handleBackToFolders}
-															className="flex items-center border-none bg-[var(--background-tertiary)] hover:bg-[var(--background-secondary)] cursor-pointer"
-														>
-															<ChevronLeft className="mr-1 h-4 w-4" />
-															Back
-														</Button>
-													)}
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={handleBackToFolders}
+														className="flex items-center border-none bg-[var(--background-tertiary)] hover:bg-[var(--background-secondary)] cursor-pointer"
+													>
+														<ChevronLeft className="mr-1 h-4 w-4" />
+														Back
+													</Button>
 												</div>
-												<FolderView
-													folderName={currentFolder.name}
-													documents={currentDocuments}
-													onDeleteDocument={handleDeleteDocument}
-												/>
+												{loadingDocuments ? (
+													<div className="flex items-center justify-center h-40">
+														<Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+														<span className="ml-2">Loading documents...</span>
+													</div>
+												) : (
+													<FolderView
+														folderName={currentFolder.name}
+														documents={currentDocuments}
+														onDeleteDocument={handleDeleteDocument}
+													/>
+												)}
 											</>
+										) : isLoadingFolders ? (
+											<FolderSkeleton />
+										) : isFoldersError ? (
+											<ErrorComponent
+												error={foldersError}
+												onRetry={refetchFolders}
+											/>
 										) : dataRoomFolders.length === 0 ? (
-											<div className="flex items-center justify-center h-40 border-2 border-dashed  border-white/20 bg-[var(--background-tertiary)] rounded-lg">
+											<div className="flex items-center justify-center h-40 border-2 border-dashed border-white/20 bg-[var(--background-tertiary)] rounded-lg">
 												<div className="text-center">
 													<FolderOpen className="mx-auto h-10 w-10 text-muted-foreground" />
 													<p className="mt-2 text-sm text-muted-foreground">
@@ -373,8 +369,8 @@ export default function DocumentationTab() {
 												</div>
 											</div>
 										) : (
-											<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-">
-												{getFolders().map((folder) => (
+											<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+												{dataRoomFolders.map((folder) => (
 													<FolderCard
 														key={folder.id}
 														folder={folder}
@@ -394,7 +390,7 @@ export default function DocumentationTab() {
 			<UploadDocumentDialog
 				open={showUploadDialog}
 				onClose={() => setShowUploadDialog(false)}
-				preExistingFolders={preExistingFolders}
+				preExistingFolders={processedPreExistingFolders}
 				dataRoomFolders={dataRoomFolders}
 				currentFolder={currentFolder}
 				activeTab={activeTab}

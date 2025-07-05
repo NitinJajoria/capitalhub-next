@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useSelector } from "react-redux";
 import {
 	Dialog,
 	DialogContent,
@@ -20,7 +21,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Upload, X, File, Plus } from "lucide-react";
+import { Upload, X, File, Plus, Loader2 } from "lucide-react";
 
 export default function UploadDocumentDialog({
 	open,
@@ -38,6 +39,9 @@ export default function UploadDocumentDialog({
 	const [videoUrl, setVideoUrl] = useState("");
 	const [message, setMessage] = useState("");
 	const fileInputRef = useRef(null);
+
+	// Get current user from Redux state
+	const currentUser = useSelector((state) => state.auth?.user);
 
 	// Combine all folders from both pre-existing and data room
 	const getFolderOptions = () => {
@@ -67,62 +71,70 @@ export default function UploadDocumentDialog({
 		setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
 	};
 
-	const handleUpload = () => {
+	const handleUpload = async () => {
 		if (selectedFiles.length === 0) return;
 
-		// In a real app, this would upload files to an API
 		setIsUploading(true);
+		setUploadProgress(0);
 
-		// Simulate upload progress
-		let progress = 0;
-		const interval = setInterval(() => {
-			progress += 5;
-			setUploadProgress(progress);
+		try {
+			// Determine target folder
+			let targetFolder;
 
-			if (progress >= 100) {
-				clearInterval(interval);
-				setIsUploading(false);
+			if (selectedFolder === "new" && newFolderName.trim() !== "") {
+				// Create a new folder in the data room
+				targetFolder = {
+					id: newFolderName.trim(),
+					name: newFolderName.trim(),
+					icon: "default",
+				};
+			} else {
+				// Find the existing folder
+				targetFolder = [...preExistingFolders, ...dataRoomFolders].find(
+					(f) => f.id === selectedFolder
+				);
+			}
 
-				// Create mock document objects
-				const newDocuments = selectedFiles.map((file, index) => ({
-					id: `new-doc-${Date.now()}-${index}`,
-					name: file.name,
-					type: file.name.split(".").pop().toLowerCase(),
-					size: formatFileSize(file.size),
-					date: new Date().toISOString(),
-				}));
+			if (!targetFolder) {
+				throw new Error("Please select a valid folder");
+			}
 
-				// Determine if this is a new folder
-				const isNewFolder =
-					selectedFolder === "new" && newFolderName.trim() !== "";
+			// Simulate progress for better UX
+			const progressInterval = setInterval(() => {
+				setUploadProgress((prev) => {
+					if (prev >= 90) {
+						clearInterval(progressInterval);
+						return prev;
+					}
+					return prev + 10;
+				});
+			}, 200);
 
-				let targetFolder;
+			// Call the upload completion handler with the actual files
+			await onUploadComplete(
+				targetFolder,
+				selectedFiles,
+				selectedFolder === "new"
+			);
 
-				if (isNewFolder) {
-					// Create a new folder in the data room
-					targetFolder = {
-						id: `folder-${Date.now()}`,
-						name: newFolderName,
-						icon: "default",
-					};
-				} else {
-					// Find the existing folder
-					targetFolder = [...preExistingFolders, ...dataRoomFolders].find(
-						(f) => f.id === selectedFolder
-					);
-				}
+			// Complete the progress
+			setUploadProgress(100);
 
-				// Call the onUploadComplete callback with the folder and new documents
-				onUploadComplete(targetFolder, newDocuments, isNewFolder);
-
-				// Reset state
+			// Reset state
+			setTimeout(() => {
 				setSelectedFiles([]);
 				setUploadProgress(0);
 				setVideoUrl("");
 				setMessage("");
 				setNewFolderName("");
-			}
-		}, 100);
+				setSelectedFolder("");
+			}, 500);
+		} catch (error) {
+			console.error("Upload failed:", error);
+			setUploadProgress(0);
+		} finally {
+			setIsUploading(false);
+		}
 	};
 
 	const formatFileSize = (bytes) => {
@@ -179,7 +191,7 @@ export default function UploadDocumentDialog({
 								value={newFolderName}
 								onChange={(e) => setNewFolderName(e.target.value)}
 								placeholder="Enter folder name"
-								className="border-white/20 bg-[var(--background-tertiary)]  focus:ring-orange-500"
+								className="border-white/20 bg-[var(--background-tertiary)] focus:ring-orange-500"
 							/>
 							<p className="text-xs text-muted-foreground">
 								New folders will be created in the Data Room tab
@@ -196,7 +208,7 @@ export default function UploadDocumentDialog({
 									value={videoUrl}
 									onChange={(e) => setVideoUrl(e.target.value)}
 									placeholder="https://example.com/video.mp4"
-									className="border-white/20 bg-[var(--background-tertiary)]  focus:ring-orange-500"
+									className="border-white/20 bg-[var(--background-tertiary)] focus:ring-orange-500"
 								/>
 							</div>
 
@@ -223,6 +235,7 @@ export default function UploadDocumentDialog({
 								size="sm"
 								onClick={() => fileInputRef.current?.click()}
 								className="text-xs cursor-pointer bg-[var(--background-tertiary)] hover:bg-[var(--background-secondary)]"
+								disabled={isUploading}
 							>
 								<Plus className="h-3 w-3 mr-1" />
 								Add Files
@@ -234,13 +247,14 @@ export default function UploadDocumentDialog({
 								className="hidden"
 								onChange={handleFileSelect}
 								accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.txt"
+								disabled={isUploading}
 							/>
 						</div>
 
 						{selectedFiles.length === 0 ? (
 							<div
 								className="border-2 border-dashed border-white/20 rounded-md p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-muted/50 transition-colors"
-								onClick={() => fileInputRef.current?.click()}
+								onClick={() => !isUploading && fileInputRef.current?.click()}
 							>
 								<Upload className="h-8 w-8 text-muted-foreground mb-2" />
 								<p className="text-sm text-muted-foreground text-center">
@@ -251,7 +265,7 @@ export default function UploadDocumentDialog({
 								</p>
 							</div>
 						) : (
-							<div className="border  border-white/20 rounded-md divide-y">
+							<div className="border border-white/20 rounded-md divide-y">
 								{selectedFiles.map((file, index) => (
 									<div
 										key={index}
@@ -274,6 +288,7 @@ export default function UploadDocumentDialog({
 											size="icon"
 											onClick={() => handleRemoveFile(index)}
 											className="h-6 w-6 text-muted-foreground hover:text-foreground cursor-pointer"
+											disabled={isUploading}
 										>
 											<X className="h-4 w-4" />
 										</Button>
@@ -310,11 +325,19 @@ export default function UploadDocumentDialog({
 						disabled={
 							selectedFiles.length === 0 ||
 							isUploading ||
-							(selectedFolder === "new" && !newFolderName)
+							(selectedFolder === "new" && !newFolderName.trim()) ||
+							!selectedFolder
 						}
-						className="bg-orange-500 hover:bg-orange-600 text-white  cursor-pointer"
+						className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer"
 					>
-						{isUploading ? "Uploading..." : "Upload"}
+						{isUploading ? (
+							<>
+								<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+								Uploading...
+							</>
+						) : (
+							"Upload"
+						)}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

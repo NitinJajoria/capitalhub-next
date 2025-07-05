@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { MapPin, Calendar, TrendingUp, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CommanyImg from "@/public/Images/Company.jpg";
 
 export default function StartupCard({ startup, type }) {
 	return (
@@ -11,8 +12,8 @@ export default function StartupCard({ startup, type }) {
 				<div className="flex items-start gap-4">
 					<div className="w-16 h-16 relative rounded-lg overflow-hidden flex-shrink-0">
 						<Image
-							src={startup.logo}
-							alt={startup.name}
+							src={startup.logo ? startup.logo : CommanyImg.src}
+							alt={startup.company}
 							width={64}
 							height={64}
 							className="w-full h-full object-cover"
@@ -22,8 +23,12 @@ export default function StartupCard({ startup, type }) {
 					<div className="flex-1">
 						<div className="flex justify-between items-start">
 							<div>
-								<h3 className="text-xl font-bold">{startup.name}</h3>
-								<p className="text-gray-400">{startup.tagline}</p>
+								<h3 className="text-xl font-bold">
+									{startup.company ? startup.company : "N/A"}
+								</h3>
+								<p className="text-gray-400">
+									{startup.tagline ? startup.tagline : "N/A"}
+								</p>
 							</div>
 
 							<div className="flex gap-4">
@@ -58,22 +63,23 @@ export default function StartupCard({ startup, type }) {
 						<div className="flex flex-wrap gap-3 mt-3">
 							<div className="flex items-center text-sm text-gray-400">
 								<MapPin className="h-4 w-4 mr-1" />
-								{startup.location}
+								{startup.location ? startup.location : "N/A"}
 							</div>
 
 							<div className="flex items-center text-sm text-gray-400">
 								<Calendar className="h-4 w-4 mr-1" />
-								Founded in {startup.foundedYear}
+								Founded in{" "}
+								{startup.startedAtDate ? startup.startedAtDate : "N/A"}
 							</div>
 
 							<div className="flex items-center text-sm text-gray-400">
 								<TrendingUp className="h-4 w-4 mr-1" />
-								{startup.fundingStage}
+								{startup.stage ? startup.stage : "N/A"}
 							</div>
 
 							<div className="flex items-center text-sm text-gray-400">
 								<Tag className="h-4 w-4 mr-1" />
-								{startup.sector}
+								{startup.sector ? startup.sector : "N/A"}
 							</div>
 						</div>
 					</div>
@@ -82,7 +88,9 @@ export default function StartupCard({ startup, type }) {
 				{startup.description && (
 					<div className="mt-4">
 						<h4 className="font-medium mb-2">About the Company:</h4>
-						<p className="text-gray-300 text-sm">{startup.description}</p>
+						<p className="text-gray-300 text-sm">
+							{startup.description ? startup.description : "N/A"}
+						</p>
 					</div>
 				)}
 
@@ -109,7 +117,7 @@ export default function StartupCard({ startup, type }) {
 									key={index}
 									className="bg-[var(--background-secondary)] text-white px-3 py-1 rounded-full text-sm"
 								>
-									{focus}
+									{focus ? focus : "N/A"}
 								</span>
 							))}
 						</div>

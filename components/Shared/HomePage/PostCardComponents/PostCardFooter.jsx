@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Bookmark, MessageCircle, Share2, Flame, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,7 @@ import Avatar2 from "@/public/Images/avatars/Avatar2.png";
 import Avatar3 from "@/public/Images/avatars/Avatar3.jpg";
 
 export default function PostCardFooter({
-	likesCount = 0,
-	commentsCount = 0,
-	liked = false,
-	bookmarked = false,
+	post,
 	onLike,
 	onComment,
 	onShare,
@@ -36,13 +34,15 @@ export default function PostCardFooter({
 					variant="ghost"
 					size="icon"
 					className={`cursor-pointer h-10 w-10 ${
-						liked ? `text-${themeColor}-500` : ""
+						post.isLiked ? `text-${themeColor}-500` : ""
 					}`}
 					onClick={onLike}
 				>
 					<Flame
 						className={`h-10 w-10 mr-1 ${
-							liked ? `text-${themeColor}-500 fill-${themeColor}-500` : ""
+							post.isLiked
+								? `text-${themeColor}-500 fill-${themeColor}-500`
+								: ""
 						}`}
 					/>
 					{/* <span className="text-xs">Like</span> */}
@@ -81,13 +81,15 @@ export default function PostCardFooter({
 					variant="ghost"
 					size="icon"
 					className={`cursor-pointer h-10 w-10 ${
-						bookmarked ? `text-${themeColor}-500` : ""
+						post.isSaved ? `text-${themeColor}-500` : ""
 					}`}
 					onClick={onBookmark}
 				>
 					<Bookmark
 						className={`h-10 w-10 mr-1 ${
-							bookmarked ? `text-${themeColor}-500 fill-${themeColor}-500` : ""
+							post.isSaved
+								? `text-${themeColor}-500 fill-${themeColor}-500`
+								: ""
 						}`}
 					/>
 					{/* <span className="text-xs">Save</span> */}
@@ -95,21 +97,22 @@ export default function PostCardFooter({
 			</div>
 
 			{/* Engagement counts */}
-			{(likesCount > 0 || commentsCount > 0) && (
+			{(post.likeCount > 0 || post.commentCount > 0) && (
 				<div className="flex items-center text-xs text-muted-foreground mb-2">
-					{likesCount > 0 && (
+					{post.likeCount > 0 && (
 						<div className="flex items-center mr-3">
 							<span className="mr-1">❤️</span>
 							<span>
-								{likesCount} {likesCount === 1 ? "like" : "likes"}
+								{post.likeCount} {post.likeCount === 1 ? "like" : "likes"}
 							</span>
 						</div>
 					)}
 
-					{commentsCount > 0 && showCommentCount && (
+					{post.commentCount > 0 && showCommentCount && (
 						<div className="flex items-center  mr-3">
 							<span>
-								{commentsCount} {commentsCount === 1 ? "reply" : "replies"}
+								{post.commentCount}{" "}
+								{post.commentCount === 1 ? "reply" : "replies"}
 							</span>
 						</div>
 					)}
