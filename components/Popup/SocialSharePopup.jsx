@@ -8,6 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogOverlay,
+	DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +81,7 @@ const SocialSharePopup = ({ url = "", isOpen, setIsOpen }) => {
 						exit={{ opacity: 0 }}
 					/>
 					<DialogContent
-						className="sm:max-w-xl p-0 overflow-hidden bg-[var(--background-primary)] border-none"
+						className="sm:max-w-fit p-0 overflow-hidden bg-[var(--background-primary)] border-none"
 						as={motion.div}
 						initial={{ scale: 0.9, opacity: 0 }}
 						animate={{ scale: 1, opacity: 1 }}
@@ -93,6 +94,10 @@ const SocialSharePopup = ({ url = "", isOpen, setIsOpen }) => {
 									Share on Socials
 								</DialogTitle>
 							</div>
+							<DialogDescription>
+								Share this link via your favorite social media platform or copy
+								it directly.
+							</DialogDescription>
 						</DialogHeader>
 
 						<div className="p-6 pt-2">

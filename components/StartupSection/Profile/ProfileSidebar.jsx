@@ -1,19 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { toast } from "react-hot-toast";
 import {
 	MapPin,
 	Share2,
-	MessageSquare,
-	Users,
-	Briefcase,
-	GraduationCap,
-	Calendar,
-	Activity,
+	Loader2,
+	UserPlus,
+	CheckCheck,
+	Clock,
 } from "lucide-react";
 import { formatConnectionCount } from "@/lib/utils";
+import { useSendConnectionRequestMutation } from "@/redux/api/connectionApi.js";
 
 export default function ProfileSidebar({
 	userData,
@@ -23,45 +24,140 @@ export default function ProfileSidebar({
 	onScrollToSection,
 	activeSection,
 }) {
-	const [connectionStatus, setConnectionStatus] = useState("Connect");
+	console.log("userData", userData);
 
-	const handleConnect = () => {
-		setConnectionStatus((prev) => (prev === "Connect" ? "Request Sent" : prev));
-		onConnect();
+	// Get current user from Redux state
+	const currentUser = useSelector((state) => state.auth?.user);
+	const currentUserId = currentUser?._id;
+
+	// Local state for connection status
+	const [localConnectionStatus, setLocalConnectionStatus] = useState(
+		userData?.userProfile.connectionStatus || "not_connected"
+	);
+	const [isProcessing, setIsProcessing] = useState(false);
+
+	// RTK Query mutation hook
+	const [sendConnectionRequest, { isLoading: isSendingRequest }] =
+		useSendConnectionRequestMutation();
+
+	// Don't show connect button for own profile
+	const isOwnProfile = currentUserId === userData?.userProfile._id;
+
+	const handleConnect = async () => {
+		if (
+			!userData?._id ||
+			isOwnProfile ||
+			localConnectionStatus !== "not_connected"
+		)
+			return;
+
+		try {
+			setIsProcessing(true);
+
+			const result = await sendConnectionRequest(userData._id).unwrap();
+
+			// Update local status optimistically
+			setLocalConnectionStatus("pending");
+
+			// toast({
+			// 	title: "Connection Request Sent",
+			// 	description: `Your connection request has been sent to ${userData.firstName} ${userData.lastName}.`,
+			// 	variant: "default",
+			// });
+			toast.success("Connection Request Sent");
+
+			// Call the parent onConnect callback if provided
+			if (onConnect) {
+				onConnect();
+			}
+		} catch (error) {
+			console.error("Failed to send connection request:", error);
+
+			// toast({
+			// 	title: "Failed to Send Request",
+			// 	description:
+			// 		error?.data?.message || "Something went wrong. Please try again.",
+			// 	variant: "destructive",
+			// });
+
+			toast.error("Something went wrong. Please try again.");
+		} finally {
+			setIsProcessing(false);
+		}
 	};
 
-	const navItems = [
-		{ id: "about", label: "About", icon: <Users className="h-4 w-4" /> },
-		{
-			id: "company",
-			label: "Company",
-			icon: <Briefcase className="h-4 w-4" />,
-		},
-		{
-			id: "experience",
-			label: "Experience",
-			icon: <Briefcase className="h-4 w-4" />,
-		},
-		{
-			id: "education",
-			label: "Education",
-			icon: <GraduationCap className="h-4 w-4" />,
-		},
-		{ id: "events", label: "Events", icon: <Calendar className="h-4 w-4" /> },
-		{
-			id: "activity",
-			label: "Activity",
-			icon: <Activity className="h-4 w-4" />,
-		},
-	];
+	const getConnectionButton = () => {
+		// Don't show button for own profile
+		if (isOwnProfile) return null;
 
-	if (userData?.isInvestor) {
-		navItems.push({
-			id: "startups",
-			label: "Startups Invested",
-			icon: <Briefcase className="h-4 w-4" />,
-		});
-	}
+		const isLoading = isSendingRequest || isProcessing;
+
+		switch (localConnectionStatus) {
+			case "not_connected":
+				return (
+					<Button
+						className="flex-1 bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] cursor-pointer"
+						onClick={handleConnect}
+						disabled={isLoading}
+					>
+						{isLoading ? (
+							<>
+								<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+								Sending...
+							</>
+						) : (
+							<>
+								<UserPlus className="h-4 w-4 mr-2" />
+								Connect
+							</>
+						)}
+					</Button>
+				);
+
+			case "pending":
+				return (
+					<Button
+						className="flex-1 bg-yellow-600 hover:bg-yellow-700 cursor-default"
+						disabled
+					>
+						<Clock className="h-4 w-4 mr-2" />
+						Request Sent
+					</Button>
+				);
+
+			case "accepted":
+				return (
+					<Button
+						className="flex-1 bg-green-600 hover:bg-green-700 cursor-default"
+						disabled
+					>
+						<CheckCheck className="h-4 w-4 mr-2" />
+						Connected
+					</Button>
+				);
+
+			default:
+				return (
+					<Button
+						className="flex-1 bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] cursor-pointer"
+						onClick={handleConnect}
+						disabled={isLoading}
+					>
+						{isLoading ? (
+							<>
+								<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+								Sending...
+							</>
+						) : (
+							<>
+								<UserPlus className="h-4 w-4 mr-2" />
+								Connect
+							</>
+						)}
+					</Button>
+				);
+		}
+	};
 
 	return (
 		<div className="h-full">
@@ -69,116 +165,68 @@ export default function ProfileSidebar({
 				<div className="flex flex-col items-center text-center">
 					<Avatar className="h-40 w-40 mb-4">
 						<AvatarImage
-							src={userData?.profilePicture || "/placeholder.svg"}
-							alt={userData?.firstName}
+							src={userData?.userProfile.profilePicture || "/placeholder.svg"}
+							alt={`${userData?.userProfile.firstName} ${userData?.userProfile.lastName}`}
 							className="w-full h-full object-cover"
 						/>
 						<AvatarFallback>
-							{userData?.firstName?.[0]}
-							{userData?.lastName?.[0]}
+							{userData?.userProfile.firstName?.[0]}
+							{userData?.userProfile.lastName?.[0]}
 						</AvatarFallback>
 					</Avatar>
 
 					<h1 className="text-2xl font-bold">
-						{userData?.firstName} {userData?.lastName}
+						{userData?.userProfile.firstName} {userData?.userProfile.lastName}
 					</h1>
 
 					<p className="text-muted-foreground mt-1">
-						{userData?.designation}{" "}
-						{userData?.startUp?.company && `of ${userData?.startUp?.company}`}
-						{userData?.investor?.companyName &&
-							`of ${userData?.investor?.companyName}`}
+						{userData?.userProfile.designation}{" "}
+						{userData?.userProfile.companyName &&
+							`of ${userData?.userProfile.companyName}`}
 					</p>
 
 					<div className="flex items-center mt-2 text-sm text-muted-foreground">
 						<MapPin className="h-4 w-4 mr-1" />
-						<span>{userData?.location || "Mumbai"}</span>
+						<span>
+							{userData?.userProfile.location || "Location not specified"}
+						</span>
 					</div>
 
-					{isPrivate && (
+					{/* {isPrivate && userData?.userProfile.email && (
 						<div className="mt-4 w-full">
 							<div className="bg-primary/10 text-primary rounded-md px-3 py-2 text-sm">
-								{userData?.email}
+								{userData.email}
 							</div>
 						</div>
-					)}
+					)} */}
 
 					<div className="flex gap-2 mt-4 w-full">
-						{!isPrivate && (
-							<Button
-								className={`flex-1 ${
-									connectionStatus !== "Connect"
-										? "bg-green-600 hover:bg-green-700"
-										: "bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] cursor-pointer"
-								}`}
-								onClick={handleConnect}
-							>
-								{connectionStatus}
-							</Button>
-						)}
-
-						{/* {!isPrivate && (
-							<Button variant="outline" className="flex-1">
-								<MessageSquare className="h-4 w-4" />
-							</Button>
-						)} */}
+						{!isPrivate && getConnectionButton()}
 					</div>
 
 					<div className="flex flex-col gap-4 w-full mt-6 text-center">
 						<div className="flex justify-between">
 							<p className="text-muted-foreground text-lg">Experience</p>
 							<p className="font-medium">
-								{userData?.yearsOfExperience || "0.7"} years
+								{userData?.userProfile.totalExperience} years
 							</p>
 						</div>
+
 						<div className="flex justify-between">
 							<p className="text-muted-foreground text-lg">Connections</p>
 							<p className="font-medium">
-								{formatConnectionCount(userData?.connections?.length || 0)}
+								{/* {formatConnectionCount(userData?.userProfile.connections?.length || 0)} */}
+								{userData?.userProfile.connections}
 							</p>
 						</div>
+
 						<div className="flex justify-between">
 							<p className="text-muted-foreground text-lg">Company</p>
 							<p className="font-medium truncate">
-								{userData?.startUp?.company ||
-									userData?.investor?.companyName ||
-									"Royce"}
+								{userData?.userProfile.companyName || "Not specified"}
 							</p>
 						</div>
 					</div>
-
-					{/* Navigation Menu */}
-					{/* <div className="w-full mt-6 border-t pt-4">
-						<nav className="space-y-1">
-							{navItems.map((item) => {
-								// Only show items that have corresponding data
-								const hasData =
-									userData?.[item.id === "company" ? "startUp" : item.id]
-										?.length > 0 ||
-									userData?.[item.id === "company" ? "investor" : item.id]
-										?.length > 0 ||
-									item.id === "about";
-
-								if (!hasData && item.id !== "about") return null;
-
-								return (
-									<button
-										key={item.id}
-										onClick={() => onScrollToSection(item.id)}
-										className={`flex items-center w-full px-3 py-2 text-sm rounded-md transition-colors
-                      ${
-												activeSection === item.id
-													? "bg-primary text-primary-foreground"
-													: "hover:bg-muted"
-											}`}
-									>
-										{item.icon}
-										<span className="ml-3">{item.label}</span>
-									</button>
-								);
-							})}
-						</nav>
-					</div> */}
 				</div>
 
 				<Button

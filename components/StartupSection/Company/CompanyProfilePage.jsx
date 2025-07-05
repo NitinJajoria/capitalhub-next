@@ -6,13 +6,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CompanyProfileTab from "@/components/StartupSection/Company/tabs/CompanyProfileTab.jsx";
 import DocumentationTab from "@/components/StartupSection/Company/tabs/DocumentationTab.jsx";
 import OnelinkProfileTab from "@/components/StartupSection/Company/tabs/OnelinkProfileTab.jsx";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function CompanyProfilePage() {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [activeTab, setActiveTab] = useState("company-profile");
 
 	return (
 		<div className="container mx-auto py-6 px-4 md:px-6 lg:px-8 min-h-screen">
-			<h1 className="text-3xl font-bold mb-6 text-center">Company Management</h1>
+			<h1 className="text-3xl font-bold mb-6 text-center">
+				Company Management
+			</h1>
 
 			<Tabs
 				defaultValue="company-profile"
@@ -24,8 +28,8 @@ export default function CompanyProfilePage() {
 						value="company-profile"
 						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full ${
 							activeTab === "company-profile"
-								? "bg-orange-500 hover:bg-orange-600"
-								: "hover:bg-orange-500/20"
+								? `bg-${highlightColor}-500 hover:bg-${highlightColor}-600`
+								: `hover:bg-${highlightColor}-500/20`
 						}`}
 					>
 						Company Profile
@@ -34,8 +38,8 @@ export default function CompanyProfilePage() {
 						value="documentation"
 						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full ${
 							activeTab === "documentation"
-								? "bg-orange-500 hover:bg-orange-600"
-								: "hover:bg-orange-500/20"
+								? `bg-${highlightColor}-500 hover:bg-${highlightColor}-600`
+								: `hover:bg-${highlightColor}-500/20`
 						}`}
 					>
 						Documentation
@@ -44,8 +48,8 @@ export default function CompanyProfilePage() {
 						value="onelink-profile"
 						className={`mx-1 h-[40px] text-base cursor-pointer rounded-full col-span-2 md:col-span-1 ${
 							activeTab === "onelink-profile"
-								? "bg-orange-500 hover:bg-orange-600"
-								: "hover:bg-orange-500/20"
+								? `bg-${highlightColor}-500 hover:bg-${highlightColor}-600`
+								: `hover:bg-${highlightColor}-500/20`
 						}`}
 					>
 						Onelink Profile

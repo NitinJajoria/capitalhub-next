@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import NewExperienceForm from "@/components/Shared/Profile/EducationExperience/NewExperienceForm.jsx";
 import ExperienceList from "@/components/Shared/Profile/EducationExperience/ExperienceList.jsx";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function ExperienceSection({
 	experiences,
@@ -15,6 +16,7 @@ export default function ExperienceSection({
 	onSaveExisting,
 	isLoading,
 }) {
+	const { highlightColor } = useCurrentSection();
 	return (
 		<div className="space-y-4">
 			<div className="flex justify-between items-center">
@@ -64,7 +66,7 @@ export default function ExperienceSection({
 				<Button
 					onClick={onSaveExisting}
 					disabled={isLoading}
-					className="w-full bg-orange-600 hover:bg-orange-700"
+					className={`w-full bg-${highlightColor}-600 hover:bg-${highlightColor}-700`}
 				>
 					{isLoading ? (
 						<>

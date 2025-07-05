@@ -73,13 +73,16 @@ export default function CompanyDetailsCard({ company, setCompany, canEdit }) {
 					</div>
 				)}
 				{!canEdit && (
-					<Badge variant="secondary" className="bg-[var(--background-secondary)]">
+					<Badge
+						variant="secondary"
+						className="bg-[var(--background-secondary)]"
+					>
 						View Only
 					</Badge>
 				)}
 			</CardHeader>
 			<CardContent className="space-y-4">
-				<div className="flex items-start gap-4">
+				<div className="flex flex-col lg:flex-row items-start gap-4">
 					<img
 						src={company.logo || "/placeholder.svg"}
 						alt={company.name}
@@ -145,9 +148,7 @@ export default function CompanyDetailsCard({ company, setCompany, canEdit }) {
 							</div>
 						) : (
 							<>
-								<h3 className="text-xl font-semibold">
-									{company.name}
-								</h3>
+								<h3 className="text-xl font-semibold">{company.name}</h3>
 								<div className="flex flex-wrap gap-4 mt-2 text-sm">
 									<div className="flex items-center gap-1">
 										<MapPin className="w-4 h-4" />

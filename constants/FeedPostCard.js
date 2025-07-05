@@ -573,24 +573,16 @@ const formatTimeAgo = (dateString) => {
 };
 
 const transformServerPostToComponentFormat = (serverPost) => {
-	const user = serverPost.user;
-
 	return {
 		id: serverPost._id,
-		author: `${user.firstName} ${user.lastName}`,
-		verified: user.isTopVoice?.status || false,
-		location: user.location || null,
-		position: user.designation || user.bio || "Entrepreneur",
-		timeAgo: formatTimeAgo(serverPost.createdAt),
-		content: {
-			text: serverPost.description,
-			title: null, // Server doesn't seem to have separate titles
-		},
-		// images: [serverPost.image] || serverPost.images || [],
-		images: [
-			...(serverPost.images || []),
-			...(serverPost.image ? [serverPost.image] : []),
-		],
+		author: `${serverPost.userFirstName} ${serverPost.userLastName}`,
+		authorImage: serverPost.userImage,
+		verified: serverPost.userIsSubscribed || false,
+		// location: user.location || null,
+		position: serverPost.userDesignation || user.bio || "Entrepreneur",
+		timeAgo: serverPost.createdAt,
+		description: serverPost.description,
+		images: serverPost.image,
 		video: serverPost.video || null,
 		poll:
 			serverPost.pollOptions?.length > 0

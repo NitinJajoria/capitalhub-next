@@ -7,14 +7,16 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Edit, Save, X, Upload } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
-export default function BasicDetailsCard({ user, setUser }) {
+export default function BasicDetailsCard({ userData, setUser }) {
+	const { highlightColor } = useCurrentSection();
 	const [isEditing, setIsEditing] = useState(false);
 	const [formData, setFormData] = useState({
-		name: user.name,
-		username: user.username,
-		designation: user.designation,
-		avatar: user.avatar,
+		name: userData.firstName + " " + userData.lastName,
+		username: userData.userName,
+		designation: userData.designation,
+		avatar: userData.profilePicture,
 	});
 
 	const handleSave = () => {
@@ -24,10 +26,10 @@ export default function BasicDetailsCard({ user, setUser }) {
 
 	const handleCancel = () => {
 		setFormData({
-			name: user.name,
-			username: user.username,
-			designation: user.designation,
-			avatar: user.avatar,
+			name: userData.firstName + " " + userData.lastName,
+			username: userData.userName,
+			designation: userData.designation,
+			avatar: userData.profilePicture,
 		});
 		setIsEditing(false);
 	};
@@ -53,7 +55,7 @@ export default function BasicDetailsCard({ user, setUser }) {
 							<Button
 								size="sm"
 								onClick={handleSave}
-								className="bg-orange-600 hover:bg-orange-700"
+								className={`bg-${highlightColor}-600 hover:bg-${highlightColor}-700`}
 							>
 								<Save className="w-4 h-4" />
 							</Button>
@@ -85,7 +87,9 @@ export default function BasicDetailsCard({ user, setUser }) {
 							</AvatarFallback>
 						</Avatar>
 						{isEditing && (
-							<label className="absolute -bottom-2 -right-2 bg-orange-600 rounded-full p-1 cursor-pointer hover:bg-orange-700 transition-colors">
+							<label
+								className={`absolute -bottom-2 -right-2 bg-${highlightColor}-600 rounded-full p-1 cursor-pointer hover:bg-${highlightColor}-700 transition-colors`}
+							>
 								<Upload className="w-3 h-3 text-white" />
 								<input
 									type="file"
@@ -142,7 +146,7 @@ export default function BasicDetailsCard({ user, setUser }) {
 								<p className="">{user.designation}</p>
 								<Badge
 									variant="secondary"
-									className="bg-orange-600/20 text-orange-400"
+									className={`bg-${highlightColor}-600/20 text-${highlightColor}-400`}
 								>
 									{user.connections} Connections
 								</Badge>

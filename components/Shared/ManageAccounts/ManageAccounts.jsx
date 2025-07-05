@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,25 +9,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Check, Trash2, User } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { Trash2, User, Loader2, Eye, EyeOff } from "lucide-react";
 import GoldenTick from "@/public/Images/HomeFeed/GoldenTick.svg";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
-import { useUserDetails } from "@/hooks/useUserDetails.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
+import { useRequestPasswordResetMutation } from "@/redux/api/userApi.js";
 import LogoutPopup from "@/components/Popup/LogoutPopup.jsx";
 
 export default function ManageAccounts() {
 	const { currentSection, highlightColor } = useCurrentSection();
-	const { fullName, profilePic, email, isAuthenticated, isSubscribed } =
-		useUserDetails();
+	const { fullName, profilePic, email, isSubscribed } = useCurrentUserData();
+
+	// Get current user from Redux state
+	const currentUser = useSelector((state) => state.auth?.user);
+
 	const [isLogoutPopupOpen, setIsLogoutPopupOpen] = useState(false);
-	const [activeTab, setActiveTab] = useState("account");
-	const [user, setUser] = useState({
-		firstName: "",
-		lastName: "",
-		email: "",
-		profilePicture: "",
-		verified: false,
-	});
 
 	// Password change state
 	const [passwordData, setPasswordData] = useState({
@@ -35,53 +33,110 @@ export default function ManageAccounts() {
 		confirmPassword: "",
 	});
 
-	// Load user data from localStorage only after component mounts
-	useEffect(() => {
-		const storedUser = localStorage.getItem("loggedInUser");
-		if (storedUser) {
-			try {
-				setUser(JSON.parse(storedUser));
-			} catch (error) {
-				console.error("Error parsing user data:", error);
-			}
-		}
-	}, []);
+	// Password visibility state
+	const [showPasswords, setShowPasswords] = useState({
+		old: false,
+		new: false,
+		confirm: false,
+	});
+
+	// Form validation state
+	const [validationErrors, setValidationErrors] = useState({});
+
+	// RTK Query mutation hook
+	const [requestPasswordReset, { isLoading: isResettingPassword }] =
+		useRequestPasswordResetMutation();
 
 	const handlePasswordChange = (e) => {
 		const { name, value } = e.target;
 		setPasswordData((prev) => ({ ...prev, [name]: value }));
+
+		// Clear validation errors when user starts typing
+		if (validationErrors[name]) {
+			setValidationErrors((prev) => ({ ...prev, [name]: "" }));
+		}
 	};
 
-	const handleSavePassword = (e) => {
+	const togglePasswordVisibility = (field) => {
+		setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
+	};
+
+	const validatePasswords = () => {
+		const errors = {};
+
+		// Check if new password is provided
+		if (!passwordData.newPassword.trim()) {
+			errors.newPassword = "New password is required";
+		} else if (passwordData.newPassword.length < 6) {
+			errors.newPassword = "Password must be at least 6 characters long";
+		}
+
+		// Check if confirm password is provided
+		if (!passwordData.confirmPassword.trim()) {
+			errors.confirmPassword = "Please confirm your new password";
+		}
+
+		// Check if passwords match
+		if (passwordData.newPassword && passwordData.confirmPassword) {
+			if (passwordData.newPassword !== passwordData.confirmPassword) {
+				errors.confirmPassword = "New passwords don't match";
+			}
+		}
+
+		// Check if old password is provided (if your API requires it)
+		if (!passwordData.oldPassword.trim()) {
+			errors.oldPassword = "Current password is required";
+		}
+
+		setValidationErrors(errors);
+		return Object.keys(errors).length === 0;
+	};
+
+	const handleSavePassword = async (e) => {
 		e.preventDefault();
-		// Validate passwords
-		if (passwordData.newPassword !== passwordData.confirmPassword) {
-			alert("New passwords don't match");
+
+		// Validate passwords first
+		if (!validatePasswords()) {
+			toast.error("Please fix the errors below and try again.");
 			return;
 		}
 
-		// Submit password change
-		console.log("Password change submitted:", passwordData);
-		// Reset form
-		setPasswordData({
-			oldPassword: "",
-			newPassword: "",
-			confirmPassword: "",
-		});
+		try {
+			// Use email or username for password reset
+			const usernameOrEmail =
+				currentUser?.email || currentUser?.userName || email;
+
+			if (!usernameOrEmail) {
+				toast.error(
+					"Unable to identify user account. Please try logging in again."
+				);
+				return;
+			}
+
+			const result = await requestPasswordReset({
+				usernameOrEmail: usernameOrEmail,
+				password: passwordData.newPassword,
+			}).unwrap();
+
+			toast.success("Password reset successful!");
+
+			// Reset form on success
+			setPasswordData({
+				oldPassword: "",
+				newPassword: "",
+				confirmPassword: "",
+			});
+			setValidationErrors({});
+			setShowPasswords({ old: false, new: false, confirm: false });
+		} catch (error) {
+			console.error("Password reset failed:", error);
+
+			toast.error("Something went wrong. Please try again.");
+		}
 	};
 
 	const handleLogout = () => {
 		setIsLogoutPopupOpen(true);
-	};
-
-	const handleViewProfile = () => {
-		console.log("Viewing profile...");
-		// Implement profile view navigation
-	};
-
-	const handleAddAccount = () => {
-		console.log("Adding account...");
-		// Implement add account logic
 	};
 
 	// Close logout popup
@@ -108,7 +163,7 @@ export default function ManageAccounts() {
 	};
 
 	return (
-		<div className="p-4 md:p-8 mt-20">
+		<div className="p-4 md:p-8">
 			<motion.div
 				className="grid grid-cols-1 md:grid-cols-3 gap-6"
 				variants={containerVariants}
@@ -122,55 +177,109 @@ export default function ManageAccounts() {
 							<div
 								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
 							>
-								<User className="h-5 w-5 " />
+								<User className="h-5 w-5" />
 							</div>
-							<CardTitle className="">Change Password</CardTitle>
+							<CardTitle>Reset Password</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<form onSubmit={handleSavePassword} className="space-y-4">
 								<div className="space-y-2">
 									<label htmlFor="oldPassword" className="text-sm">
-										Old Password
+										Current Password
 									</label>
-									<Input
-										id="oldPassword"
-										name="oldPassword"
-										type="password"
-										value={passwordData.oldPassword}
-										onChange={handlePasswordChange}
-										className="bg-[#1e1e1e] border-[#333333] "
-										required
-									/>
+									<div className="relative">
+										<Input
+											id="oldPassword"
+											name="oldPassword"
+											type={showPasswords.old ? "text" : "password"}
+											value={passwordData.oldPassword}
+											onChange={handlePasswordChange}
+											className="bg-[#1e1e1e] border-[#333333] pr-10"
+											required
+										/>
+										<button
+											type="button"
+											className="absolute inset-y-0 right-0 pr-3 flex items-center"
+											onClick={() => togglePasswordVisibility("old")}
+										>
+											{showPasswords.old ? (
+												<EyeOff className="h-4 w-4 text-gray-400" />
+											) : (
+												<Eye className="h-4 w-4 text-gray-400" />
+											)}
+										</button>
+									</div>
+									{validationErrors.oldPassword && (
+										<p className="text-sm text-red-500">
+											{validationErrors.oldPassword}
+										</p>
+									)}
 								</div>
 
 								<div className="space-y-2">
 									<label htmlFor="newPassword" className="text-sm">
 										New Password
 									</label>
-									<Input
-										id="newPassword"
-										name="newPassword"
-										type="password"
-										value={passwordData.newPassword}
-										onChange={handlePasswordChange}
-										className="bg-[#1e1e1e] border-[#333333] "
-										required
-									/>
+									<div className="relative">
+										<Input
+											id="newPassword"
+											name="newPassword"
+											type={showPasswords.new ? "text" : "password"}
+											value={passwordData.newPassword}
+											onChange={handlePasswordChange}
+											className="bg-[#1e1e1e] border-[#333333] pr-10"
+											required
+										/>
+										<button
+											type="button"
+											className="absolute inset-y-0 right-0 pr-3 flex items-center"
+											onClick={() => togglePasswordVisibility("new")}
+										>
+											{showPasswords.new ? (
+												<EyeOff className="h-4 w-4 text-gray-400" />
+											) : (
+												<Eye className="h-4 w-4 text-gray-400" />
+											)}
+										</button>
+									</div>
+									{validationErrors.newPassword && (
+										<p className="text-sm text-red-500">
+											{validationErrors.newPassword}
+										</p>
+									)}
 								</div>
 
 								<div className="space-y-2">
 									<label htmlFor="confirmPassword" className="text-sm">
-										Confirm Password
+										Confirm New Password
 									</label>
-									<Input
-										id="confirmPassword"
-										name="confirmPassword"
-										type="password"
-										value={passwordData.confirmPassword}
-										onChange={handlePasswordChange}
-										className="bg-[#1e1e1e] border-[#333333] "
-										required
-									/>
+									<div className="relative">
+										<Input
+											id="confirmPassword"
+											name="confirmPassword"
+											type={showPasswords.confirm ? "text" : "password"}
+											value={passwordData.confirmPassword}
+											onChange={handlePasswordChange}
+											className="bg-[#1e1e1e] border-[#333333] pr-10"
+											required
+										/>
+										<button
+											type="button"
+											className="absolute inset-y-0 right-0 pr-3 flex items-center"
+											onClick={() => togglePasswordVisibility("confirm")}
+										>
+											{showPasswords.confirm ? (
+												<EyeOff className="h-4 w-4 text-gray-400" />
+											) : (
+												<Eye className="h-4 w-4 text-gray-400" />
+											)}
+										</button>
+									</div>
+									{validationErrors.confirmPassword && (
+										<p className="text-sm text-red-500">
+											{validationErrors.confirmPassword}
+										</p>
+									)}
 								</div>
 
 								<motion.div
@@ -180,9 +289,17 @@ export default function ManageAccounts() {
 								>
 									<Button
 										type="submit"
-										className={`w-full bg-${highlightColor}-500 hover:bg-${highlightColor}-600 `}
+										className={`w-full bg-${highlightColor}-500 hover:bg-${highlightColor}-600`}
+										disabled={isResettingPassword}
 									>
-										Save Changes
+										{isResettingPassword ? (
+											<>
+												<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+												Updating Password...
+											</>
+										) : (
+											"Save Changes"
+										)}
 									</Button>
 								</motion.div>
 							</form>
@@ -197,31 +314,27 @@ export default function ManageAccounts() {
 							<div
 								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
 							>
-								<User className="h-5 w-5 " />
+								<User className="h-5 w-5" />
 							</div>
-							<CardTitle className="">Present account</CardTitle>
+							<CardTitle>Present account</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="flex items-center gap-4 mb-6">
 								<div className="relative">
 									<Avatar className="h-12 w-12">
-										<AvatarImage src={profilePic} alt={fullName} />
+										<AvatarImage
+											src={profilePic || "/placeholder.svg"}
+											alt={fullName}
+										/>
 										<AvatarFallback>{fullName.charAt(0)}</AvatarFallback>
 									</Avatar>
-									{/* {user.verified && (
-										<div
-											className={`absolute -right-1 -bottom-1 bg-${highlightColor}-500 rounded-full p-1`}
-										>
-											<Check className="h-3 w-3 " />
-										</div>
-									)} */}
 								</div>
 								<div>
 									<h3 className="text-lg font-semibold flex gap-2">
 										{fullName ? fullName : "User Name"}
 										{isSubscribed && (
 											<Image
-												src={GoldenTick}
+												src={GoldenTick || "/placeholder.svg"}
 												alt="GoldenTick"
 												width={20}
 												height={20}
@@ -276,16 +389,19 @@ export default function ManageAccounts() {
 							<div
 								className={`w-10 h-10 rounded-full bg-${highlightColor}-500 flex items-center justify-center`}
 							>
-								<User className="h-5 w-5 " />
+								<User className="h-5 w-5" />
 							</div>
-							<CardTitle className="">Accounts</CardTitle>
+							<CardTitle>Accounts</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="flex items-center justify-between mb-6">
 								<div className="flex items-center gap-4">
 									<div className="relative">
 										<Avatar className="h-12 w-12">
-											<AvatarImage src={profilePic} alt={fullName} />
+											<AvatarImage
+												src={profilePic || "/placeholder.svg"}
+												alt={fullName}
+											/>
 											<AvatarFallback>{fullName.charAt(0)}</AvatarFallback>
 										</Avatar>
 									</div>
@@ -294,7 +410,7 @@ export default function ManageAccounts() {
 											{fullName ? fullName : "User Name"}
 											{isSubscribed && (
 												<Image
-													src={GoldenTick}
+													src={GoldenTick || "/placeholder.svg"}
 													alt="GoldenTick"
 													width={20}
 													height={20}
@@ -307,7 +423,7 @@ export default function ManageAccounts() {
 									</div>
 								</div>
 
-								<button className=" hover:text-red-500 transition-colors cursor-pointer">
+								<button className="hover:text-red-500 transition-colors cursor-pointer">
 									<Trash2 className="h-5 w-5" />
 								</button>
 							</div>
@@ -318,8 +434,7 @@ export default function ManageAccounts() {
 							>
 								<Link href="/login">
 									<Button
-										onClick={handleAddAccount}
-										className="w-full bg-[#333333] hover:bg-[#444444] cursor-pointer"
+										className={`w-full bg-${highlightColor}-500 hover:bg-${highlightColor}-600 cursor-pointer`}
 									>
 										Add account
 									</Button>

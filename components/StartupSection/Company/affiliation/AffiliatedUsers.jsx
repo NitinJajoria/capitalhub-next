@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { MdOutlineExpandLess, MdOutlineExpandMore } from "react-icons/md";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 const DefaultAvatar =
 	"https://res.cloudinary.com/drjt9guif/image/upload/v1723448166/TheCapitalHub/startUps/logos/viprylq9wb7e4qx6u8dt.webp";
 // "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp";
@@ -12,11 +13,12 @@ export default function AffiliatedUsers({
 	isOwner = false,
 	onUserClick,
 }) {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const [showUsers, setShowUsers] = useState(false);
 
-	const handleUserClick = (username) => {
+	const handleUserClick = (user) => {
 		if (onUserClick) {
-			onUserClick(username);
+			onUserClick(user);
 		}
 	};
 
@@ -59,7 +61,7 @@ export default function AffiliatedUsers({
 									<div
 										key={user._id}
 										className="flex items-center p-3 rounded-lg bg-[var(--background-tertiary)] dark:hover:bg-[var(--background-secondary)] cursor-pointer transition-colors"
-										onClick={() => handleUserClick(user.userName)}
+										onClick={() => handleUserClick(user)}
 									>
 										<Avatar className="h-12 w-12 border-2 border-orange-500">
 											<AvatarImage

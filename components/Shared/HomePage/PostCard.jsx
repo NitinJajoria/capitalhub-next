@@ -7,7 +7,6 @@ import PostCardHeader from "./PostCardComponents/PostCardHeader";
 import PostCardFooter from "./PostCardComponents/PostCardFooter";
 import PostCardSkeleton from "./PostCardComponents/PostCardSkeleton";
 // import CapitalHubLogoCircle from "@/public/Images/CapitalHubLogoCircle.png";
-import { transformServerPostToComponentFormat } from "@/constants/FeedPostCard.js";
 
 // Lazy loaded components for code splitting
 const PostCardContent = lazy(() =>
@@ -19,16 +18,12 @@ const PostCardComments = lazy(() =>
 
 export default function PostCard({
 	pageTheme = "startup",
-	post: serverPost,
-	currentUser,
+	post,
 	onLike,
 	onBookmark,
 	onShare,
 	onComment,
 }) {
-	const post = transformServerPostToComponentFormat(serverPost);
-	// console.log("post", post.id, post);
-
 	const [showComments, setShowComments] = useState(false);
 	const [liked, setLiked] = useState(post.isLiked || false);
 	const [bookmarked, setBookmarked] = useState(post.isBookmarked || false);
@@ -70,17 +65,11 @@ export default function PostCard({
 		>
 			<div className="flex">
 				<div className="flex flex-col flex-1">
-					<PostCardHeader
-						author={post.author}
-						verified={post.verified}
-						location={post.location}
-						position={post.position}
-						timeAgo={post.timeAgo}
-						pageTheme={pageTheme}
-					/>
+					<PostCardHeader post={post} pageTheme={pageTheme} />
 
 					<Suspense fallback={<PostCardSkeleton type="content" />}>
 						<PostCardContent
+							post={post}
 							content={post.content}
 							readinessUpdate={post.readinessUpdate}
 							tractionUpdate={post.tractionUpdate}
@@ -110,10 +99,7 @@ export default function PostCard({
 				</div>
 			</div>
 			<PostCardFooter
-				likesCount={likesCount}
-				commentsCount={commentsCount}
-				liked={liked}
-				bookmarked={bookmarked}
+				post={post}
 				onLike={handleLike}
 				onComment={handleCommentClick}
 				onShare={() => onShare?.(post.id)}
@@ -125,9 +111,8 @@ export default function PostCard({
 			{showComments && (
 				<Suspense fallback={<PostCardSkeleton type="comments" />}>
 					<PostCardComments
-						postId={post.id}
+						postId={post.postId}
 						comments={post.comments}
-						currentUser={currentUser}
 						onCommentSubmit={handleCommentSubmit}
 						pageTheme={pageTheme}
 					/>

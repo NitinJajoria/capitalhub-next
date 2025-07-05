@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Shield } from "lucide-react";
 import Avatar1 from "@/public/Images/avatars/Avatar1.jpg";
 import GoldenTick from "@/public/Images/HomeFeed/GoldenTick.svg";
-import { useUserDetails } from "@/hooks/useUserDetails.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 export default function ProfileCard({ pageTheme = "startup" }) {
 	const themeColor = pageTheme === "startup" ? "orange" : "lime";
 	const { fullName, profilePic, isSubscribed, email, designation } =
-		useUserDetails();
+		useCurrentUserData();
 	const { currentSection } = useCurrentSection();
 
 	return (

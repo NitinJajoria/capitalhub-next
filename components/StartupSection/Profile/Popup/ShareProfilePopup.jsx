@@ -66,7 +66,7 @@ export default function ShareProfilePopup({
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="w-fit">
 				<DialogHeader>
 					<DialogTitle>Share Profile</DialogTitle>
 				</DialogHeader>

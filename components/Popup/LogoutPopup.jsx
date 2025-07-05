@@ -7,8 +7,10 @@ import { clearUser } from "@/redux/slices/authSlice";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 const LogoutPopup = ({ isOpen, onClose }) => {
+	const { currentSection, highlightColor } = useCurrentSection();
 	const dispatch = useDispatch();
 	const router = useRouter();
 
@@ -21,8 +23,8 @@ const LogoutPopup = ({ isOpen, onClose }) => {
 			localStorage.removeItem("accessToken");
 			localStorage.removeItem("isLoggedIn");
 			localStorage.removeItem("userVisit");
-			localStorage.removeItem("InvestorAccounts");
-			localStorage.removeItem("StartupAccounts");
+			// localStorage.removeItem("InvestorAccounts");
+			// localStorage.removeItem("StartupAccounts");
 
 			// Show success message
 			toast.success("Logged out successfully!");
@@ -39,8 +41,8 @@ const LogoutPopup = ({ isOpen, onClose }) => {
 			localStorage.removeItem("accessToken");
 			localStorage.removeItem("isLoggedIn");
 			localStorage.removeItem("userVisit");
-			localStorage.removeItem("InvestorAccounts");
-			localStorage.removeItem("StartupAccounts");
+			// localStorage.removeItem("InvestorAccounts");
+			// localStorage.removeItem("StartupAccounts");
 
 			toast.success("Logged out successfully!");
 			onClose();
@@ -123,7 +125,7 @@ const LogoutPopup = ({ isOpen, onClose }) => {
 							className="flex items-center justify-center mb-6"
 							variants={iconVariants}
 						>
-							<div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center">
+							<div className={`w-16 h-16 bg-${highlightColor}-500 rounded-2xl flex items-center justify-center`}>
 								<LogOut className="w-8 h-8 text-white" />
 							</div>
 						</motion.div>
@@ -137,7 +139,7 @@ const LogoutPopup = ({ isOpen, onClose }) => {
 						>
 							<h2 className="text-white text-xl font-medium">
 								Are you sure you want to{" "}
-								<span className="text-orange-500 font-semibold">Log Out?</span>
+								<span className={`text-${highlightColor}-500 font-semibold`}>Log Out?</span>
 							</h2>
 						</motion.div>
 
@@ -159,7 +161,7 @@ const LogoutPopup = ({ isOpen, onClose }) => {
 							{/* Logout Button */}
 							<Button
 								onClick={handleLogout}
-								className="flex-1 bg-orange-500 hover:bg-orange-600 text-white h-12 rounded-full font-medium transition-all duration-200 hover:scale-105 disabled:opacity-50 cursor-pointer"
+								className={`flex-1 bg-${highlightColor}-500 hover:bg-${highlightColor}-600 text-white h-12 rounded-full font-medium transition-all duration-200 hover:scale-105 disabled:opacity-50 cursor-pointer`}
 							>
 								Log out
 							</Button>

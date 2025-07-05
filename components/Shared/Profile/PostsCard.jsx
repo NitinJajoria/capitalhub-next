@@ -13,6 +13,7 @@ import {
 	Bookmark,
 	MoreHorizontal,
 } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 const mockPosts = {
 	featured: [
@@ -80,6 +81,7 @@ const mockPosts = {
 };
 
 export default function PostsCard({ userId }) {
+	const { highlightColor } = useCurrentSection();
 	const [activeTab, setActiveTab] = useState("featured");
 
 	const PostItem = ({ post }) => (
@@ -163,32 +165,35 @@ export default function PostsCard({ userId }) {
 					<TabsList className="grid w-full grid-cols-4 bg-[var(--background-secondary)]">
 						<TabsTrigger
 							value="featured"
-							className="data-[state=active]:bg-orange-600 text-xs"
+							className={`data-[state=active]:bg-${highlightColor}-600 text-xs`}
 						>
 							Featured
 						</TabsTrigger>
 						<TabsTrigger
 							value="company"
-							className="data-[state=active]:bg-orange-600 text-xs"
+							className={`data-[state=active]:bg-${highlightColor}-600 text-xs`}
 						>
 							Company
 						</TabsTrigger>
 						<TabsTrigger
 							value="my"
-							className="data-[state=active]:bg-orange-600 text-xs"
+							className={`data-[state=active]:bg-${highlightColor}-600 text-xs`}
 						>
 							My Posts
 						</TabsTrigger>
 						<TabsTrigger
 							value="saved"
-							className="data-[state=active]:bg-orange-600 text-xs"
+							className={`data-[state=active]:bg-${highlightColor}-600 text-xs`}
 						>
 							Saved
 						</TabsTrigger>
 					</TabsList>
 
 					<div className="mt-4">
-						<TabsContent value="featured" className="grid grid-cols-2 gap-4">
+						<TabsContent
+							value="featured"
+							className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+						>
 							{mockPosts.featured.map((post) => (
 								<PostItem key={post.id} post={post} />
 							))}

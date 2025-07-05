@@ -5,17 +5,16 @@ import { FiX } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { useUserDetails } from "@/hooks/useUserDetails.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 
 const PostHeader = ({
-	user,
 	postType,
 	setPostType,
 	onClose,
 	communityId,
 	isInvestor,
 }) => {
-	const { fullName, profilePic, isAuthenticated } = useUserDetails();
+	const { fullName, profilePic, isAuthenticated } = useCurrentUserData();
 
 	return (
 		<div className="flex justify-between items-center">

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MessageCircle } from "lucide-react";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
 
 const connections = [
 	{
@@ -38,6 +39,7 @@ const connections = [
 ];
 
 export default function ConnectionsCard() {
+	const { highlightColor } = useCurrentSection();
 	return (
 		<Card className="bg-[var(--background-primary)] border-white/20 backdrop-blur-sm">
 			<CardHeader>
@@ -63,14 +65,12 @@ export default function ConnectionsCard() {
 								</AvatarFallback>
 							</Avatar>
 							<div>
-								<h4 className="font-semibold text-sm">
-									{connection.name}
-								</h4>
+								<h4 className="font-semibold text-sm">{connection.name}</h4>
 								<p className="text-xs">{connection.role}</p>
 							</div>
 							<Button
 								size="sm"
-								className="w-full bg-orange-600 hover:bg-orange-700"
+								className={`w-full bg-${highlightColor}-600 hover:bg-${highlightColor}-700`}
 							>
 								<MessageCircle className="w-4 h-4 mr-1" />
 								Message
