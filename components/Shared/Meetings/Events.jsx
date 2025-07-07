@@ -9,45 +9,61 @@ import EventCard from "@/components/StartupSection/Meeting/EventCard.jsx";
 import LoadingSpinner from "@/components/StartupSection/Meeting/LoadingSpinner.jsx";
 import CreateEventModal from "@/components/StartupSection/Meeting/CreateEventPopup.jsx";
 import { useCurrentSection } from "@/hooks/useCurrentSection.js";
+import { useGetEventsByUserQuery } from "@/redux/api/startupApi";
 
-// Dummy data
-const dummyEvents = [
-	{
-		id: "1",
-		title: "Product Strategy Session",
-		duration: 60,
-		eventType: "Public",
-		price: 500,
-		bookings: 12,
-		username: "john-doe",
-		isActive: true,
-	},
-	{
-		id: "2",
-		title: "Technical Consultation",
-		duration: 30,
-		eventType: "Private",
-		price: 0,
-		bookings: 5,
-		username: "john-doe",
-		isActive: true,
-	},
-];
+// const dummyEvents = [
+// 	{
+// 		id: "1",
+// 		title: "Product Strategy Session",
+// 		duration: 60,
+// 		eventType: "Public",
+// 		price: 500,
+// 		bookings: 12,
+// 		username: "john-doe",
+// 		isActive: true,
+// 	},
+// 	{
+// 		id: "2",
+// 		title: "Technical Consultation",
+// 		duration: 30,
+// 		eventType: "Private",
+// 		price: 0,
+// 		bookings: 5,
+// 		username: "john-doe",
+// 		isActive: true,
+// 	},
+// ];
 
 export default function EventsPage() {
 	const { currentSection, highlightColor } = useCurrentSection();
-	const [events, setEvents] = useState([]);
-	const [loading, setLoading] = useState(true);
+	
+	// const [events, setEvents] = useState([]);
+	// const [loading, setLoading] = useState(true);
+	
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [copiedLinks, setCopiedLinks] = useState({});
 
-	useEffect(() => {
-		// Simulate API call
-		setTimeout(() => {
-			setEvents(dummyEvents);
-			setLoading(false);
-		}, 1000);
-	}, []);
+	// useEffect(() => {
+	// 	// Simulate API call
+	// 	setTimeout(() => {
+	// 		setEvents(dummyEvents);
+	// 		setLoading(false);
+	// 	}, 1000);
+	// }, []);
+
+	// API query for events
+	const { 
+		data: eventsData, 
+		isLoading: isEventsLoading, 
+		isError: isEventsError, 
+		error: eventsError,
+		refetch: refetchEvents
+	} = useGetEventsByUserQuery();
+
+
+	const eventData = eventsData?.data || [];
+	const events = eventData;
+	const loading = isEventsLoading;
 
 	const handleCopy = (eventId) => {
 		setCopiedLinks((prev) => ({ ...prev, [eventId]: true }));
@@ -58,27 +74,60 @@ export default function EventsPage() {
 	};
 
 	const handleDelete = (eventId) => {
-		setEvents((prev) => prev.filter((event) => event.id !== eventId));
+		
+		// setEvents((prev) => prev.filter((event) => event.id !== eventId));
+		
 		toast.success("Event deleted!, Event has been successfully deleted.");
+		
+		// Refetch events after deletion
+		refetchEvents();
 	};
 
 	const handleCreateEvent = (eventData) => {
-		const newEvent = {
-			id: Date.now().toString(),
-			...eventData,
-			bookings: 0,
-			username: "john-doe",
-			isActive: true,
-		};
-		setEvents((prev) => [newEvent, ...prev]);
-		setIsModalOpen(false);
+		// const newEvent = {
+		// 	id: Date.now().toString(),
+		// 	...eventData,
+		// 	bookings: 0,
+		// 	username: "john-doe",
+		// 	isActive: true,
+		// };
+		// setEvents((prev) => [newEvent, ...prev]);
+		
 		toast.success("Event created!, Event has been successfully created.");
+		setIsModalOpen(false);
+		
+		// Refetch events after creation
+		refetchEvents();
 	};
 
 	if (loading) {
 		return (
 			<div>
 				<LoadingSpinner />
+			</div>
+		);
+	}
+
+	if (isEventsError) {
+		return (
+			<div className="h-[calc(100vh-65px)] p-8">
+				<motion.div
+					initial={{ opacity: 0, y: 20 }}
+					animate={{ opacity: 1, y: 0 }}
+					className="h-full space-y-6 bg-[var(--background-primary)] rounded-lg p-6"
+				>
+					<div className="text-center py-12">
+						<p className="text-red-500 mb-4">
+							Failed to load events: {eventsError?.message || 'Unknown error'}
+						</p>
+						<Button
+							onClick={() => refetchEvents()}
+							className={`bg-${highlightColor}-500 hover:bg-${highlightColor}-600`}
+						>
+							Retry
+						</Button>
+					</div>
+				</motion.div>
 			</div>
 		);
 	}
@@ -117,9 +166,10 @@ export default function EventsPage() {
 								transition={{ delay: index * 0.1 }}
 							>
 								<EventCard
-									event={event}
+									event={event}  
 									onCopy={handleCopy}
 									onDelete={handleDelete}
+									copiedLinks={copiedLinks}
 								/>
 							</motion.div>
 						))}
