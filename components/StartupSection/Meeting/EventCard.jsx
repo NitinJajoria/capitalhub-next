@@ -14,10 +14,21 @@ import { Badge } from "@/components/ui/badge";
 
 export default function EventCard({ event, onCopy, onDelete, onViewBookings }) {
 	const handleCopy = () => {
-		const link = `${window.location.origin}/meeting/schedule/${event.username}/${event.id}`;
+		const link = `${event.url}`;
 		navigator.clipboard.writeText(link);
 		onCopy?.(event.id);
 	};
+// to reove rupee symbol
+	const extractPrice = (priceStr) => {
+		if (!priceStr) return 0;
+		const numStr = priceStr.toString().replace(/[₹\s]/g, '');
+		return parseFloat(numStr) || 0;
+	};
+
+	// Calculate final price after discount
+	const originalPrice = extractPrice(event?.price);
+	const discountAmount = extractPrice(event?.discount);
+	const finalPrice = Math.max(0, originalPrice - discountAmount);
 
 	return (
 		<motion.div
@@ -32,26 +43,33 @@ export default function EventCard({ event, onCopy, onDelete, onViewBookings }) {
 					<div className="flex items-center gap-4 text-sm text-muted-foreground">
 						<div className="flex items-center gap-1">
 							<Clock className="h-4 w-4" />
-							{event.duration} mins
+							{event?.duration}
 						</div>
 						<div className="flex items-center gap-1">
 							<Calendar className="h-4 w-4" />
-							{event.eventType}
+							{event?.eventType}
 						</div>
 					</div>
 				</CardHeader>
 
 				<CardContent>
 					<div className="flex justify-between items-center">
-						<Badge
-							variant={event.price > 0 ? "default" : "secondary"}
-							className="bg-[var(--background-tertiary)]"
-						>
-							{event.price > 0 ? `₹${event.price}` : "Free"}
-						</Badge>
+						<div className="flex items-center gap-2">
+							{discountAmount > 0 && originalPrice > finalPrice && (
+								<span className="text-sm text-muted-foreground line-through">
+									₹{originalPrice}
+								</span>
+							)}
+							<Badge
+								variant={finalPrice > 0 ? "default" : "secondary"}
+								className="bg-[var(--background-tertiary)]"
+							>
+								{finalPrice > 0 ? `₹${finalPrice}` : "Free"}
+							</Badge>
+						</div>
 						<div className="flex items-center gap-1 text-sm text-muted-foreground">
 							<Users className="h-4 w-4" />
-							{event.bookings} bookings
+							{event?.bookings || 0} bookings
 						</div>
 					</div>
 				</CardContent>

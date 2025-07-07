@@ -20,6 +20,7 @@ import { useCurrentSection } from "@/hooks/useCurrentSection";
 import NotificationPopup from "@/components/Popup/NotificationPopup.jsx";
 import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 import SearchBox from "@/components/Navbar/components/SearchBox.jsx";
+import { useGetNotificationByUserQuery, useMarkAllNotificationsAsReadMutation } from "@/redux/api/startupApi.js";
 
 /**
  * Dashboard Navigation Button Component
@@ -125,13 +126,32 @@ const MobileSearchBar = ({ mobileSearchOpen }) => (
  */
 export function Navbar({ onMenuClick, sidebarExpanded }) {
 	const { currentSection } = useCurrentSection();
-	const { profilePic } = useCurrentUserData();
+	const { profilePic, userId } = useCurrentUserData();
+
 	const pathname = usePathname();
+	
 
 	// State management
 	const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 	const [notificationOpen, setNotificationOpen] = useState(false);
-	const [notificationCount, setNotificationCount] = useState(5);
+
+	// RTK Query for notifications
+	const { 
+		data: notificationsData, 
+		isLoading: isNotificationsLoading, 
+		isError: isNotificationsError, 
+		error: notificationsError 
+	} = useGetNotificationByUserQuery(
+		 userId , 
+		{
+			skip: !userId, 
+		}
+	);
+
+	// Process notifications data
+	const notifications = notificationsData?.data || [];
+	const unreadNotifications = notifications.filter(notification => !notification.is_read);
+	const notificationCount = unreadNotifications.length;
 
 	// Event handlers
 	const toggleMobileSearch = () => {
@@ -142,9 +162,9 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 		setNotificationOpen(!notificationOpen);
 	};
 
-	const handleMarkAllRead = () => {
-		setNotificationCount(0);
-		console.log("Mark all notifications as read");
+	const [markAllNotificationsAsRead]= useMarkAllNotificationsAsReadMutation()
+	const handleMarkAllRead = async () => {
+		await markAllNotificationsAsRead()
 	};
 
 	// Computed values
@@ -220,6 +240,10 @@ export function Navbar({ onMenuClick, sidebarExpanded }) {
 				isOpen={notificationOpen}
 				onClose={() => setNotificationOpen(false)}
 				onMarkAllRead={handleMarkAllRead}
+				notifications={notifications}
+				isLoading={isNotificationsLoading}
+				isError={isNotificationsError}
+				error={notificationsError}
 			/>
 		</>
 	);

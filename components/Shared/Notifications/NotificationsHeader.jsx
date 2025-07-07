@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
 
+
 export default function NotificationsHeader({
 	totalNotifications,
 	unreadCount,
@@ -19,6 +20,7 @@ export default function NotificationsHeader({
 	const highlightHoverClass =
 		highlightColor === "lime" ? "hover:bg-lime-700" : "hover:bg-orange-700";
 
+		
 	return (
 		<div className="flex items-center justify-between p-2 bg-[var(--background-primary)] rounded-lg">
 			<div className="flex items-center gap-4">

@@ -9,7 +9,6 @@ import {
 	useVerifyOtpMutation,
 	useLoginMutation,
 } from "@/redux/api/authApi";
-import { useGetUserByIdQuery } from "@/redux/api/userApi";
 import { setUser } from "@/redux/slices/authSlice";
 
 export const useLogin = () => {
@@ -21,53 +20,9 @@ export const useLogin = () => {
 	const [verifyOtp, { isLoading: isOtpVerifying }] = useVerifyOtpMutation();
 	const [login, { isLoading: isLoggingIn }] = useLoginMutation();
 
-	// State for user data fetching
-	const [userId, setUserId] = useState(null);
-	const [authToken, setAuthToken] = useState(null);
-
-	// Fetch user data after successful login
-	const {
-		data: userData,
-		isLoading: isUserDataLoading,
-		isSuccess: isUserDataSuccess,
-		isError: isUserDataError,
-	} = useGetUserByIdQuery(userId, {
-		skip: !userId || !authToken,
-	});
-
-	// Handle successful user data fetch
-	useEffect(() => {
-		if (isUserDataSuccess && userData && authToken) {
-			const { user } = userData.data;
-
-			// Update Redux state with user profile and token
-			dispatch(setUser({ ...user, token: authToken }));
-
-			toast.success("Login successful!");
-
-			// Redirect based on user type
-			router.push(
-				user.isInvestor === "true" ? "/investor/home" : "/startup/home"
-			);
-
-			// Reset state
-			setUserId(null);
-			setAuthToken(null);
-		}
-	}, [isUserDataSuccess, userData, authToken, dispatch, router]);
-
-	// Handle user data fetch error
-	useEffect(() => {
-		if (isUserDataError) {
-			toast.error("Failed to fetch user data. Please try again.");
-			setUserId(null);
-			setAuthToken(null);
-		}
-	}, [isUserDataError]);
-
 	// Process successful login response
 	const processLoginSuccess = (response, userType) => {
-		if (response?.token && response?.user?._id) {
+		if (response?.token && response?.user) {
 			// Store token and login status in localStorage
 			localStorage.setItem("accessToken", response.token);
 			localStorage.setItem("isLoggedIn", "true");
@@ -77,16 +32,21 @@ export const useLogin = () => {
 			const userVisitCount = localStorage.getItem("userVisit");
 			localStorage.setItem("userVisit", userVisitCount ? "2" : "1");
 
-			// Set state to trigger user data fetch
-			setUserId(response.user._id);
-			setAuthToken(response.token);
+			// Update Redux state with user profile and token
+			dispatch(setUser({ ...response.user, token: response.token }));
+
+			toast.success("Login successful!");
+
+			// Redirect based on user type
+			router.push(
+				response.user.isInvestor === "true" ? "/investor/home" : "/startup/home"
+			);
 		} else {
 			toast.error("Login failed. Please try again.");
 		}
 	};
 
-	const loading =
-		isOtpSending || isOtpVerifying || isLoggingIn || isUserDataLoading;
+	const loading = isOtpSending || isOtpVerifying || isLoggingIn;
 
 	return {
 		sendOtp,
