@@ -17,6 +17,7 @@ export default function ExperienceSection({
 	isLoading,
 }) {
 	const { highlightColor } = useCurrentSection();
+
 	return (
 		<div className="space-y-4">
 			<div className="flex justify-between items-center">
@@ -30,6 +31,7 @@ export default function ExperienceSection({
 						onClick={() => setShowNewForm(!showNewForm)}
 						variant="outline"
 						className="hover:bg-[var(--background-secondary)] cursor-pointer"
+						disabled={isLoading}
 					>
 						<Plus className="w-4 h-4" />
 					</Button>
@@ -38,6 +40,7 @@ export default function ExperienceSection({
 						variant="outline"
 						onClick={() => setIsEditing(!isEditing)}
 						className="hover:bg-[var(--background-secondary)] cursor-pointer"
+						disabled={isLoading}
 					>
 						{isEditing ? (
 							<X className="w-4 h-4" />
@@ -54,6 +57,7 @@ export default function ExperienceSection({
 						initial={{ opacity: 0, height: 0 }}
 						animate={{ opacity: 1, height: "auto" }}
 						exit={{ opacity: 0, height: 0 }}
+						transition={{ duration: 0.3 }}
 					>
 						<NewExperienceForm onClose={() => setShowNewForm(false)} />
 					</motion.div>
@@ -62,21 +66,21 @@ export default function ExperienceSection({
 
 			<ExperienceList experiences={experiences} isEditing={isEditing} />
 
-			{isEditing && (
+			{isEditing && experiences.length > 0 && (
 				<Button
 					onClick={onSaveExisting}
 					disabled={isLoading}
-					className={`w-full bg-${highlightColor}-600 hover:bg-${highlightColor}-700`}
+					className={`w-full bg-${highlightColor}-600 hover:bg-${highlightColor}-700 cursor-pointer`}
 				>
 					{isLoading ? (
 						<>
 							<div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin mr-2" />
-							Saving...
+							Saving Changes...
 						</>
 					) : (
 						<>
 							<Save className="w-4 h-4 mr-2" />
-							Save Changes
+							Save All Changes
 						</>
 					)}
 				</Button>

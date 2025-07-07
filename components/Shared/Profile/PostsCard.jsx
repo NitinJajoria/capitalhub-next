@@ -12,77 +12,26 @@ import {
 	Share,
 	Bookmark,
 	MoreHorizontal,
+	FileText,
 } from "lucide-react";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
 
-const mockPosts = {
-	featured: [
-		{
-			id: 1,
-			author: "Nitin Kumar",
-			avatar:
-				"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
-			role: "Full Stack Developer",
-			location: "Bangalore, India",
-			time: "4 months ago",
-			content: "testing",
-			likes: 12,
-			comments: 3,
-			shares: 1,
-		},
-	],
-	company: [
-		{
-			id: 2,
-			author: "Nitin Kumar",
-			avatar:
-				"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
-			role: "Full Stack Developer",
-			location: "Bangalore, India",
-			time: "4 months ago",
-			content:
-				"Startups are built on ideas, but success comes from execution. 🚀 It's not about waiting",
-			likes: 8,
-			comments: 2,
-			shares: 0,
-		},
-	],
-	my: [
-		{
-			id: 3,
-			author: "Nitin Kumar",
-			avatar:
-				"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
-			role: "Full Stack Developer",
-			location: "Bangalore, India",
-			time: "3 months ago",
-			content: "Just shipped a new feature! Excited to see how users respond.",
-			likes: 15,
-			comments: 5,
-			shares: 2,
-		},
-	],
-	saved: [
-		{
-			id: 4,
-			author: "John Doe",
-			avatar:
-				"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
-			role: "Product Manager",
-			location: "San Francisco, USA",
-			time: "1 week ago",
-			content:
-				"Great insights on product development and user experience design.",
-			likes: 24,
-			comments: 8,
-			shares: 4,
-		},
-	],
-};
-
-export default function PostsCard({ userId }) {
+export default function PostsCard({ userId, userData }) {
 	const { highlightColor } = useCurrentSection();
 	const [activeTab, setActiveTab] = useState("featured");
+
+	// Get posts from userData or use empty arrays
+	const userPosts = userData?.posts || [];
+	const savedPosts = userData?.savedPosts || [];
+	const companyPosts = userData?.companyPosts || [];
+
+	// Mock data structure for posts
+	const mockPosts = {
+		featured: userPosts.slice(0, 2), // Show first 2 posts as featured
+		company: companyPosts,
+		my: userPosts,
+		saved: savedPosts,
+	};
 
 	const PostItem = ({ post }) => (
 		<motion.div
@@ -94,19 +43,36 @@ export default function PostsCard({ userId }) {
 			<div className="flex items-start justify-between">
 				<div className="flex items-start gap-3">
 					<Avatar className="w-10 h-10">
-						<AvatarImage src={post.avatar || "/placeholder.svg"} />
+						<AvatarImage
+							src={
+								post.author?.profilePicture ||
+								userData?.profilePicture ||
+								"/placeholder.svg"
+							}
+						/>
 						<AvatarFallback className="bg-[var(--background-tertiary)]">
-							{post.author
-								.split(" ")
-								.map((n) => n[0])
-								.join("")}
+							{post.author?.firstName?.[0] || userData?.firstName?.[0] || "U"}
+							{post.author?.lastName?.[0] || userData?.lastName?.[0] || ""}
 						</AvatarFallback>
 					</Avatar>
 					<div>
-						<h4 className="font-semibold">{post.author}</h4>
-						<p className="text-sm">{post.role}</p>
-						<p className="text-xs">
-							{post.location} • {post.time}
+						<h4 className="font-semibold">
+							{post.author?.firstName && post.author?.lastName
+								? `${post.author.firstName} ${post.author.lastName}`
+								: `${userData?.firstName || ""} ${
+										userData?.lastName || ""
+								  }`.trim() || "Unknown User"}
+						</h4>
+						<p className="text-sm text-gray-400">
+							{post.author?.designation ||
+								userData?.designation ||
+								"No role specified"}
+						</p>
+						<p className="text-xs text-gray-500">
+							{post.location || "Location not specified"} •{" "}
+							{post.createdAt
+								? new Date(post.createdAt).toLocaleDateString()
+								: "Recently"}
 						</p>
 					</div>
 				</div>
@@ -115,7 +81,19 @@ export default function PostsCard({ userId }) {
 				</Button>
 			</div>
 
-			<p className="text-slate-300">{post.content}</p>
+			<p className="text-gray-300">
+				{post.content || post.description || "No content available"}
+			</p>
+
+			{post.image && (
+				<div className="rounded-lg overflow-hidden">
+					<img
+						src={post.image || "/placeholder.svg"}
+						alt="Post content"
+						className="w-full h-48 object-cover"
+					/>
+				</div>
+			)}
 
 			<div className="flex items-center justify-between pt-2 border-t border-white/20">
 				<div className="flex items-center gap-4">
@@ -125,7 +103,7 @@ export default function PostsCard({ userId }) {
 						className="cursor-pointer hover:text-red-400"
 					>
 						<Heart className="w-4 h-4 mr-1" />
-						{post.likes}
+						{post.likes?.length || 0}
 					</Button>
 					<Button
 						size="sm"
@@ -133,7 +111,7 @@ export default function PostsCard({ userId }) {
 						className="cursor-pointer hover:text-blue-400"
 					>
 						<MessageCircle className="w-4 h-4 mr-1" />
-						{post.comments}
+						{post.comments?.length || 0}
 					</Button>
 					<Button
 						size="sm"
@@ -141,7 +119,7 @@ export default function PostsCard({ userId }) {
 						className="cursor-pointer hover:text-green-400"
 					>
 						<Share className="w-4 h-4 mr-1" />
-						{post.shares}
+						{post.shares || 0}
 					</Button>
 				</div>
 				<Button
@@ -153,6 +131,14 @@ export default function PostsCard({ userId }) {
 				</Button>
 			</div>
 		</motion.div>
+	);
+
+	const EmptyState = ({ message }) => (
+		<div className="text-center py-8">
+			<FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+			<h3 className="font-medium text-gray-300 mb-1">No Posts Yet</h3>
+			<p className="text-sm text-gray-500">{message}</p>
+		</div>
 	);
 
 	return (
@@ -194,27 +180,60 @@ export default function PostsCard({ userId }) {
 							value="featured"
 							className="grid grid-cols-1 lg:grid-cols-2 gap-4"
 						>
-							{mockPosts.featured.map((post) => (
-								<PostItem key={post.id} post={post} />
-							))}
+							{mockPosts.featured.length > 0 ? (
+								mockPosts.featured.map((post) => (
+									<PostItem key={post._id || post.id} post={post} />
+								))
+							) : (
+								<div className="col-span-full">
+									<EmptyState message="No featured posts available." />
+								</div>
+							)}
 						</TabsContent>
 
-						<TabsContent value="company" className="grid grid-cols-2 gap-4">
-							{mockPosts.company.map((post) => (
-								<PostItem key={post.id} post={post} />
-							))}
+						<TabsContent
+							value="company"
+							className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+						>
+							{mockPosts.company.length > 0 ? (
+								mockPosts.company.map((post) => (
+									<PostItem key={post._id || post.id} post={post} />
+								))
+							) : (
+								<div className="col-span-full">
+									<EmptyState message="No company posts available." />
+								</div>
+							)}
 						</TabsContent>
 
-						<TabsContent value="my" className="grid grid-cols-2 gap-4">
-							{mockPosts.my.map((post) => (
-								<PostItem key={post.id} post={post} />
-							))}
+						<TabsContent
+							value="my"
+							className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+						>
+							{mockPosts.my.length > 0 ? (
+								mockPosts.my.map((post) => (
+									<PostItem key={post._id || post.id} post={post} />
+								))
+							) : (
+								<div className="col-span-full">
+									<EmptyState message="You haven't created any posts yet. Start sharing your thoughts!" />
+								</div>
+							)}
 						</TabsContent>
 
-						<TabsContent value="saved" className="grid grid-cols-2 gap-4">
-							{mockPosts.saved.map((post) => (
-								<PostItem key={post.id} post={post} />
-							))}
+						<TabsContent
+							value="saved"
+							className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+						>
+							{mockPosts.saved.length > 0 ? (
+								mockPosts.saved.map((post) => (
+									<PostItem key={post._id || post.id} post={post} />
+								))
+							) : (
+								<div className="col-span-full">
+									<EmptyState message="No saved posts yet. Save posts you find interesting!" />
+								</div>
+							)}
 						</TabsContent>
 					</div>
 				</Tabs>

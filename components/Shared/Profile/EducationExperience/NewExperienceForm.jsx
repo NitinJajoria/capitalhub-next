@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, X, Upload } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Save, X, Upload, AlertCircle, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import {
 	useEducationExperience,
@@ -18,13 +19,13 @@ const emptyExperience = {
 	location: "",
 	experienceDuration: { startYear: "", endYear: "" },
 	description: "",
-	logo: "/placeholder.svg?height=40&width=40",
+	logo: "",
 };
 
 export default function NewExperienceForm({ onClose }) {
 	const [formData, setFormData] = useState(emptyExperience);
 	const [errors, setErrors] = useState({});
-	const [isLoading, setIsLoading] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 	const { addNewExperience } = useEducationExperience();
 
 	const handleChange = (field, value) => {
@@ -46,6 +47,18 @@ export default function NewExperienceForm({ onClose }) {
 	const handleImageUpload = (e) => {
 		const file = e.target.files[0];
 		if (file) {
+			// Validate file size (max 5MB)
+			if (file.size > 5 * 1024 * 1024) {
+				toast.error("Image size should be less than 5MB");
+				return;
+			}
+
+			// Validate file type
+			if (!file.type.startsWith("image/")) {
+				toast.error("Please select a valid image file");
+				return;
+			}
+
 			const reader = new FileReader();
 			reader.onloadend = () => {
 				setFormData((prev) => ({ ...prev, logo: reader.result }));
@@ -58,23 +71,18 @@ export default function NewExperienceForm({ onClose }) {
 		const validationErrors = validateExperience(formData);
 		if (Object.keys(validationErrors).length > 0) {
 			setErrors(validationErrors);
-			toast.error("Please fill in all required fields");
+			toast.error("Please fix the errors before saving");
 			return;
 		}
 
-		setIsLoading(true);
+		setIsSubmitting(true);
 		try {
-			// Simulate API call
-			await new Promise((resolve) => setTimeout(resolve, 1000));
-
-			addNewExperience(formData);
-			toast.success("Experience added successfully");
+			await addNewExperience(formData);
 			onClose();
 		} catch (error) {
-			console.error(error);
-			toast.error("Failed to add experience");
+			// Error is already handled in the hook
 		} finally {
-			setIsLoading(false);
+			setIsSubmitting(false);
 		}
 	};
 
@@ -88,18 +96,24 @@ export default function NewExperienceForm({ onClose }) {
 		<div className="bg-[var(--background-secondary)] rounded-lg p-4 space-y-4">
 			<div className="flex justify-between items-center">
 				<h4 className="font-semibold text-white">Add New Experience</h4>
-				<Button size="sm" variant="ghost" onClick={handleCancel}>
+				<Button
+					size="sm"
+					variant="ghost"
+					onClick={handleCancel}
+					disabled={isSubmitting}
+				>
 					<X className="w-4 h-4" />
 				</Button>
 			</div>
 
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 				<div>
 					<Input
 						placeholder="Company Name *"
 						value={formData.companyName}
 						onChange={(e) => handleChange("companyName", e.target.value)}
 						className="bg-[var(--background-tertiary)] border-white/20"
+						disabled={isSubmitting}
 					/>
 					{errors.companyName && (
 						<p className="text-red-400 text-xs mt-1">{errors.companyName}</p>
@@ -112,6 +126,7 @@ export default function NewExperienceForm({ onClose }) {
 						value={formData.role}
 						onChange={(e) => handleChange("role", e.target.value)}
 						className="bg-[var(--background-tertiary)] border-white/20"
+						disabled={isSubmitting}
 					/>
 					{errors.role && (
 						<p className="text-red-400 text-xs mt-1">{errors.role}</p>
@@ -124,6 +139,7 @@ export default function NewExperienceForm({ onClose }) {
 						value={formData.location}
 						onChange={(e) => handleChange("location", e.target.value)}
 						className="bg-[var(--background-tertiary)] border-white/20"
+						disabled={isSubmitting}
 					/>
 					{errors.location && (
 						<p className="text-red-400 text-xs mt-1">{errors.location}</p>
@@ -135,17 +151,14 @@ export default function NewExperienceForm({ onClose }) {
 						<Input
 							type="date"
 							placeholder="Start Date *"
-							value={
-								formData.experienceDuration.startYear
-									? convertToDateFormat(formData.experienceDuration.startYear)
-									: ""
-							}
+							value={convertToDateFormat(formData.experienceDuration.startYear)}
 							onChange={(e) =>
 								handleChange("experienceDuration", {
 									startYear: e.target.value,
 								})
 							}
 							className="bg-[var(--background-tertiary)] border-white/20"
+							disabled={isSubmitting}
 						/>
 						{errors.startYear && (
 							<p className="text-red-400 text-xs mt-1">{errors.startYear}</p>
@@ -155,15 +168,12 @@ export default function NewExperienceForm({ onClose }) {
 						<Input
 							type="date"
 							placeholder="End Date *"
-							value={
-								formData.experienceDuration.endYear
-									? convertToDateFormat(formData.experienceDuration.endYear)
-									: ""
-							}
+							value={convertToDateFormat(formData.experienceDuration.endYear)}
 							onChange={(e) =>
 								handleChange("experienceDuration", { endYear: e.target.value })
 							}
 							className="bg-[var(--background-tertiary)] border-white/20"
+							disabled={isSubmitting}
 						/>
 						{errors.endYear && (
 							<p className="text-red-400 text-xs mt-1">{errors.endYear}</p>
@@ -172,15 +182,26 @@ export default function NewExperienceForm({ onClose }) {
 				</div>
 			</div>
 
+			{errors.dateRange && (
+				<Alert variant="destructive">
+					<AlertCircle className="h-4 w-4" />
+					<AlertDescription>{errors.dateRange}</AlertDescription>
+				</Alert>
+			)}
+
 			<Textarea
-				placeholder="Description"
+				placeholder="Description (Optional)"
 				value={formData.description}
 				onChange={(e) => handleChange("description", e.target.value)}
 				className="bg-[var(--background-tertiary)] border-white/20"
+				rows={3}
+				disabled={isSubmitting}
 			/>
 
 			<div className="space-y-2">
-				<label className="text-sm text-slate-300">Company Logo</label>
+				<label className="text-sm text-slate-300">
+					Company Logo (Optional)
+				</label>
 				<div className="flex items-center gap-3">
 					<img
 						src={formData.logo || "/placeholder.svg"}
@@ -195,6 +216,7 @@ export default function NewExperienceForm({ onClose }) {
 							accept="image/*"
 							onChange={handleImageUpload}
 							className="hidden"
+							disabled={isSubmitting}
 						/>
 					</label>
 				</div>
@@ -203,12 +225,12 @@ export default function NewExperienceForm({ onClose }) {
 			<div className="flex gap-2 pt-2">
 				<Button
 					onClick={handleSave}
-					disabled={isLoading}
-					className="flex-1 bg-orange-600 hover:bg-orange-700"
+					disabled={isSubmitting}
+					className="flex-1 bg-orange-600 hover:bg-orange-700 cursor-pointer"
 				>
-					{isLoading ? (
+					{isSubmitting ? (
 						<>
-							<div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin mr-2" />
+							<Loader2 className="w-4 h-4 animate-spin mr-2" />
 							Saving...
 						</>
 					) : (
@@ -221,7 +243,8 @@ export default function NewExperienceForm({ onClose }) {
 				<Button
 					variant="outline"
 					onClick={handleCancel}
-					className="border-slate-600"
+					className="border-slate-600 cursor-pointer bg-transparent"
+					disabled={isSubmitting}
 				>
 					Cancel
 				</Button>

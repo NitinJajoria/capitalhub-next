@@ -6,23 +6,33 @@ import { MdOutlineExpandLess, MdOutlineExpandMore } from "react-icons/md";
 import { useCurrentSection } from "@/hooks/useCurrentSection";
 const DefaultAvatar =
 	"https://res.cloudinary.com/drjt9guif/image/upload/v1723448166/TheCapitalHub/startUps/logos/viprylq9wb7e4qx6u8dt.webp";
-// "https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp";
 
-export default function AffiliatedUsers({
-	affiliatedUsers = [],
-	isOwner = false,
-	onUserClick,
-}) {
-	const { currentSection, highlightColor } = useCurrentSection();
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
+
+// RTK Query hooks
+import { useGetAllUsersWithThisStartupQuery } from "@/redux/api/startupApi.js";
+
+export default function AffiliatedUsers({ onUserClick }) {
+	const { startupId } = useCurrentUserData();
+	const { highlightColor } = useCurrentSection();
 	const [showUsers, setShowUsers] = useState(false);
+
+	const {
+		data: affiliationUsersData,
+		isLoading: isLoadingUsers,
+		isError: isUsersError,
+		refetch: refetchUsers,
+	} = useGetAllUsersWithThisStartupQuery(startupId, {
+		skip: !startupId,
+	});
+
+	const affiliatedUsers = affiliationUsersData?.data || [];
 
 	const handleUserClick = (user) => {
 		if (onUserClick) {
 			onUserClick(user);
 		}
 	};
-
-	if (!isOwner) return null;
 
 	return (
 		<motion.div
@@ -31,7 +41,7 @@ export default function AffiliatedUsers({
 			className="mb-6"
 		>
 			<div
-				className="flex justify-between items-center bg-orange-500 p-4 rounded-lg text-white cursor-pointer"
+				className={`flex justify-between items-center bg-${highlightColor}-500 p-4 rounded-lg text-white cursor-pointer`}
 				onClick={() => setShowUsers(!showUsers)}
 			>
 				<h3 className="font-medium text-lg">Affiliated Users</h3>
@@ -63,7 +73,9 @@ export default function AffiliatedUsers({
 										className="flex items-center p-3 rounded-lg bg-[var(--background-tertiary)] dark:hover:bg-[var(--background-secondary)] cursor-pointer transition-colors"
 										onClick={() => handleUserClick(user)}
 									>
-										<Avatar className="h-12 w-12 border-2 border-orange-500">
+										<Avatar
+											className={`h-12 w-12 border-2 border-${highlightColor}-500`}
+										>
 											<AvatarImage
 												src={user.profilePicture || DefaultAvatar}
 												alt={`${user.firstName}'s avatar`}
@@ -78,9 +90,9 @@ export default function AffiliatedUsers({
 											<p className="font-medium text-base">
 												{user.firstName} {user.lastName}
 											</p>
-											{user.userName && (
+											{user.email && (
 												<p className="text-sm text-gray-500 dark:text-gray-400">
-													@{user.userName}
+													{user.email}
 												</p>
 											)}
 										</div>

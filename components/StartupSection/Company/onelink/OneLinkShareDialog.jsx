@@ -11,42 +11,120 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Copy, ExternalLink } from "lucide-react";
+import { Copy, ExternalLink, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+
+// RTK Query imports
+import {
+	useCreateSecretKeyMutation,
+	useUpdateSecretKeyMutation,
+} from "@/redux/api/startupApi.js";
 
 export default function OneLinkShareDialog({
 	open,
 	onClose,
 	oneLinkUrl,
 	introMessage,
+	companyData,
 }) {
-	const [secretKey, setSecretKey] = useState("2574"); // Mock secret key
+	const [secretKey, setSecretKey] = useState(
+		companyData?.secretOneLinkKey || ""
+	);
+	const [newSecretKey, setNewSecretKey] = useState("");
 	const [isAssigned, setIsAssigned] = useState(false);
 
+	// RTK Query hooks
+	const [createSecretKey, { isLoading: isCreating }] =
+		useCreateSecretKeyMutation();
+	const [updateSecretKey, { isLoading: isUpdating }] =
+		useUpdateSecretKeyMutation();
+
+	const handleCreateKey = async () => {
+		if (!newSecretKey || newSecretKey.length !== 4) {
+			toast.error("Please enter a 4-digit secret key");
+			return;
+		}
+
+		try {
+			await createSecretKey({
+				secretOneLinkKey: newSecretKey,
+			}).unwrap();
+
+			setSecretKey(newSecretKey);
+			setNewSecretKey("");
+			setIsAssigned(true);
+
+			toast.success("Secret key created successfully!");
+
+			setTimeout(() => {
+				setIsAssigned(false);
+			}, 2000);
+		} catch (error) {
+			console.error("Error creating secret key:", error);
+			toast.error(
+				error?.data?.message || "Failed to create secret key. Please try again."
+			);
+		}
+	};
+
+	const handleUpdateKey = async () => {
+		if (!newSecretKey || newSecretKey.length !== 4) {
+			toast.error("Please enter a 4-digit secret key");
+			return;
+		}
+
+		if (!secretKey) {
+			toast.error("No existing secret key found");
+			return;
+		}
+
+		try {
+			await updateSecretKey({
+				oldSecretKey: secretKey,
+				newSecretKey: newSecretKey,
+			}).unwrap();
+
+			setSecretKey(newSecretKey);
+			setNewSecretKey("");
+			setIsAssigned(true);
+
+			toast.success("Secret key updated successfully!");
+
+			setTimeout(() => {
+				setIsAssigned(false);
+			}, 2000);
+		} catch (error) {
+			console.error("Error updating secret key:", error);
+			toast.error(
+				error?.data?.message || "Failed to update secret key. Please try again."
+			);
+		}
+	};
+
 	const handleAssignKey = () => {
-		// In a real app, this would be an API call
-		setIsAssigned(true);
-
-		toast.success(
-			"Secret key assigned - Your secret key has been set successfully"
-		);
-
-		setTimeout(() => {
-			setIsAssigned(false);
-		}, 2000);
+		if (secretKey) {
+			handleUpdateKey();
+		} else {
+			handleCreateKey();
+		}
 	};
 
 	const handleCopyToClipboard = (text) => {
 		navigator.clipboard.writeText(text);
-
 		toast.success("Copied to clipboard - content has been copied to clipboard");
 	};
 
 	// Format message for sharing
 	const getShareableContent = () => {
+		if (!introMessage) return `Check out our OneLink: https://${oneLinkUrl}`;
+
 		const formattedMessage = introMessage.replace(/<br\s*\/?>/g, "\n");
-		return `${formattedMessage}\n\nHere is Our OneLink: https://${oneLinkUrl}\nSecret Key: ${secretKey}`;
+		return `${formattedMessage}\n\nHere is Our OneLink: https://${oneLinkUrl}${
+			secretKey ? `\nSecret Key: ${secretKey}` : ""
+		}`;
 	};
+
+	const isLoading = isCreating || isUpdating;
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
@@ -60,32 +138,55 @@ export default function OneLinkShareDialog({
 				<div className="space-y-6 py-4">
 					{isAssigned && (
 						<div className="bg-green-500/10 text-green-500 p-2 rounded-md text-center text-sm">
-							Secret key assigned successfully!
+							Secret key {secretKey ? "updated" : "created"} successfully!
 						</div>
 					)}
 
 					<div className="space-y-2">
-						<Label htmlFor="secretKey">Assign Secret Key</Label>
+						<Label htmlFor="secretKey">
+							{secretKey ? "Update Secret Key" : "Create Secret Key"}
+						</Label>
 						<div className="flex space-x-2">
 							<Input
 								id="secretKey"
-								value={secretKey}
-								onChange={(e) => setSecretKey(e.target.value)}
-								placeholder="4 digit Key"
+								value={newSecretKey}
+								onChange={(e) => {
+									const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+									setNewSecretKey(value);
+								}}
+								placeholder={secretKey || "4 digit Key"}
 								maxLength={4}
 								pattern="[0-9]{4}"
 								inputMode="numeric"
 								className="flex-1 border-white/20 bg-[var(--background-tertiary)]"
+								disabled={isLoading}
 							/>
 							<Button
 								onClick={handleAssignKey}
+								disabled={
+									isLoading || !newSecretKey || newSecretKey.length !== 4
+								}
 								className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer"
 							>
-								Assign
+								{isLoading ? (
+									<>
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+										{secretKey ? "Updating..." : "Creating..."}
+									</>
+								) : secretKey ? (
+									"Update"
+								) : (
+									"Create"
+								)}
 							</Button>
 						</div>
 						<p className="text-xs text-muted-foreground">
 							Enter a 4-digit numeric key for secure access
+							{secretKey && (
+								<span className="block mt-1 text-green-600">
+									Current key: {secretKey}
+								</span>
+							)}
 						</p>
 					</div>
 
@@ -156,7 +257,7 @@ export default function OneLinkShareDialog({
 									strokeWidth="2"
 									strokeLinecap="round"
 									strokeLinejoin="round"
-									className="lucide lucide-mail  hidden sm:block"
+									className="lucide lucide-mail hidden sm:block"
 								>
 									<rect width="20" height="16" x="2" y="4" rx="2" />
 									<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
@@ -168,7 +269,7 @@ export default function OneLinkShareDialog({
 								onClick={() => handleCopyToClipboard(getShareableContent())}
 								className="flex-1 space-x-2 border-white/20 bg-[var(--background-tertiary)] cursor-pointer"
 							>
-								<Copy className="h-4 w-4  hidden sm:block" />
+								<Copy className="h-4 w-4 hidden sm:block" />
 								<span>Copy</span>
 							</Button>
 						</div>

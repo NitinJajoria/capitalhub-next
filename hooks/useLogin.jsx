@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";

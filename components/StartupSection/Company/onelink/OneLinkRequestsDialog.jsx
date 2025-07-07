@@ -11,79 +11,153 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Check, X } from "lucide-react";
+import { Check, X, Loader2, AlertCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import toast from "react-hot-toast";
 
-// Mock data - in a real app, this would come from an API
-const mockRequests = [
-	{
-		id: "req1",
-		user: {
-			id: "user1",
-			name: "Meet Dev",
-			email: "dev.capitalhub@gmail.com",
-			avatar: "/placeholder.svg?height=40&width=40",
-		},
-		role: "Developer",
-		description: "I worked on the frontend development of the platform",
-		startDate: "2023-05-04",
-		endDate: "2025-05-04",
-		status: "pending",
-	},
-	{
-		id: "req2",
-		user: {
-			id: "user2",
-			name: "Sarah Johnson",
-			email: "sarah.j@example.com",
-			avatar: "/placeholder.svg?height=40&width=40",
-		},
-		role: "Marketing Specialist",
-		description: "Managed social media campaigns and content strategy",
-		startDate: "2023-06-15",
-		endDate: "2024-12-31",
-		status: "pending",
-	},
-	{
-		id: "req3",
-		user: {
-			id: "user3",
-			name: "Alex Kumar",
-			email: "alex.k@example.com",
-			avatar: "/placeholder.svg?height=40&width=40",
-		},
-		role: "Product Manager",
-		description: "Led product development and roadmap planning",
-		startDate: "2023-03-10",
-		endDate: "2024-09-30",
-		status: "approved",
-	},
-];
+// RTK Query imports
+import {
+	useGetOneLinkRequestQuery,
+	useApproveOneLinkRequestMutation,
+	useRejectOneLinkRequestMutation,
+} from "@/redux/api/startupApi.js";
 
-export default function OneLinkRequestsDialog({ open, onClose }) {
-	const [requests, setRequests] = useState(mockRequests);
+const DefaultAvatar =
+	"https://res.cloudinary.com/drjt9guif/image/upload/v1723448166/TheCapitalHub/startUps/logos/viprylq9wb7e4qx6u8dt.webp";
 
-	const handleApprove = (requestId) => {
-		// In a real app, this would be an API call
-		setRequests((prev) =>
-			prev.map((req) =>
-				req.id === requestId ? { ...req, status: "approved" } : req
-			)
-		);
+export default function OneLinkRequestsDialog({ open, onClose, startUpId }) {
+	// RTK Query hooks
+	const {
+		data: requestsData,
+		isLoading,
+		error,
+		refetch,
+	} = useGetOneLinkRequestQuery(startUpId, {
+		skip: !startUpId || !open,
+	});
 
-		toast.success("Request approved - the user now has access to your OneLink");
+	const [approveRequest, { isLoading: isApproving }] =
+		useApproveOneLinkRequestMutation();
+	const [rejectRequest, { isLoading: isRejecting }] =
+		useRejectOneLinkRequestMutation();
+
+	const [processingRequests, setProcessingRequests] = useState(new Set());
+
+	const requests = requestsData?.data || [];
+
+	const handleApprove = async (requestId) => {
+		if (!startUpId) return;
+
+		try {
+			setProcessingRequests((prev) => new Set(prev).add(requestId));
+
+			await approveRequest({
+				startUpId,
+				requestId,
+			}).unwrap();
+
+			toast.success(
+				"Request approved - the user now has access to your OneLink"
+			);
+
+			// Refetch to get updated data
+			refetch();
+		} catch (error) {
+			console.error("Error approving request:", error);
+			toast.error(
+				error?.data?.message || "Failed to approve request. Please try again."
+			);
+		} finally {
+			setProcessingRequests((prev) => {
+				const newSet = new Set(prev);
+				newSet.delete(requestId);
+				return newSet;
+			});
+		}
 	};
 
-	const handleReject = (requestId) => {
-		// In a real app, this would be an API call
-		setRequests((prev) =>
-			prev.map((req) =>
-				req.id === requestId ? { ...req, status: "rejected" } : req
-			)
-		);
+	const handleReject = async (requestId) => {
+		if (!startUpId) return;
 
-		toast.error("Request rejected - the user's request has been denied");
+		try {
+			setProcessingRequests((prev) => new Set(prev).add(requestId));
+
+			await rejectRequest({
+				startUpId,
+				requestId,
+			}).unwrap();
+
+			toast.success("Request rejected - the user's request has been denied");
+
+			// Refetch to get updated data
+			refetch();
+		} catch (error) {
+			console.error("Error rejecting request:", error);
+			toast.error(
+				error?.data?.message || "Failed to reject request. Please try again."
+			);
+		} finally {
+			setProcessingRequests((prev) => {
+				const newSet = new Set(prev);
+				newSet.delete(requestId);
+				return newSet;
+			});
+		}
 	};
+
+	// Loading skeleton
+	const LoadingSkeleton = () => (
+		<div className="space-y-4 py-4">
+			{[1, 2, 3].map((i) => (
+				<div
+					key={i}
+					className="border border-white/20 rounded-lg p-4 space-y-3 bg-[var(--background-tertiary)]"
+				>
+					<div className="flex items-center space-x-3">
+						<Skeleton className="h-10 w-10 rounded-full" />
+						<div className="flex-1 space-y-2">
+							<Skeleton className="h-4 w-32" />
+							<Skeleton className="h-3 w-48" />
+						</div>
+						<Skeleton className="h-6 w-16" />
+					</div>
+					<div className="space-y-2">
+						<Skeleton className="h-4 w-24" />
+						<Skeleton className="h-3 w-full" />
+						<div className="flex justify-between">
+							<Skeleton className="h-3 w-20" />
+							<Skeleton className="h-3 w-20" />
+						</div>
+					</div>
+					<div className="flex space-x-2">
+						<Skeleton className="h-8 flex-1" />
+						<Skeleton className="h-8 flex-1" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+
+	// Error component
+	const ErrorDisplay = ({ error, onRetry }) => (
+		<Alert className="border-red-200 bg-red-50 my-4">
+			<AlertCircle className="h-4 w-4" />
+			<AlertDescription className="flex items-center justify-between">
+				<span>
+					{error?.data?.message || "Failed to load requests. Please try again."}
+				</span>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={onRetry}
+					className="ml-4 bg-transparent"
+				>
+					Retry
+				</Button>
+			</AlertDescription>
+		</Alert>
+	);
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
@@ -92,85 +166,117 @@ export default function OneLinkRequestsDialog({ open, onClose }) {
 					<DialogTitle>OneLink Access Requests</DialogTitle>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
-					{requests.length === 0 ? (
+				<div className="max-h-[60vh] overflow-y-auto">
+					{isLoading ? (
+						<LoadingSkeleton />
+					) : error ? (
+						<ErrorDisplay error={error} onRetry={refetch} />
+					) : requests.length === 0 ? (
 						<div className="text-center py-8 text-muted-foreground">
 							<p>No pending requests</p>
 						</div>
 					) : (
-						requests.map((request) => (
-							<div
-								key={request.id}
-								className="border border-white/20 rounded-lg p-4 space-y-3 bg-[var(--background-tertiary)]"
-							>
-								<div className="flex items-center space-x-3">
-									<Avatar>
-										<AvatarImage
-											src={request.user.avatar || "/placeholder.svg"}
-											alt={request.user.name}
-										/>
-										<AvatarFallback>
-											{request.user.name.charAt(0)}
-										</AvatarFallback>
-									</Avatar>
-									<div className="flex-1 min-w-0">
-										<p className="font-medium truncate">{request.user.name}</p>
-										<p className="text-sm text-muted-foreground truncate">
-											{request.user.email}
-										</p>
-									</div>
-									<Badge
-										className={
-											request.status === "pending"
-												? "bg-yellow-500"
-												: request.status === "approved"
-												? "bg-green-500"
-												: "bg-red-500"
-										}
+						<div className="space-y-4 py-4">
+							{requests.map((request) => {
+								const isProcessing = processingRequests.has(request._id);
+
+								return (
+									<div
+										key={request._id}
+										className="border border-white/20 rounded-lg p-4 space-y-3 bg-[var(--background-tertiary)]"
 									>
-										{request.status.charAt(0).toUpperCase() +
-											request.status.slice(1)}
-									</Badge>
-								</div>
+										<div className="flex items-center space-x-3">
+											<Avatar>
+												<AvatarImage
+													src={request.userId?.profilePicture || DefaultAvatar}
+													alt={request.userId?.firstName || "User"}
+												/>
+												<AvatarFallback>
+													{request.userId?.firstName?.charAt(0) || "U"}
+													{request.userId?.lastName?.charAt(0) || ""}
+												</AvatarFallback>
+											</Avatar>
+											<div className="flex-1 min-w-0">
+												<p className="font-medium truncate">
+													{request.userId?.firstName} {request.userId?.lastName}
+												</p>
+												<p className="text-sm text-muted-foreground truncate">
+													{request.userId?.email}
+												</p>
+											</div>
+											<Badge
+												className={
+													request.status === "pending"
+														? "bg-yellow-500"
+														: request.status === "approved"
+														? "bg-green-500"
+														: "bg-red-500"
+												}
+											>
+												{request.status?.charAt(0).toUpperCase() +
+													request.status?.slice(1)}
+											</Badge>
+										</div>
 
-								<div className="space-y-1">
-									<p className="text-sm font-medium">Role: {request.role}</p>
-									<p className="text-sm text-muted-foreground">
-										{request.description}
-									</p>
-									<div className="flex justify-between text-xs text-muted-foreground">
-										<span>
-											Start: {new Date(request.startDate).toLocaleDateString()}
-										</span>
-										<span>
-											End: {new Date(request.endDate).toLocaleDateString()}
-										</span>
-									</div>
-								</div>
+										{request.userId?.designation && (
+											<div className="space-y-1">
+												<p className="text-sm font-medium">
+													Role: {request.userId?.designation}
+												</p>
 
-								{request.status === "pending" && (
-									<div className="flex space-x-2 pt-2">
-										<Button
-											size="sm"
-											className="flex-1 bg-green-500 hover:bg-green-600 text-white cursor-pointer"
-											onClick={() => handleApprove(request.id)}
-										>
-											<Check className="mr-2 h-4 w-4" />
-											Approve
-										</Button>
-										<Button
-											size="sm"
-											variant="outline"
-											className="flex-1 border-red-500 text-red-500 hover:bg-red-500/20 hover:text-white cursor-pointer"
-											onClick={() => handleReject(request.id)}
-										>
-											<X className="mr-2 h-4 w-4" />
-											Reject
-										</Button>
+												<p className="text-sm">
+													Company:{" "}
+													{request.userId?.companyName ||
+														request.userId?.investor?.companyName}
+												</p>
+											</div>
+										)}
+
+										{request.status === "pending" && (
+											<div className="flex space-x-2 pt-2">
+												<Button
+													size="sm"
+													className="flex-1 bg-green-500 hover:bg-green-600 text-white cursor-pointer"
+													onClick={() => handleApprove(request._id)}
+													disabled={isProcessing || isApproving}
+												>
+													{isProcessing ? (
+														<>
+															<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+															Processing...
+														</>
+													) : (
+														<>
+															<Check className="mr-2 h-4 w-4" />
+															Approve
+														</>
+													)}
+												</Button>
+												<Button
+													size="sm"
+													variant="outline"
+													className="flex-1 border-red-500 text-red-500 hover:bg-red-500/20 hover:text-white cursor-pointer bg-transparent"
+													onClick={() => handleReject(request._id)}
+													disabled={isProcessing || isRejecting}
+												>
+													{isProcessing ? (
+														<>
+															<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+															Processing...
+														</>
+													) : (
+														<>
+															<X className="mr-2 h-4 w-4" />
+															Reject
+														</>
+													)}
+												</Button>
+											</div>
+										)}
 									</div>
-								)}
-							</div>
-						))
+								);
+							})}
+						</div>
 					)}
 				</div>
 

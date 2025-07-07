@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Loader2, AlertCircle } from "lucide-react";
 import BasicDetailsCard from "@/components/Shared/Profile/BasicDetailsCard.jsx";
 import BioCard from "@/components/Shared/Profile/BioCard.jsx";
 import EducationExperienceCard from "@/components/Shared/Profile/EducationExperienceCard.jsx";
@@ -10,6 +11,8 @@ import ConnectionsCard from "@/components/Shared/Profile/ConnectionsCard.jsx";
 import PostsCard from "@/components/Shared/Profile/PostsCard.jsx";
 import MilestonesCard from "@/components/Shared/Profile/MilestonesCard.jsx";
 import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
+import { useCurrentSection } from "@/hooks/useCurrentSection";
+import { useGetUserByIdQuery } from "@/redux/api/userApi.js";
 
 const containerVariants = {
 	hidden: { opacity: 0 },
@@ -27,37 +30,101 @@ const cardVariants = {
 };
 
 export default function ManageProfile() {
-	const { user: userData, userId, isAdmin } = useCurrentUserData();
-  console.log("userData", userData);
-	const [user, setUser] = useState({
-		id: "1",
-		name: "Nitin Kumar",
-		username: "nitin.kumar",
-		designation: "Full Stack Developer of Capital Hub",
-		connections: 5,
-		avatar:
-			"https://res.cloudinary.com/drjt9guif/image/upload/v1731063193/TheCapitalHub/startUps/logos/veyaynpessgiy6ifh9ul.webp",
-		bio: "Full Stack Developer | MERN Stack | B.Tech @ DTU",
-		isFounder: true,
-		email: "nitin@capitalhub.com",
+	const { userId, isAdmin } = useCurrentUserData();
+	const { highlightColor } = useCurrentSection();
+
+	// Fetch user data using RTK Query
+	const {
+		data: userData,
+		isLoading,
+		error,
+		refetch,
+	} = useGetUserByIdQuery(userId, {
+		skip: !userId,
+		refetchOnMountOrArgChange: true,
 	});
 
-	const [company, setCompany] = useState({
-		name: "Capital Hub",
-		location: "Bengaluru",
-		foundedYear: "2022",
-		lastFunding: "Jan 2023",
-		stage: "Minimum Viable Product(MVP)",
-		sector: "B2B",
-		description:
-			"Welcome to Capital HUB, where our mission is to empower millions of aspiring Indian entrepreneurs in building successful startups.",
-		logo: "https://res.cloudinary.com/drjt9guif/image/upload/v1744103043/TheCapitalHub/users/profilePictures/piqqmxayjuyblffroz8f.webp",
-		socialLinks: {
-			website: "https://capitalhub.com",
-			linkedin: "https://linkedin.com/company/capitalhub",
-			twitter: "https://twitter.com/capitalhub",
-		},
-	});
+	// Loading state
+	if (isLoading) {
+		return (
+			<div className="min-h-screen p-8">
+				<div className="flex items-center justify-center py-20">
+					<div className="text-center">
+						<Loader2
+							className={`h-12 w-12 animate-spin text-${highlightColor}-500 mx-auto mb-4`}
+						/>
+						<h2 className="text-xl font-semibold text-white mb-2">
+							Loading Profile
+						</h2>
+						<p className="text-muted-foreground">
+							Please wait while we fetch your profile data...
+						</p>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	// Error state
+	if (error) {
+		return (
+			<div className="min-h-screen p-8">
+				<div className="max-w-2xl mx-auto py-20">
+					<Alert variant="destructive">
+						<AlertCircle className="h-4 w-4" />
+						<AlertDescription className="ml-2">
+							<div>
+								<p className="font-semibold mb-2">
+									Failed to load profile data
+								</p>
+								<p className="text-sm mb-4">
+									{error?.data?.message ||
+										"An unexpected error occurred while loading your profile."}
+								</p>
+								<button
+									onClick={() => refetch()}
+									className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm transition-colors"
+								>
+									Try Again
+								</button>
+							</div>
+						</AlertDescription>
+					</Alert>
+				</div>
+			</div>
+		);
+	}
+
+	// No data state
+	if (!userData?.data?.user) {
+		return (
+			<div className="min-h-screen p-8">
+				<div className="max-w-2xl mx-auto py-20 text-center">
+					<h2 className="text-xl font-semibold text-white mb-2">
+						No Profile Data Found
+					</h2>
+					<p className="text-muted-foreground mb-4">
+						We couldn't find your profile data. Please try refreshing the page
+						or contact support if the issue persists.
+					</p>
+					<button
+						onClick={() => refetch()}
+						className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md transition-colors"
+					>
+						Refresh Profile
+					</button>
+				</div>
+			</div>
+		);
+	}
+
+	const milestones = [
+		userData?.data?.user.milestone_company,
+		userData?.data?.user.milestone_profile,
+		userData?.data?.user.milestone_onelink,
+		userData?.data?.user.milestone_posts,
+		userData?.data?.user.milestone_documents,
+	];
 
 	return (
 		<div className="min-h-screen p-8">
@@ -70,22 +137,20 @@ export default function ManageProfile() {
 				{/* Left Column */}
 				<div className="lg:col-span-2 space-y-6">
 					<motion.div variants={cardVariants}>
-						<BasicDetailsCard userData={userData} setUser={setUser} />
+						<BasicDetailsCard userData={userData?.data?.user} />
 					</motion.div>
 
 					<motion.div variants={cardVariants}>
-						<BioCard userData={userData} setUser={setUser} />
+						<BioCard userData={userData?.data?.user} />
 					</motion.div>
 
 					<motion.div variants={cardVariants}>
-						<EducationExperienceCard userData={userData} />
+						<EducationExperienceCard />
 					</motion.div>
 
 					<motion.div variants={cardVariants}>
 						<CompanyDetailsCard
-							userData={userData}
-							company={company}
-							setCompany={setCompany}
+							companyData={userData?.data?.user?.companyData}
 							canEdit={isAdmin}
 						/>
 					</motion.div>
@@ -98,11 +163,13 @@ export default function ManageProfile() {
 				{/* Right Column */}
 				<div className="space-y-6">
 					<motion.div variants={cardVariants}>
-						<ConnectionsCard />
+						<ConnectionsCard
+							connections={userData?.data?.user?.recentConnections}
+						/>
 					</motion.div>
 
 					<motion.div variants={cardVariants}>
-						<MilestonesCard user={userData} company={company} />
+						<MilestonesCard milestones={milestones} />
 					</motion.div>
 				</div>
 			</motion.div>
