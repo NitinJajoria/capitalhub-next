@@ -201,7 +201,7 @@ export default function AffiliationRequests() {
 	const [updateMemberAffiliationRequest] =
 		useUpdateMemberAffiliationRequestMutation();
 
-	const requests = requestsData?.data || [];
+	const requests = requestsData?.data.requests || [];
 	const pendingRequests = requests.filter((req) => req.status === "pending");
 
 	const handleUpdateRequest = async (
@@ -310,7 +310,7 @@ export default function AffiliationRequests() {
 		);
 	}
 
-	if (pendingRequests.length === 0) {
+	if (requests.length === 0) {
 		return (
 			<div className="text-center py-8">
 				<p className="text-muted-foreground">No pending affiliation requests</p>
@@ -320,12 +320,12 @@ export default function AffiliationRequests() {
 
 	return (
 		<div className="space-y-4">
-			{pendingRequests.map((request) => {
+			{requests.map((request) => {
 				const isProcessing = processingIds.has(request._id);
 
 				return (
 					<motion.div
-						key={request._id}
+						key={request.requestId}
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						className="bg-[var(--background-tertiary)] border-none rounded-lg p-4 shadow"
@@ -334,21 +334,22 @@ export default function AffiliationRequests() {
 							<div className="flex items-center space-x-3">
 								<Avatar className="h-12 w-12 border-2 border-orange-500">
 									<AvatarImage
-										src={request.memberId.profilePicture || DefaultAvatar}
-										alt={`${request.memberId.firstName}'s avatar`}
+										src={request.userDetails.profilePicture || DefaultAvatar}
+										alt={`${request.userDetails.firstName}'s avatar`}
 										className="h-full w-full object-cover"
 									/>
 									<AvatarFallback>
-										{request.memberId.firstName?.charAt(0)}
-										{request.memberId.lastName?.charAt(0)}
+										{request.userDetails.firstName?.charAt(0)}
+										{request.userDetails.lastName?.charAt(0)}
 									</AvatarFallback>
 								</Avatar>
 								<div>
 									<h4 className="font-medium">
-										{request.memberId.firstName} {request.memberId.lastName}
+										{request.userDetails.firstName}{" "}
+										{request.userDetails.lastName}
 									</h4>
 									<p className="text-sm text-muted-foreground">
-										{request.memberId.email}
+										{request.userDetails.email}
 									</p>
 								</div>
 							</div>
@@ -369,43 +370,45 @@ export default function AffiliationRequests() {
 
 							<div className="flex justify-between items-center">
 								<span className="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-500">
-									Pending
+									{request.status}
 								</span>
 
-								<div className="flex space-x-2">
-									<Button
-										size="sm"
-										variant="outline"
-										className="bg-green-500/10 text-green-500 hover:bg-green-500/20 border-green-500/50 cursor-pointer"
-										onClick={() => handleApprove(request)}
-										disabled={isProcessing}
-									>
-										{isProcessing ? (
-											<Loader2 className="h-4 w-4 animate-spin" />
-										) : (
-											<>
-												<Check className="h-4 w-4 mr-1" />
-												Approve
-											</>
-										)}
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										className="bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-500/50 cursor-pointer"
-										onClick={() => handleReject(request)}
-										disabled={isProcessing}
-									>
-										{isProcessing ? (
-											<Loader2 className="h-4 w-4 animate-spin" />
-										) : (
-											<>
-												<X className="h-4 w-4 mr-1" />
-												Reject
-											</>
-										)}
-									</Button>
-								</div>
+								{request.status === "pending" && (
+									<div className="flex space-x-2">
+										<Button
+											size="sm"
+											variant="outline"
+											className="bg-green-500/10 text-green-500 hover:bg-green-500/20 border-green-500/50 cursor-pointer"
+											onClick={() => handleApprove(request)}
+											disabled={isProcessing}
+										>
+											{isProcessing ? (
+												<Loader2 className="h-4 w-4 animate-spin" />
+											) : (
+												<>
+													<Check className="h-4 w-4 mr-1" />
+													Approve
+												</>
+											)}
+										</Button>
+										<Button
+											size="sm"
+											variant="outline"
+											className="bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-500/50 cursor-pointer"
+											onClick={() => handleReject(request)}
+											disabled={isProcessing}
+										>
+											{isProcessing ? (
+												<Loader2 className="h-4 w-4 animate-spin" />
+											) : (
+												<>
+													<X className="h-4 w-4 mr-1" />
+													Reject
+												</>
+											)}
+										</Button>
+									</div>
+								)}
 							</div>
 						</div>
 					</motion.div>

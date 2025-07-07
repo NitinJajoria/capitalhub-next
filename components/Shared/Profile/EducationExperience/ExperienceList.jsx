@@ -5,18 +5,34 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Trash2, Upload } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Trash2, Upload, AlertCircle } from "lucide-react";
+import { toast } from "react-hot-toast";
 import {
 	useEducationExperience,
 	convertToDateFormat,
+	formatDateRange,
 } from "@/components/Shared/Profile/EducationExperience/useEducationExperience.jsx";
 
 export default function ExperienceList({ experiences, isEditing }) {
-	const { updateExperience, removeExperience } = useEducationExperience();
+	const { updateExperience, removeExperience, deleteExperienceById } =
+		useEducationExperience();
 
 	const handleImageUpload = (e, expId) => {
 		const file = e.target.files[0];
 		if (file) {
+			// Validate file size (max 5MB)
+			if (file.size > 5 * 1024 * 1024) {
+				toast.error("Image size should be less than 5MB");
+				return;
+			}
+
+			// Validate file type
+			if (!file.type.startsWith("image/")) {
+				toast.error("Please select a valid image file");
+				return;
+			}
+
 			const reader = new FileReader();
 			reader.onloadend = () => {
 				updateExperience(expId, "logo", reader.result);
@@ -25,11 +41,43 @@ export default function ExperienceList({ experiences, isEditing }) {
 		}
 	};
 
+	const handleDeleteExperience = async (exp) => {
+		if (
+			window.confirm(
+				`Are you sure you want to delete your experience at ${exp.companyName}?`
+			)
+		) {
+			try {
+				if (exp._id) {
+					await deleteExperienceById(exp._id);
+				} else {
+					// For local entries that haven't been saved yet
+					removeExperience(exp.id);
+				}
+			} catch (error) {
+				// Error is already handled in the hook
+			}
+		}
+	};
+
+	if (!experiences || experiences.length === 0) {
+		return (
+			<div className="text-center py-8">
+				<div className="text-muted-foreground mb-2">
+					No experience added yet
+				</div>
+				<p className="text-sm text-muted-foreground">
+					Click the + button to add your first work experience
+				</p>
+			</div>
+		);
+	}
+
 	return (
 		<AnimatePresence>
-			{experiences.map((exp) => (
+			{experiences.map((exp, index) => (
 				<motion.div
-					key={exp.id}
+					key={index}
 					initial={{ opacity: 0, height: 0 }}
 					animate={{ opacity: 1, height: "auto" }}
 					exit={{ opacity: 0, height: 0 }}
@@ -38,53 +86,77 @@ export default function ExperienceList({ experiences, isEditing }) {
 					{isEditing ? (
 						<div className="space-y-3">
 							<div className="flex justify-between items-start">
-								<div className="grid grid-cols-2 gap-3 flex-1">
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
 									<Input
-										placeholder="Company"
-										value={exp.companyName}
+										placeholder="Company Name *"
+										value={exp.companyName || ""}
 										onChange={(e) =>
-											updateExperience(exp.id, "companyName", e.target.value)
+											updateExperience(
+												exp._id || exp.id,
+												"companyName",
+												e.target.value
+											)
 										}
 										className="bg-[var(--background-tertiary)] border-white/20"
 									/>
 									<Input
-										placeholder="Role"
-										value={exp.role}
+										placeholder="Role *"
+										value={exp.role || ""}
 										onChange={(e) =>
-											updateExperience(exp.id, "role", e.target.value)
+											updateExperience(
+												exp._id || exp.id,
+												"role",
+												e.target.value
+											)
 										}
 										className="bg-[var(--background-tertiary)] border-white/20"
 									/>
 									<Input
-										placeholder="Location"
-										value={exp.location}
+										placeholder="Location *"
+										value={exp.location || ""}
 										onChange={(e) =>
-											updateExperience(exp.id, "location", e.target.value)
+											updateExperience(
+												exp._id || exp.id,
+												"location",
+												e.target.value
+											)
 										}
 										className="bg-[var(--background-tertiary)] border-white/20"
 									/>
 									<div className="flex gap-2">
 										<Input
 											type="date"
+											placeholder="Start Date"
 											value={convertToDateFormat(
-												exp.experienceDuration.startYear
+												exp.experienceDuration?.startYear
 											)}
 											onChange={(e) =>
-												updateExperience(exp.id, "experienceDuration", {
-													startYear: e.target.value,
-												})
+												updateExperience(
+													exp._id || exp.id,
+													"experienceDuration",
+													{
+														...exp.experienceDuration,
+														startYear: e.target.value,
+													}
+												)
 											}
 											className="bg-[var(--background-tertiary)] border-white/20"
 										/>
 										<Input
 											type="date"
+											placeholder="End Date"
 											value={convertToDateFormat(
-												exp.experienceDuration.endYear
+												exp.experienceDuration?.endYear
 											)}
 											onChange={(e) =>
-												updateExperience(exp.id, "experienceDuration", {
-													endYear: e.target.value,
-												})
+												updateExperience(
+													exp._id || exp.id,
+													"experienceDuration",
+													{
+														...exp.experienceDuration,
+														endYear: e.target.value,
+													}
+												)
 											}
 											className="bg-[var(--background-tertiary)] border-white/20"
 										/>
@@ -93,8 +165,8 @@ export default function ExperienceList({ experiences, isEditing }) {
 								<Button
 									size="sm"
 									variant="destructive"
-									onClick={() => removeExperience(exp.id)}
-									className="ml-2"
+									onClick={() => handleDeleteExperience(exp)}
+									className="ml-2 cursor-pointer"
 								>
 									<Trash2 className="w-4 h-4" />
 								</Button>
@@ -102,11 +174,16 @@ export default function ExperienceList({ experiences, isEditing }) {
 
 							<Textarea
 								placeholder="Description"
-								value={exp.description}
+								value={exp.description || ""}
 								onChange={(e) =>
-									updateExperience(exp.id, "description", e.target.value)
+									updateExperience(
+										exp._id || exp.id,
+										"description",
+										e.target.value
+									)
 								}
 								className="bg-[var(--background-tertiary)] border-white/20"
+								rows={3}
 							/>
 
 							<div className="flex items-center gap-3">
@@ -121,37 +198,56 @@ export default function ExperienceList({ experiences, isEditing }) {
 									<input
 										type="file"
 										accept="image/*"
-										onChange={(e) => handleImageUpload(e, exp.id)}
+										onChange={(e) => handleImageUpload(e, exp._id || exp.id)}
 										className="hidden"
 									/>
 								</label>
 							</div>
+
+							{/* Validation warnings */}
+							{(!exp.companyName || !exp.role || !exp.location) && (
+								<Alert variant="destructive">
+									<AlertCircle className="h-4 w-4" />
+									<AlertDescription>
+										Please fill in all required fields (Company, Role, Location)
+									</AlertDescription>
+								</Alert>
+							)}
 						</div>
 					) : (
 						<div className="flex items-start gap-4">
 							<img
-								src={exp.logo || "/placeholder.svg"}
-								alt={exp.companyName}
+								src={exp.companyLogo || "/placeholder.svg"}
+								alt={exp.companyName || "Company"}
 								className="w-12 h-12 rounded-lg object-cover bg-[var(--background-tertiary)]"
 							/>
 							<div className="flex-1">
 								<div className="flex justify-between items-start">
 									<div>
-										<h4 className="font-semibold">
-											{exp.companyName}
+										<h4 className="font-semibold text-white">
+											{exp.companyName || "Company Name"}
 										</h4>
-										<p className="text-sm">{exp.location}</p>
+										<p className="text-sm text-muted-foreground">
+											{exp.companyLocation || "Location"}
+										</p>
 									</div>
-									<Badge
-										variant="secondary"
-										className="bg-[var(--background-tertiary)]"
-									>
-										{new Date(exp.experienceDuration.startYear).getFullYear()} -{" "}
-										{new Date(exp.experienceDuration.endYear).getFullYear()}
-									</Badge>
+									{exp.companyStartDate && exp.companyEndDate && (
+										<Badge
+											variant="secondary"
+											className="bg-[var(--background-tertiary)] text-white"
+										>
+											{exp.companyStartDate} - {exp.companyEndDate}
+										</Badge>
+									)}
 								</div>
-								<p className="text-orange-400 font-medium mt-1">{exp.role}</p>
-								<p className="text-sm mt-2">{exp.description}</p>
+								<p className="text-orange-400 font-medium mt-1">
+									{exp.companyRole || "Role"}
+								</p>
+								{exp.companyDescription && (
+									<p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+										{exp.companyDescription}
+									</p>
+								)}
 							</div>
 						</div>
 					)}

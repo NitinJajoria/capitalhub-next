@@ -123,9 +123,39 @@ export const startupApi = createApi({
 			invalidatesTags: ["MemberRequest", "Startup"],
 		}),
 
+		// /getAllUsersWithThisStartup/:startUpId (get)
+		getAllUsersWithThisStartup: builder.query({
+			query: (startUpId) => ({
+				url: `/startup/getAllUsersWithThisStartup/${startUpId}`,
+				method: "GET",
+			}),
+			transformResponse: (response) => {
+				return {
+					data: response.data || [],
+					message: response.message,
+				};
+			},
+			providesTags: ["MemberRequest"],
+			keepUnusedDataFor: 180,
+		}),
+
 		// ========================
 		// STARTUP MUTATIONS
 		// ========================
+
+		// /onelinkDetails (get) - use this to get all onelink details / data - if user type is startup response in data will be {startUpId, name, oneLink, introductoryMessage, previousIntroductoryMessage, secretOneLinkKey} if user type is investor {investorId, name, oneLink, introductoryMessage, previousIntroductoryMessage, thesis, investmentPhilosophy}
+		getOneLinkDetails: builder.query({
+			query: () => ({
+				url: `/startup/onelinkDetails`,
+				method: "GET",
+			}),
+			transformResponse: (response) => {
+				return {
+					data: response.data || {},
+					message: response.message,
+				};
+			},
+		}),
 
 		// /introMessage (patch)
 		updateIntroMessage: builder.mutation({
@@ -406,6 +436,7 @@ export const {
 	useSendMemberAffiliationRequestMutation,
 	useGetMemberAffiliationRequestsQuery,
 	useUpdateMemberAffiliationRequestMutation,
+	useGetAllUsersWithThisStartupQuery,
 
 	// Startup Mutations
 	useCreateStartupMutation,
@@ -417,6 +448,7 @@ export const {
 	useCreateSecretKeyMutation,
 	useUpdateSecretKeyMutation,
 	useValidateSecretKeyMutation,
+	useGetOneLinkDetailsQuery,
 
 	// OneLink Requests
 	useSendOneLinkRequestMutation,

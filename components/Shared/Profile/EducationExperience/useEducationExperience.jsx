@@ -1,42 +1,75 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { toast } from "react-hot-toast";
-
-const initialExperience = {
-	id: 1,
-	companyName: "Capital Hub",
-	role: "Full Stack Developer",
-	location: "Bengaluru",
-	experienceDuration: { startYear: "2024-01-01", endYear: "2025-01-01" },
-	description: "Working on full stack development projects",
-	logo: "/placeholder.svg?height=40&width=40",
-};
-
-const initialEducation = {
-	id: 1,
-	schoolName: "Delhi Technological University (DTU)",
-	course: "B.Tech Mechanical Engineering",
-	location: "Rohini Sec-16, Delhi",
-	passoutYear: "2021-06-01",
-	description:
-		"Studied mechanical engineering with a focus on design and 3D Modelling on SolidWorks.",
-	logo: "/placeholder.svg?height=40&width=40",
-};
+import {
+	useGetUserByIdQuery,
+	useAddEducationMutation,
+	useUpdateEducationMutation,
+	useDeleteEducationMutation,
+	useAddExperienceMutation,
+	useUpdateExperienceMutation,
+	useDeleteExperienceMutation,
+} from "@/redux/api/userApi.js";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData";
 
 export function useEducationExperience() {
-	const [experiences, setExperiences] = useState([initialExperience]);
-	const [education, setEducation] = useState([initialEducation]);
+	const { userId } = useCurrentUserData();
+
+	// RTK Query hooks
+	const {
+		data: userData,
+		isLoading: isLoadingUser,
+		error: userError,
+	} = useGetUserByIdQuery(userId, {
+		skip: !userId,
+	});
+
+	const [addEducation, { isLoading: isAddingEducation }] =
+		useAddEducationMutation();
+	const [updateEducation, { isLoading: isUpdatingEducation }] =
+		useUpdateEducationMutation();
+	const [deleteEducation, { isLoading: isDeletingEducation }] =
+		useDeleteEducationMutation();
+
+	const [addExperience, { isLoading: isAddingExperience }] =
+		useAddExperienceMutation();
+	const [updateExperience, { isLoading: isUpdatingExperience }] =
+		useUpdateExperienceMutation();
+	const [deleteExperience, { isLoading: isDeletingExperience }] =
+		useDeleteExperienceMutation();
+
+	// Local state for editing
+	const [localExperiences, setLocalExperiences] = useState([]);
+	const [localEducation, setLocalEducation] = useState([]);
 	const [isEditingExp, setIsEditingExp] = useState(false);
 	const [isEditingEdu, setIsEditingEdu] = useState(false);
 	const [showNewExpForm, setShowNewExpForm] = useState(false);
 	const [showNewEduForm, setShowNewEduForm] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
 
-	const updateExperience = useCallback((id, field, value) => {
-		setExperiences((prev) =>
+	// Sync API data with local state
+	useEffect(() => {
+		if (userData?.data) {
+			setLocalExperiences(userData.data.user.experience || []);
+			setLocalEducation(userData.data.user.education || []);
+		}
+	}, [userData]);
+
+	// Loading states
+	const isLoading =
+		isLoadingUser ||
+		isAddingEducation ||
+		isUpdatingEducation ||
+		isDeletingEducation ||
+		isAddingExperience ||
+		isUpdatingExperience ||
+		isDeletingExperience;
+
+	// Experience handlers
+	const updateExperienceLocal = useCallback((id, field, value) => {
+		setLocalExperiences((prev) =>
 			prev.map((exp) => {
-				if (exp.id === id) {
+				if (exp._id === id || exp.id === id) {
 					if (field === "experienceDuration") {
 						return {
 							...exp,
@@ -50,76 +83,260 @@ export function useEducationExperience() {
 		);
 	}, []);
 
-	const updateEducation = useCallback((id, field, value) => {
-		setEducation((prev) =>
-			prev.map((edu) => (edu.id === id ? { ...edu, [field]: value } : edu))
+	const removeExperienceLocal = useCallback((id) => {
+		setLocalExperiences((prev) =>
+			prev.filter((exp) => exp._id !== id && exp.id !== id)
 		);
 	}, []);
 
-	const removeExperience = useCallback((id) => {
-		setExperiences((prev) => prev.filter((exp) => exp.id !== id));
+	const addNewExperience = useCallback(
+		async (newExp) => {
+			try {
+				const experienceData = {
+					companyName: newExp.companyName,
+					role: newExp.role,
+					location: newExp.location,
+					experienceDuration: newExp.experienceDuration,
+					description: newExp.description,
+					logo: newExp.logo,
+				};
+
+				const result = await addExperience({
+					userId,
+					experienceData,
+				}).unwrap();
+
+				toast.success("Experience added successfully");
+				setShowNewExpForm(false);
+
+				return result;
+			} catch (error) {
+				console.error("Error adding experience:", error);
+				toast.error(error?.data?.message || "Failed to add experience");
+				throw error;
+			}
+		},
+		[addExperience, userId]
+	);
+
+	const saveExperienceChanges = useCallback(
+		async (experienceId, experienceData) => {
+			try {
+				const result = await updateExperience({
+					experienceId,
+					experienceData,
+				}).unwrap();
+
+				toast.success("Experience updated successfully");
+				return result;
+			} catch (error) {
+				console.error("Error updating experience:", error);
+				toast.error(error?.data?.message || "Failed to update experience");
+				throw error;
+			}
+		},
+		[updateExperience]
+	);
+
+	const deleteExperienceById = useCallback(
+		async (experienceId) => {
+			try {
+				await deleteExperience(experienceId).unwrap();
+				toast.success("Experience deleted successfully");
+			} catch (error) {
+				console.error("Error deleting experience:", error);
+				toast.error(error?.data?.message || "Failed to delete experience");
+				throw error;
+			}
+		},
+		[deleteExperience]
+	);
+
+	// Education handlers
+	const updateEducationLocal = useCallback((id, field, value) => {
+		setLocalEducation((prev) =>
+			prev.map((edu) =>
+				edu._id === id || edu.id === id ? { ...edu, [field]: value } : edu
+			)
+		);
 	}, []);
 
-	const removeEducation = useCallback((id) => {
-		setEducation((prev) => prev.filter((edu) => edu.id !== id));
+	const removeEducationLocal = useCallback((id) => {
+		setLocalEducation((prev) =>
+			prev.filter((edu) => edu._id !== id && edu.id !== id)
+		);
 	}, []);
 
-	const addNewExperience = useCallback((newExp) => {
-		setExperiences((prev) => [{ ...newExp, id: Date.now() }, ...prev]);
-	}, []);
+	const addNewEducation = useCallback(
+		async (newEdu) => {
+			try {
+				const educationData = {
+					schoolName: newEdu.schoolName,
+					course: newEdu.course,
+					location: newEdu.location,
+					passoutYear: newEdu.passoutYear,
+					description: newEdu.description,
+					logo: newEdu.logo,
+				};
 
-	const addNewEducation = useCallback((newEdu) => {
-		setEducation((prev) => [{ ...newEdu, id: Date.now() }, ...prev]);
-	}, []);
+				const result = await addEducation({
+					userId,
+					educationData,
+				}).unwrap();
 
+				toast.success("Education added successfully");
+				setShowNewEduForm(false);
+
+				return result;
+			} catch (error) {
+				console.error("Error adding education:", error);
+				toast.error(error?.data?.message || "Failed to add education");
+				throw error;
+			}
+		},
+		[addEducation, userId]
+	);
+
+	const saveEducationChanges = useCallback(
+		async (educationId, educationData) => {
+			try {
+				const result = await updateEducation({
+					educationId,
+					educationData,
+				}).unwrap();
+
+				toast.success("Education updated successfully");
+				return result;
+			} catch (error) {
+				console.error("Error updating education:", error);
+				toast.error(error?.data?.message || "Failed to update education");
+				throw error;
+			}
+		},
+		[updateEducation]
+	);
+
+	const deleteEducationById = useCallback(
+		async (educationId) => {
+			try {
+				await deleteEducation(educationId).unwrap();
+				toast.success("Education deleted successfully");
+			} catch (error) {
+				console.error("Error deleting education:", error);
+				toast.error(error?.data?.message || "Failed to delete education");
+				throw error;
+			}
+		},
+		[deleteEducation]
+	);
+
+	// Save existing changes (bulk update)
 	const handleSaveExisting = useCallback(async () => {
-		setIsLoading(true);
 		try {
-			// Simulate API call
-			await new Promise((resolve) => setTimeout(resolve, 1000));
+			const promises = [];
+
+			// Update all modified experiences
+			if (isEditingExp) {
+				localExperiences.forEach((exp) => {
+					if (exp._id) {
+						promises.push(saveExperienceChanges(exp._id, exp));
+					}
+				});
+			}
+
+			// Update all modified education
+			if (isEditingEdu) {
+				localEducation.forEach((edu) => {
+					if (edu._id) {
+						promises.push(saveEducationChanges(edu._id, edu));
+					}
+				});
+			}
+
+			await Promise.all(promises);
 
 			setIsEditingExp(false);
 			setIsEditingEdu(false);
-			toast.success("Changes saved successfully");
+			toast.success("All changes saved successfully");
 		} catch (error) {
-			console.error(error);
-			toast.error("Failed to save changes");
-		} finally {
-			setIsLoading(false);
+			console.error("Error saving changes:", error);
+			toast.error("Failed to save some changes");
 		}
-	}, []);
+	}, [
+		isEditingExp,
+		isEditingEdu,
+		localExperiences,
+		localEducation,
+		saveExperienceChanges,
+		saveEducationChanges,
+	]);
 
 	return {
-		experiences,
-		education,
+		// Data
+		experiences: localExperiences,
+		education: localEducation,
+		userData: userData?.data,
+
+		// Loading states
+		isLoading,
+		isLoadingUser,
+
+		// Edit states
 		isEditingExp,
 		isEditingEdu,
 		showNewExpForm,
 		showNewEduForm,
-		isLoading,
+
+		// Setters
 		setIsEditingExp,
 		setIsEditingEdu,
 		setShowNewExpForm,
 		setShowNewEduForm,
-		updateExperience,
-		updateEducation,
-		removeExperience,
-		removeEducation,
+
+		// Experience methods
+		updateExperience: updateExperienceLocal,
+		removeExperience: removeExperienceLocal,
 		addNewExperience,
+		saveExperienceChanges,
+		deleteExperienceById,
+
+		// Education methods
+		updateEducation: updateEducationLocal,
+		removeEducation: removeEducationLocal,
 		addNewEducation,
+		saveEducationChanges,
+		deleteEducationById,
+
+		// Common methods
 		handleSaveExisting,
+
+		// Error states
+		error: userError,
 	};
 }
 
+// Validation functions
 export const validateExperience = (data) => {
 	const errors = {};
 
-	if (!data.companyName) errors.companyName = "Company name is required";
-	if (!data.role) errors.role = "Role is required";
-	if (!data.location) errors.location = "Location is required";
-	if (!data.experienceDuration.startYear)
-		errors.startYear = "Start year is required";
-	if (!data.experienceDuration.endYear) errors.endYear = "End year is required";
+	if (!data.companyName?.trim())
+		errors.companyName = "Company name is required";
+	if (!data.role?.trim()) errors.role = "Role is required";
+	if (!data.location?.trim()) errors.location = "Location is required";
+	if (!data.experienceDuration?.startYear)
+		errors.startYear = "Start date is required";
+	if (!data.experienceDuration?.endYear)
+		errors.endYear = "End date is required";
+
+	// Validate date range
+	if (data.experienceDuration?.startYear && data.experienceDuration?.endYear) {
+		const startDate = new Date(data.experienceDuration.startYear);
+		const endDate = new Date(data.experienceDuration.endYear);
+
+		if (startDate >= endDate) {
+			errors.dateRange = "End date must be after start date";
+		}
+	}
 
 	return errors;
 };
@@ -127,28 +344,60 @@ export const validateExperience = (data) => {
 export const validateEducation = (data) => {
 	const errors = {};
 
-	if (!data.schoolName) errors.schoolName = "School name is required";
-	if (!data.course) errors.course = "Course is required";
-	if (!data.location) errors.location = "Location is required";
-	if (!data.passoutYear) errors.passoutYear = "Graduation year is required";
+	if (!data.schoolName?.trim()) errors.schoolName = "School name is required";
+	if (!data.course?.trim()) errors.course = "Course is required";
+	if (!data.location?.trim()) errors.location = "Location is required";
+	if (!data.passoutYear) errors.passoutYear = "Graduation date is required";
+
+	// Validate graduation date is not in the future
+	if (data.passoutYear) {
+		const gradDate = new Date(data.passoutYear);
+		const today = new Date();
+
+		if (gradDate > today) {
+			errors.passoutYear = "Graduation date cannot be in the future";
+		}
+	}
 
 	return errors;
 };
 
+// Utility functions
 export const convertToDateFormat = (dateString) => {
 	if (!dateString) return "";
 
-	const date = new Date(dateString);
-	const year = date.getFullYear();
-	const month = String(date.getMonth() + 1).padStart(2, "0");
-	const day = String(date.getDate()).padStart(2, "0");
+	try {
+		const date = new Date(dateString);
+		if (isNaN(date.getTime())) return "";
 
-	return `${year}-${month}-${day}`;
+		const year = date.getFullYear();
+		const month = String(date.getMonth() + 1).padStart(2, "0");
+		const day = String(date.getDate()).padStart(2, "0");
+
+		return `${year}-${month}-${day}`;
+	} catch (error) {
+		console.error("Error converting date:", error);
+		return "";
+	}
 };
 
 export const formatDateRange = (startDate, endDate) => {
-	const start = new Date(startDate).getFullYear();
-	const end = new Date(endDate).getFullYear();
+	try {
+		const start = new Date(startDate).getFullYear();
+		const end = new Date(endDate).getFullYear();
 
-	return `${start} - ${end}`;
+		return `${start} - ${end}`;
+	} catch (error) {
+		console.error("Error formatting date range:", error);
+		return "Invalid Date Range";
+	}
+};
+
+export const formatSingleDate = (dateString) => {
+	try {
+		return new Date(dateString).getFullYear();
+	} catch (error) {
+		console.error("Error formatting date:", error);
+		return "Invalid Date";
+	}
 };

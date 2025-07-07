@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dialog";
 
 export default function CompanyProfileView({ companyData }) {
-	console.log("Company Data:", companyData);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
 	const handleDelete = () => {
@@ -112,7 +111,12 @@ export default function CompanyProfileView({ companyData }) {
 								)}
 
 								{companyData.sector && (
-									<Badge variant="outline" className="border-none bg-[var(--background-secondary)]">{companyData.sector}</Badge>
+									<Badge
+										variant="outline"
+										className="border-none bg-[var(--background-secondary)]"
+									>
+										{companyData.sector}
+									</Badge>
 								)}
 							</div>
 						</div>
@@ -302,17 +306,21 @@ export default function CompanyProfileView({ companyData }) {
 					<div className="flex flex-wrap gap-4">
 						{companyData.socialLinks?.map((link) => (
 							<a
+								key={link.name}
 								href={link.link}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="flex items-center text-sm hover:underline"
 							>
 								{/* <span className="mr-2">🌐</span>  */}
-								<img src={link.logo} alt={link.name} className="mr-2 w-6 h-6 object-cover" />
+								<img
+									src={link.logo}
+									alt={link.name}
+									className="mr-2 w-6 h-6 object-cover"
+								/>
 								{link.name}
 							</a>
 						))}
-					
 
 						{/* {companyData.socialLinks?.linkedin && (
 							<a
