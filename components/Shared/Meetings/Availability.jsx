@@ -18,6 +18,7 @@ import {
 import toast from "react-hot-toast";
 import LoadingSpinner from "@/components/StartupSection/Meeting/LoadingSpinner.jsx";
 import { useCurrentSection } from "@/hooks/useCurrentSection.js";
+import { useGetAvailabilityByUserQuery } from "@/redux/api/startupApi";
 
 const daysOfWeek = [
 	"Monday",
@@ -26,7 +27,6 @@ const daysOfWeek = [
 	"Thursday",
 	"Friday",
 	"Saturday",
-	"Sunday",
 ];
 
 const timeSlots = Array.from({ length: 24 }, (_, i) => {
@@ -34,26 +34,57 @@ const timeSlots = Array.from({ length: 24 }, (_, i) => {
 	return `${hour}:00`;
 });
 
-export default function AvailabilityPage() {
-	const { currentSection, highlightColor } = useCurrentSection();
-	const [availability, setAvailability] = useState(
-		daysOfWeek.map((day) => ({
+const formatTime = (timeStr) => {
+	if (!timeStr) return "09:00";
+	const [hour, minute] = timeStr.split(":").map(Number);
+	return `${hour.toString().padStart(2, "0")}:${minute
+		.toString()
+		.padStart(2, "0")}`;
+};
+
+const mapApiDataToAvailability = (apiData) => {
+	return daysOfWeek.map((day) => {
+		const match = apiData.find(
+			(d) => d.day.toLowerCase() === day.toLowerCase()
+		);
+		if (match) {
+			return {
+				day,
+				enabled: true,
+				startTime: formatTime(match.startTime),
+				endTime: formatTime(match.endTime),
+			};
+		}
+		return {
 			day,
 			enabled: false,
 			startTime: "09:00",
 			endTime: "17:00",
-		}))
-	);
+		};
+	});
+};
+
+export default function AvailabilityPage() {
+	const { currentSection, highlightColor } = useCurrentSection();
+	const [availability, setAvailability] = useState(null);
 	const [minGap, setMinGap] = useState(15);
-	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState(false);
 
+	const {
+		data: availabilityData,
+		isLoading: isAvailabilityLoading,
+		isError,
+		error,
+	} = useGetAvailabilityByUserQuery();
+
+	const apiAvailabilityData = availabilityData?.data.dayAvailability || []
+
 	useEffect(() => {
-		// Simulate API call
-		setTimeout(() => {
-			setLoading(false);
-		}, 1000);
-	}, []);
+		if (apiAvailabilityData && apiAvailabilityData.length > 0) {
+			const mapped = mapApiDataToAvailability( apiAvailabilityData);
+			setAvailability(mapped);
+		}
+	}, [availabilityData]);
 
 	const handleDayToggle = (dayIndex) => {
 		setAvailability((prev) =>
@@ -73,18 +104,15 @@ export default function AvailabilityPage() {
 
 	const handleSave = async () => {
 		setSaving(true);
-		// Simulate API call
 		setTimeout(() => {
 			setSaving(false);
-			toast.success(
-				"Availability saved!, Your availability settings have been updated."
-			);
+			toast.success("Availability saved!");
 		}, 1000);
 	};
 
-	if (loading) {
+	if (isAvailabilityLoading || !availability) {
 		return (
-			<div>
+			<div className="p-8">
 				<LoadingSpinner />
 			</div>
 		);
@@ -111,8 +139,8 @@ export default function AvailabilityPage() {
 								key={slot.day}
 								initial={{ opacity: 0, x: -20 }}
 								animate={{ opacity: 1, x: 0 }}
-								transition={{ delay: index * 0.1 }}
-								className="flex items-center gap-4 p-4 border border-white/20  bg-[var(--background-tertiary)] rounded-lg"
+								transition={{ delay: index * 0.05 }}
+								className="flex items-center gap-4 p-4 border border-white/20 bg-[var(--background-tertiary)] rounded-lg"
 							>
 								<div className="flex items-center space-x-2 min-w-[120px]">
 									<Switch
@@ -202,7 +230,7 @@ export default function AvailabilityPage() {
 				<Button
 					onClick={handleSave}
 					disabled={saving}
-					className={`w-fit mx-auto  bg-${highlightColor}-500 hover:bg-${highlightColor}-600 cursor-pointer  rounded-full`}
+					className={`w-fit mx-auto bg-${highlightColor}-500 hover:bg-${highlightColor}-600 cursor-pointer rounded-full`}
 				>
 					<Save className="h-4 w-4 mr-2" />
 					{saving ? "Saving..." : "Save Availability"}

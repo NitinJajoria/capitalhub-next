@@ -44,7 +44,7 @@ const getNotificationText = (notification) => {
 		case "share":
 			return `shared your ${targetType}`;
 		default:
-			return notification.message;
+			return notification.sub_title;
 	}
 };
 
@@ -60,7 +60,7 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 		highlightColor === "lime" ? "bg-lime-600/20" : "bg-orange-600/20";
 
 	const handleMarkAsRead = () => {
-		if (!notification.isRead) {
+		if (!notification.is_read) {
 			onMarkAsRead(notification.id);
 		}
 	};
@@ -70,7 +70,7 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 			className={`
         bg-[var(--background-primary)] backdrop-blur-sm rounded-lg p-4 border transition-all duration-200 group
         ${
-					notification.isRead
+					notification.is_read
 						? "border-white/20"
 						: `border-white/20 ${highlightBgClassOpacity20}`
 				}
@@ -82,9 +82,9 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 			<div className="flex items-start gap-3">
 				<div className="relative">
 					<Avatar className="w-12 h-12">
-						<AvatarImage src={notification.user.avatar || "/placeholder.svg"} />
+						<AvatarImage src={notification?.image || "/placeholder.svg"} />
 						<AvatarFallback className="bg-[var(--background-secondary)] group-hover:bg-[var(--background-tertiary)]">
-							{notification.user.name
+							{notification.title
 								.split(" ")
 								.map((n) => n[0])
 								.join("")}
@@ -95,7 +95,7 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 				<div className="flex-1 min-w-0">
 					<div className="flex items-start justify-between">
 						<div className="flex-1">
-							<p className="font-medium">{notification.user.name}</p>
+							<p className="font-medium">{notification?.title}</p>
 							<p className="text-sm mt-1">
 								{getNotificationText(notification)}
 								{notification.targetType && (
@@ -106,27 +106,30 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 								)}
 							</p>
 							<div className="flex items-center gap-2 mt-2">
-								<p className="text-xs">
+								{/* <p className="text-xs">
 									{formatDistanceToNow(new Date(notification.createdAt), {
 										addSuffix: true,
 									})}
+								</p> */}
+								<p className="text-xs">
+									{notification.date}
 								</p>
 								<span className="">•</span>
-								<p className="text-xs">
+								{/* <p className="text-xs">
 									{new Date(notification.createdAt).toLocaleString()}
-								</p>
+								</p> */}
 							</div>
 						</div>
 
 						<div className="flex items-center gap-2">
-							{!notification.isRead && (
+							{!notification.is_read && (
 								<Button
 									size="sm"
 									variant="ghost"
 									onClick={handleMarkAsRead}
 									className=""
 								>
-									<Check className="w-4 h-4" />
+									<Check className="w-4 h-4 curosr-pointer" />
 								</Button>
 							)}
 							<Button size="sm" variant="ghost" className="">
@@ -135,7 +138,7 @@ export default function NotificationCard({ notification, onMarkAsRead }) {
 						</div>
 					</div>
 
-					{!notification.isRead && (
+					{!notification.is_read && (
 						<div
 							className={`w-2 h-2 ${highlightBgClass} rounded-full absolute top-4 right-4`}
 						/>

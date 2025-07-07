@@ -6,6 +6,8 @@ import NotificationsFilters from "@/components/Shared/Notifications/Notification
 import NotificationsList from "@/components/Shared/Notifications/NotificationsList.jsx";
 import NotificationsPagination from "@/components/Shared/Notifications/NotificationsPagination.jsx";
 import { useNotifications } from "@/components/Shared/Notifications/useNotifications.jsx";
+import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
+import { useGetNotificationByUserQuery, useMarkNotificationAsReadMutation, useMarkAllNotificationsAsReadMutation } from "@/redux/api/startupApi";
 
 const containerVariants = {
 	hidden: { opacity: 0 },
@@ -23,18 +25,63 @@ const itemVariants = {
 };
 
 export default function NotificationsPage() {
+	const { userId } = useCurrentUserData();
+
+	// RTK Query for fetching notifications
+	const { 
+		data: notificationsData, 
+		isLoading: isNotificationsLoading, 
+		isError: isNotificationsError, 
+		error: notificationsError 
+	} = useGetNotificationByUserQuery(userId, {
+		skip: !userId,
+	});
+
+
+
+	// Process API data
+	const apiNotifications = notificationsData?.data || [];
+
+	const [markNotificationAsRead] = useMarkNotificationAsReadMutation();
+	const [markAllNotificationsAsRead] = useMarkAllNotificationsAsReadMutation();
+	
+	// Use the updated hook with API data
 	const {
 		notifications,
 		filteredNotifications,
 		currentPage,
 		totalPages,
+		totalFilteredNotifications,
+		startIndex,
+		endIndex,
 		selectedFilter,
-		isLoading,
+		notificationCounts,
+		isLoading: isHookLoading,
 		setCurrentPage,
 		setSelectedFilter,
 		markAsRead,
 		markAllAsRead,
-	} = useNotifications();
+	} = useNotifications(apiNotifications, markNotificationAsRead, markAllNotificationsAsRead);
+
+	// Combined loading state
+	const isLoading = isNotificationsLoading || isHookLoading;
+
+	// Error handling
+	if (isNotificationsError) {
+		return (
+			<div className="min-h-screen flex items-center justify-center">
+				<div className="text-center">
+					<h2 className="text-2xl font-bold text-red-600 mb-2">Error Loading Notifications</h2>
+					<p className="text-gray-600">
+						{notificationsError?.message || 'Something went wrong'}
+					</p>
+				</div>
+			</div>
+		);
+	}
+
+	// Calculate unread notifications
+	const unreadNotifications = notifications.filter(notification => !notification.is_read);
 
 	return (
 		<div className="min-h-screen">
@@ -48,7 +95,7 @@ export default function NotificationsPage() {
 					<motion.div variants={itemVariants}>
 						<NotificationsHeader
 							totalNotifications={notifications.length}
-							unreadCount={notifications.filter((n) => !n.isRead).length}
+							unreadCount={unreadNotifications.length}
 							onMarkAllAsRead={markAllAsRead}
 						/>
 					</motion.div>
@@ -57,27 +104,7 @@ export default function NotificationsPage() {
 						<NotificationsFilters
 							selectedFilter={selectedFilter}
 							onFilterChange={setSelectedFilter}
-							notificationCounts={{
-								unread: notifications.filter((n) => !n.isRead).length,
-								"1day": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 1)
-								).length,
-								"2days": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 2)
-								).length,
-								"3days": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 3)
-								).length,
-								"7days": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 7)
-								).length,
-								"10days": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 10)
-								).length,
-								"1month": notifications.filter((n) =>
-									isWithinDays(n.createdAt, 30)
-								).length,
-							}}
+							notificationCounts={notificationCounts}
 						/>
 					</motion.div>
 
@@ -88,6 +115,20 @@ export default function NotificationsPage() {
 							onMarkAsRead={markAsRead}
 						/>
 					</motion.div>
+
+					{/* Pagination info */}
+					{totalFilteredNotifications > 0 && (
+						<motion.div variants={itemVariants}>
+							<div className="flex justify-between items-center text-sm text-gray-600 mb-4">
+								<span>
+									Showing {startIndex} to {endIndex} of {totalFilteredNotifications} notifications
+								</span>
+								<span>
+									Page {currentPage} of {totalPages}
+								</span>
+							</div>
+						</motion.div>
+					)}
 
 					{totalPages > 1 && (
 						<motion.div variants={itemVariants}>
@@ -102,12 +143,4 @@ export default function NotificationsPage() {
 			</div>
 		</div>
 	);
-}
-
-function isWithinDays(date, days) {
-	const now = new Date();
-	const targetDate = new Date(date);
-	const diffTime = Math.abs(now - targetDate);
-	const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-	return diffDays <= days;
 }
