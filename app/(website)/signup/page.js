@@ -11,21 +11,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import { useDispatch } from "react-redux";
 
 // Components
 import OTPVerificationPopup from "@/components/Popup/OTPVerificationPopup";
-
-// Services
-import {
-	sendOTP,
-	verifyOTP,
-	googleRegisterApi,
-	getUserByPhoneNumber,
-} from "@/lib/Services/user";
-
-// Redux
-import { loginSuccess } from "@/store/features/user/userSlice";
 
 // Images
 import Avatar1 from "@/public/Images/avatars/image-1.png";
@@ -44,14 +32,10 @@ export default function SignupPage() {
 	const [userType, setUserType] = useState("startup");
 	const [showVerification, setShowVerification] = useState(false);
 	const [phoneNumber, setPhoneNumber] = useState("");
-	const [orderId, setOrderId] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
-	const [formDetails, setFormDetails] = useState({});
-	const [inputValues, setInputValues] = useState({ phoneNumber: "" });
 
 	const fileInputRef = useRef(null);
 	const router = useRouter();
-	const dispatch = useDispatch();
 
 	// Handle custom avatar upload
 	const handleAvatarUpload = (e) => {
@@ -73,7 +57,6 @@ export default function SignupPage() {
 		const reader = new FileReader();
 		reader.onload = (e) => {
 			setCustomAvatar(e.target.result);
-			// Set selectedAvatar to -1 to indicate custom avatar
 			setSelectedAvatar(-1);
 		};
 		reader.readAsDataURL(file);
@@ -84,124 +67,24 @@ export default function SignupPage() {
 		e.preventDefault();
 		setIsLoading(true);
 
-		try {
-			// Store phone number in the input values for later use
-			setInputValues((prev) => ({ ...prev, phoneNumber }));
-
-			const user = await getUserByPhoneNumber(`+91${phoneNumber}`);
-
-			if (user) {
-				toast.error("User already exists");
-				return;
-			}
-
-			const response = await sendOTP(`+91${phoneNumber}`);
-
-			if (response?.orderId) {
-				toast.success("OTP sent successfully!");
-				setOrderId(response.orderId);
-				setShowVerification(true);
-			} else {
-				throw new Error("Failed to send OTP");
-			}
-		} catch (error) {
-			toast.error(error.message || "Failed to send OTP. Try again later.");
-		} finally {
+		// Simulate form submission
+		setTimeout(() => {
+			toast.success("Account created successfully!");
 			setIsLoading(false);
-		}
+			router.push(userType === "investor" ? "/investor/home" : "/home");
+		}, 2000);
 	};
 
 	// OTP verification handler
 	const handleVerify = async (otpValue) => {
-		try {
-			const res = await verifyOTP({
-				otp: otpValue,
-				orderId,
-				phoneNumber: `+91${phoneNumber}`,
-			});
-
-			if (res.isOTPVerified) {
-				// Prepare data for registration
-				const registrationData = {
-					...inputValues,
-					phoneNumber: `+91${phoneNumber}`,
-					...formDetails,
-					isInvestor: userType === "investor",
-					userType: userType === "investor" ? "investor" : "startup employee",
-				};
-
-				// Add appropriate avatar data
-				if (selectedAvatar === -1 && customAvatar) {
-					// Custom avatar case - send base64 data
-					registrationData.profilePicture = customAvatar;
-				} else {
-					// Predefined avatar case - send index
-					registrationData.avatarIndex = selectedAvatar;
-				}
-
-				const response = await googleRegisterApi(registrationData);
-
-				if (response.status === 200) {
-					const { user, token } = response;
-					// Save login state and token
-					localStorage.setItem("accessToken", token);
-					localStorage.setItem("isLoggedIn", "true");
-
-					// Handle user visit count
-					const userVisitCount = localStorage.getItem("userVisit")
-						? parseInt(localStorage.getItem("userVisit")) + 1
-						: 1;
-					localStorage.setItem("userVisit", userVisitCount);
-
-					// Save account to appropriate storage based on user type
-					const storedAccountsKey =
-						user.isInvestor === "true" ? "InvestorAccounts" : "StartupAccounts";
-					const storedAccounts =
-						JSON.parse(localStorage.getItem(storedAccountsKey)) || [];
-
-					if (
-						!storedAccounts.some((account) => account.user?._id === user?._id)
-					) {
-						storedAccounts.push(response);
-						localStorage.setItem(
-							storedAccountsKey,
-							JSON.stringify(storedAccounts)
-						);
-					}
-
-					// Update Redux state
-					dispatch(loginSuccess(user));
-
-					// Show success message and redirect
-					toast.success("Account created successfully!");
-					router.push(user.isInvestor === "true" ? "/investor/home" : "/home");
-				} else {
-					throw new Error("Something went wrong. Please try again.");
-				}
-			} else {
-				throw new Error("Invalid OTP");
-			}
-		} catch (error) {
-			toast.error(error.message || "Error validating OTP");
-			throw error;
-		}
-
+		toast.success("OTP verified successfully!");
 		setShowVerification(false);
+		router.push(userType === "investor" ? "/investor/home" : "/home");
 	};
 
 	// OTP resend handler
 	const handleResendOTP = async () => {
-		try {
-			const response = await sendOTP("+91" + phoneNumber);
-			if (response?.orderId) {
-				setOrderId(response.orderId);
-				toast.success("OTP resent successfully!");
-			} else {
-				throw new Error("Failed to resend OTP");
-			}
-		} catch (error) {
-			toast.error(error.message || "Failed to resend OTP. Try again later.");
-		}
+		toast.success("OTP resent successfully!");
 	};
 
 	// Animation variants
@@ -279,7 +162,6 @@ export default function SignupPage() {
 										<Upload className="text-white h-10 w-10" />
 									</div>
 								</div>
-								{/* Hidden file input */}
 								<input
 									type="file"
 									ref={fileInputRef}
@@ -455,7 +337,7 @@ export default function SignupPage() {
 											: "bg-lime-500 hover:bg-lime-600"
 									)}
 								>
-									{isLoading ? "Sending..." : "Create Account"}
+									{isLoading ? "Creating..." : "Create Account"}
 								</Button>
 							</motion.div>
 						</motion.form>

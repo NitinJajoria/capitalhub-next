@@ -467,7 +467,6 @@ export const startupApi = createApi({
     // ========================
 
     // /getNotificationByUser (get)
-
     getNotificationByUser: builder.query({
       query: (userId) => {
         // Add validation
