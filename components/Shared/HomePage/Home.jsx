@@ -100,7 +100,6 @@ export default function HomePage() {
 	// Effect to handle incoming posts data
 	useEffect(() => {
 		// console.log(`Received data for page ${page}:`, postsData?.data?.length);
-
 		if (postsData?.data) {
 			// If it's the first page, replace all posts
 			if (page === 1) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import PostCardHeader from "./PostCardComponents/PostCardHeader";
@@ -30,6 +30,9 @@ export default function PostCard({
 	const [likesCount, setLikesCount] = useState(post.likesCount || 0);
 	const [commentsCount, setCommentsCount] = useState(post.commentsCount || 0);
 
+	useEffect(() => {
+		console.log(post)
+	})
 	const handleLike = () => {
 		const newLikedState = !liked;
 		setLiked(newLikedState);
@@ -86,7 +89,7 @@ export default function PostCard({
 					{/* Circular logo at top */}
 					<div className="w-10 h-10 absolute top-4 z-10">
 						<Image
-							src="/Images/CapitalHubLogoCircle.png"
+							src={post.userCompanyImage  || "/Images/CapitalHubLogoCircle.png"}
 							alt="Capital Hub Logo"
 							width={30}
 							height={30}

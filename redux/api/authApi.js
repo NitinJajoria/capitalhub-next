@@ -81,6 +81,64 @@ export const authApi = createApi({
 				};
 			},
 		}),
+
+		// Check Username Availability
+		checkUsernameAvailability: builder.mutation({
+			query: (userName) => ({
+				url: "/users/checkUsernameAvailability",
+				method: "POST",
+				body: { userName },
+			}),
+			transformResponse: (response) => ({
+				status: response.status,
+				message: response.message,
+				available: response.available,
+			}),
+		}),
+
+		// Signup by OTP (send OTP and check if user exists)
+		userSignupByOtp: builder.mutation({
+			query: (phoneNumber) => ({
+				url: "/users/userSignupByOtp",
+				method: "POST",
+				body: { phoneNumber },
+			}),
+			transformResponse: (response) => ({
+				status: response.status,
+				message: response.message,
+				orderId: response.data?.orderId,
+			}),
+		}),
+
+		// Verify OTP for Signup
+		verifyOtpForSignup: builder.mutation({
+			query: (data) => ({
+				url: "/users/verifyOtpForSignup",
+				method: "POST",
+				body: data,
+			}),
+			transformResponse: (response) => ({
+				status: response.status,
+				message: response.message,
+				user: response.data?.user,
+				token: response.data?.token,
+			}),
+		}),
+
+		// Save Required Data (after OTP verification)
+		// Expects: { firstName, lastName, email, userName, investorData }
+		saveRequiredData: builder.mutation({
+			query: (data) => ({
+				url: "/users/saveRequiredData",
+				method: "POST",
+				body: data,
+			}),
+			transformResponse: (response) => ({
+				status: response.status,
+				message: response.message,
+				data: response.data,
+			}),
+		}),
 	}),
 });
 
@@ -89,4 +147,8 @@ export const {
 	useResendOtpMutation,
 	useVerifyOtpMutation,
 	useLoginMutation,
+	useCheckUsernameAvailabilityMutation,
+	useUserSignupByOtpMutation,
+	useVerifyOtpForSignupMutation,
+	useSaveRequiredDataMutation,
 } = authApi;

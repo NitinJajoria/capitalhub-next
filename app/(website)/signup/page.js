@@ -26,6 +26,8 @@ import otpBanner from "@/public/Images/otpBanner.png";
 // Avatar images
 const avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
+import { useSendOtpMutation, useResendOtpMutation, useVerifyOtpMutation, useLoginMutation, useCheckUsernameAvailabilityMutation, useUserSignupByOtpMutation, useVerifyOtpForSignupMutation, useSaveRequiredDataMutation } from "@/redux/api/authApi";
+
 export default function SignupPage() {
 	const [selectedAvatar, setSelectedAvatar] = useState(0);
 	const [customAvatar, setCustomAvatar] = useState(null);
@@ -33,9 +35,20 @@ export default function SignupPage() {
 	const [showVerification, setShowVerification] = useState(false);
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
+	const [orderId, setOrderId] = useState(null); // Store OTP orderId
 
 	const fileInputRef = useRef(null);
 	const router = useRouter();
+
+	// RTK Query hooks
+	const [checkUsernameAvailability] = useCheckUsernameAvailabilityMutation();
+	const [userSignupByOtp] = useUserSignupByOtpMutation();
+	const [verifyOtpForSignup] = useVerifyOtpForSignupMutation();
+	const [saveRequiredData] = useSaveRequiredDataMutation();
+	const [sendOtp] = useSendOtpMutation();
+	const [resendOtp] = useResendOtpMutation();
+	const [verifyOtp] = useVerifyOtpMutation();
+	const [login] = useLoginMutation();
 
 	// Handle custom avatar upload
 	const handleAvatarUpload = (e) => {
@@ -67,24 +80,87 @@ export default function SignupPage() {
 		e.preventDefault();
 		setIsLoading(true);
 
-		// Simulate form submission
-		setTimeout(() => {
-			toast.success("Account created successfully!");
+		try {
+			// 1. Check if username is available (optional, if you want to use username)
+			// const usernameCheck = await checkUsernameAvailability({ userName: phoneNumber }).unwrap();
+			// if (!usernameCheck.available) {
+			// 	toast.error("Username not available");
+			// 	setIsLoading(false);
+			// 	return;
+			// }
+
+			// 2. Send OTP and check if user exists
+			const otpRes = await userSignupByOtp(`+91${phoneNumber}`).unwrap();
+			if (!otpRes.status) {
+				toast.error(otpRes.message || "User already exists");
+				setIsLoading(false);
+				return;
+			}
+			// Store orderId for OTP verification
+			setOrderId(otpRes.orderId);
+			// 3. Show OTP verification popup
+			setShowVerification(true);
 			setIsLoading(false);
-			router.push(userType === "investor" ? "/investor/home" : "/home");
-		}, 2000);
+		} catch (err) {
+			toast.error(err?.data?.message || "Failed to start signup");
+			setIsLoading(false);
+		}
 	};
 
 	// OTP verification handler
 	const handleVerify = async (otpValue) => {
-		toast.success("OTP verified successfully!");
-		setShowVerification(false);
-		router.push(userType === "investor" ? "/investor/home" : "/home");
+		try {
+			// Determine which avatar to send
+			let profilePicture = null;
+			if (customAvatar) {
+				profilePicture = customAvatar;
+			} else if (selectedAvatar >= 0 && avatars[selectedAvatar]) {
+				profilePicture = avatars[selectedAvatar];
+			}
+
+
+			const base64Data = profilePicture.blurDataUrl;
+
+			// 4. Verify OTP for signup
+			const verifyRes = await verifyOtpForSignup({
+				orderId: orderId, // Use stored orderId
+				otp: otpValue,
+				phoneNumber: `+91${phoneNumber}`,
+				isInvestor: userType === "investor",
+				base64Data, // Pass the selected avatar
+			}).unwrap();
+			if (!verifyRes.status) {
+				toast.error(verifyRes.message || "OTP verification failed");
+				return;
+			}
+			// 5. Save required data (name, email, etc.)
+			// const saveRes = await saveRequiredData({
+			// 	firstName: "", // Collect from form if needed
+			// 	lastName: "",
+			// 	email: "",
+			// 	userName: phoneNumber, // Or another username
+			// 	investorData: userType === "investor" ? {} : undefined,
+			// }).unwrap();
+			// if (!saveRes.status) {
+			// 	toast.error(saveRes.message || "Failed to save user data");
+			// 	return;
+			// }
+			toast.success("Account created successfully!");
+			setShowVerification(false);
+			router.push(userType === "investor" ? "/investor/home" : "/startup/home");
+		} catch (err) {
+			toast.error(err?.data?.message || "Failed to verify OTP");
+		}
 	};
 
 	// OTP resend handler
 	const handleResendOTP = async () => {
-		toast.success("OTP resent successfully!");
+		try {
+			await resendOtp(phoneNumber).unwrap();
+			toast.success("OTP resent successfully!");
+		} catch (err) {
+			toast.error(err?.data?.message || "Failed to resend OTP");
+		}
 	};
 
 	// Animation variants
