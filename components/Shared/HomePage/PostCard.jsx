@@ -30,9 +30,10 @@ export default function PostCard({
 	const [likesCount, setLikesCount] = useState(post.likesCount || 0);
 	const [commentsCount, setCommentsCount] = useState(post.commentsCount || 0);
 
-	useEffect(() => {
-		console.log(post)
-	})
+	// useEffect(() => {
+	// 	console.log(post)
+	// })
+	
 	const handleLike = () => {
 		const newLikedState = !liked;
 		setLiked(newLikedState);
