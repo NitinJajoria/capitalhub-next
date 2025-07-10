@@ -24,12 +24,12 @@ export default function SelectionHeader({
 							: ""
 					}
 				/>
-				<span>Select All {type === "vc" ? "VCs" : `${type}s`}</span>
+				<span>Select All {type === "vc" ? "VCs" : `Investors`}</span>
 			</div>
 
 			<div className="flex items-center gap-4">
 				<span>
-					{selectedCount} {type === "vc" ? "VC" : type} selected
+					{selectedCount} {type === "vc" ? "VCs" : `Investors`} selected
 				</span>
 
 				<Button

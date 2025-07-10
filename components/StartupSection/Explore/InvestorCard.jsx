@@ -15,7 +15,6 @@ export default function InvestorCard({
 	type,
 }) {
 	const [isExpanded, setIsExpanded] = useState(false);
-	console.log("investor", investor);
 
 	return (
 		<div

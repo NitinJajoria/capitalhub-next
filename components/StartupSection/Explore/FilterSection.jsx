@@ -22,7 +22,7 @@ const filterOptions = {
 			"Manufacturing",
 		],
 		cities: [
-			"Bangalore",
+			"Bangaluru",
 			"Mumbai",
 			"Delhi",
 			"Hyderabad",
@@ -127,44 +127,42 @@ export default function FilterSection({ activeTab, onFilter, type }) {
 	// Initial filter state with all possible fields
 	const [filters, setFilters] = useState({
 		sector: "",
-		sectorFocus: "",
+		sector_focus: "",
 		city: "",
-		employeeSize: "",
 		size: "",
 		fundingRaised: "",
 		productStage: "",
 		stage: "",
-		stageFocus: "",
+		stage_focus: "",
 		age: "",
 		gender: "",
 		yearsOfExperience: "",
 		diversityMetrics: "",
 		investmentSize: "",
 		investmentStage: "",
-		ticketSize: "",
-		search: "",
+		ticket_size: "",
+		searchQuery: "",
 	});
 
 	// Reset filters when tab changes
 	useEffect(() => {
 		setFilters({
 			sector: "",
-			sectorFocus: "",
+			sector_focus: "",
 			city: "",
-			employeeSize: "",
 			size: "",
 			fundingRaised: "",
 			productStage: "",
 			stage: "",
-			stageFocus: "",
+			stage_focus: "",
 			age: "",
 			gender: "",
 			yearsOfExperience: "",
 			diversityMetrics: "",
 			investmentSize: "",
 			investmentStage: "",
-			ticketSize: "",
-			search: "",
+			ticket_size: "",
+			searchQuery: "",
 		});
 	}, [activeTab]);
 
