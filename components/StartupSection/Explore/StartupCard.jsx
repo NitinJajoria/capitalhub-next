@@ -4,8 +4,10 @@ import Image from "next/image";
 import { MapPin, Calendar, TrendingUp, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CommanyImg from "@/public/Images/Company.jpg";
+import { useRouter } from "next/navigation";
 
 export default function StartupCard({ startup, type }) {
+	const router = useRouter();
 	return (
 		<div className="border-none rounded-lg overflow-hidden bg-[var(--background-primary)] mb-6">
 			<div className="p-6">
@@ -45,6 +47,11 @@ export default function StartupCard({ startup, type }) {
 											? "border-lime-500 text-lime-500 hover:bg-lime-500/10"
 											: "border-orange-500 text-orange-500 hover:bg-orange-500/10"
 									}`}
+									onClick={() => {
+										if (startup.founderId) {
+											router.push(`profile/private/${startup.founderId}`);
+										}
+									}}
 								>
 									Connect with the Founder
 								</Button>

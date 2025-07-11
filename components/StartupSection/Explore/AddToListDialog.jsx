@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -16,6 +16,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { CreateListPopup } from "@/components/StartupSection/Campaign/Popup/CreateListPopup.jsx";
 
 export default function AddToListDialog({
 	open,
@@ -23,12 +24,26 @@ export default function AddToListDialog({
 	type,
 	count,
 	onAddToList,
+	lists = [],
+	loading = false,
+	onRefresh,
 }) {
 	const [selectedList, setSelectedList] = useState("");
+	const [showCreateList, setShowCreateList] = useState(false);
+
+	// Reset selectedList when dialog opens
+	useEffect(() => {
+		if (open) setSelectedList("");
+	}, [open]);
 
 	const handleSave = () => {
 		onAddToList(selectedList);
 		onOpenChange(false);
+	};
+
+	const handleCreateListSuccess = async () => {
+		setShowCreateList(false);
+		if (onRefresh) await onRefresh();
 	};
 
 	return (
@@ -53,17 +68,40 @@ export default function AddToListDialog({
 
 					<div className="space-y-2">
 						<label className="text-sm text-gray-400">Choose a list:</label>
-						<Select onValueChange={setSelectedList} value={selectedList}>
+						<Select
+							onValueChange={setSelectedList}
+							value={selectedList}
+							disabled={loading || lists.length === 0}
+						>
 							<SelectTrigger className="w-full border-white/20 bg-[var(--background-secondary)]">
-								<SelectValue placeholder="-- Select a list --" />
+								<SelectValue
+									placeholder={
+										loading
+											? "Loading..."
+										: "-- Select a list --"
+									}
+								/>
 							</SelectTrigger>
 							<SelectContent className="w-full bg-[var(--background-secondary)]">
-								<SelectItem value="watchlist">Watchlist</SelectItem>
-								<SelectItem value="favorites">Favorites</SelectItem>
-								<SelectItem value="potential">Potential Partners</SelectItem>
-								<SelectItem value="contacted">Contacted</SelectItem>
+								{lists.length === 0 && !loading ? (
+									<div className="px-4 py-2 text-gray-400">No lists found</div>
+								) : (
+									lists.map((list) => (
+										<SelectItem key={list.list_id} value={list.list_id}>
+											{list.list_name}
+										</SelectItem>
+									))
+								)}
 							</SelectContent>
 						</Select>
+						<Button
+							type="button"
+							variant="outline"
+							className="mt-2 w-full border-white/20 hover:bg-[var(--background-tertiary)] cursor-pointer"
+							onClick={() => setShowCreateList(true)}
+						>
+							+ Create New List
+						</Button>
 					</div>
 				</div>
 
@@ -87,6 +125,13 @@ export default function AddToListDialog({
 						Save
 					</Button>
 				</DialogFooter>
+
+				<CreateListPopup
+					open={showCreateList}
+					onOpenChange={setShowCreateList}
+					listToEdit={null}
+					onSuccess={handleCreateListSuccess}
+				/>
 			</DialogContent>
 		</Dialog>
 	);

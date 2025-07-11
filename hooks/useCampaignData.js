@@ -19,10 +19,10 @@ export function useCampaignData() {
 		try {
 			setLoading(true);
 			const response = await getFilteredInvestorsList();
-			if (response.list) {
-				setLists(response.list);
+			if (response.data) {
+				setLists(response.data);
 			}
-			return response.list;
+			return response.data;
 		} catch (error) {
 			console.error("Error fetching lists:", error);
 			throw error;

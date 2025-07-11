@@ -192,8 +192,8 @@ const InvestorFilters = ({
 									? "focus:ring-lime-500 focus:border-lime-500"
 									: "focus:ring-orange-500 focus:border-orange-500"
 							}`}
-							value={filters.search}
-							onChange={(e) => handleFilterChange("search", e.target.value)}
+							value={filters.searchQuery}
+							onChange={(e) => handleFilterChange("searchQuery", e.target.value)}
 						/>
 					</div>
 

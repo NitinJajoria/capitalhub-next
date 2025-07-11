@@ -180,9 +180,9 @@ export function ListTab({
 												onCheckedChange={() => handleListSelection(list._id)}
 											/>
 										</TableCell>
-										<TableCell className="font-medium">{list.name}</TableCell>
-										<TableCell>{list.investors?.length || 0}</TableCell>
-										<TableCell>{list.vcs?.length || 0}</TableCell>
+										<TableCell className="font-medium">{list.list_name}</TableCell>
+										<TableCell>{list.people_count || 0}</TableCell>
+										<TableCell>{list.vcs_count || 0}</TableCell>
 										<TableCell>
 											{list.createdBy?._id === user?._id
 												? "You"

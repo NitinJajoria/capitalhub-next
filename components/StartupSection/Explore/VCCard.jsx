@@ -12,7 +12,6 @@ export default function VCCard({
 	onSelect,
 	type,
 }) {
-	console.log("vc", vc);
 
 	return (
 		<div

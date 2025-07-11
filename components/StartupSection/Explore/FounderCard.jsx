@@ -4,8 +4,10 @@ import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Calendar, Building } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function FounderCard({ founder, type }) {
+	const router = useRouter();
 	// console.log("founder", founder);
 	return (
 		<div className="border-none rounded-lg overflow-hidden bg-[var(--background-primary)] mb-6">
@@ -51,6 +53,11 @@ export default function FounderCard({ founder, type }) {
 										? "border-lime-500 text-lime-500 hover:bg-lime-500/10"
 										: "border-orange-500 text-orange-500 hover:bg-orange-500/10"
 								}`}
+								onClick={() => {
+									if (founder.founderId) {
+										router.push(`profile/private/${founder.founderId}`);
+									}
+								}}
 							>
 								Connect with the Founder
 							</Button>

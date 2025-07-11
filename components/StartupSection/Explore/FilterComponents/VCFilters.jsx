@@ -70,8 +70,8 @@ const VCFilters = ({
 			<motion.div className="w-full space-y-2" variants={itemVariants}>
 				<label className="text-sm text-gray-400">Sector Focus</label>
 				<Select
-					value={filters.sectorFocus}
-					onValueChange={(value) => handleFilterChange("sectorFocus", value)}
+					value={filters.sector_focus}
+					onValueChange={(value) => handleFilterChange("sector_focus", value)}
 				>
 					<SelectTrigger className="w-full border-white/20 bg-[var(--background-secondary)]">
 						<SelectValue placeholder="Sector Focus" />
@@ -92,8 +92,8 @@ const VCFilters = ({
 			<motion.div className="space-y-2" variants={itemVariants}>
 				<label className="text-sm text-gray-400">Stage Focus</label>
 				<Select
-					value={filters.stageFocus}
-					onValueChange={(value) => handleFilterChange("stageFocus", value)}
+					value={filters.stage_focus}
+					onValueChange={(value) => handleFilterChange("stage_focus", value)}
 				>
 					<SelectTrigger className="w-full border-white/20 bg-[var(--background-secondary)]">
 						<SelectValue placeholder="Stage Focus" />
@@ -114,8 +114,8 @@ const VCFilters = ({
 			<motion.div className="space-y-2" variants={itemVariants}>
 				<label className="text-sm text-gray-400">Ticket Size</label>
 				<Select
-					value={filters.ticketSize}
-					onValueChange={(value) => handleFilterChange("ticketSize", value)}
+					value={filters.ticket_size}
+					onValueChange={(value) => handleFilterChange("ticket_size", value)}
 				>
 					<SelectTrigger className="w-full border-white/20 bg-[var(--background-secondary)]">
 						<SelectValue placeholder="Ticket Size" />
@@ -149,8 +149,8 @@ const VCFilters = ({
 									? "focus:ring-lime-500 focus:border-lime-500"
 									: "focus:ring-orange-500 focus:border-orange-500"
 							}`}
-							value={filters.search}
-							onChange={(e) => handleFilterChange("search", e.target.value)}
+							value={filters.searchQuery}
+							onChange={(e) => handleFilterChange("searchQuery", e.target.value)}
 						/>
 					</div>
 

@@ -25,6 +25,7 @@ import {
 } from "@/redux/api/exploreApi.js";
 
 import { useCurrentSection } from "@/hooks/useCurrentSection.js";
+import { useCampaignData } from "@/hooks/useCampaignData.js";
 
 // Animation variants
 const containerVariants = {
@@ -73,6 +74,13 @@ export default function Explore() {
 	const [showAiSearch, setShowAiSearch] = useState(false);
 	const [selectedItems, setSelectedItems] = useState([]);
 	const [dialogOpen, setDialogOpen] = useState(false);
+
+	// Add campaign data hook for lists
+	const { lists, loading: listsLoading, fetchLists } = useCampaignData();
+
+	useEffect(() => {
+		fetchLists();
+	}, []);
 
 	// Search and filter states
 	const [searchQuery, setSearchQuery] = useState("");
@@ -181,9 +189,6 @@ export default function Explore() {
 	};
 
 	const handleAddToList = (listName) => {
-		console.log(
-			`Adding ${selectedItems.length} ${activeTab}s to ${listName} list`
-		);
 		// Implement add to list logic here
 		setSelectedItems([]);
 	};
@@ -388,7 +393,7 @@ export default function Explore() {
 							transition={{ duration: 0.3 }}
 						>
 							<SelectionHeader
-								type={currentSection}
+								type={activeTab}
 								selectedCount={selectedItems.length}
 								onSelectAll={handleSelectAll}
 								onAddToList={() => setDialogOpen(true)}
@@ -570,6 +575,9 @@ export default function Explore() {
 					type={activeTab}
 					count={selectedItems.length}
 					onAddToList={handleAddToList}
+					lists={lists}
+					loading={listsLoading}
+					onRefresh={fetchLists}
 				/>
 			</motion.div>
 		</div>

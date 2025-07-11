@@ -45,9 +45,18 @@ export const exploreApi = createApi({
 					params.append("page", page);
 				}
 
-				// Add all filter parameters
-				Object.entries(filters).forEach(([key, value]) => {
-					if (value && value !== "") {
+				// Create a shallow copy to avoid mutating the original filters object
+				const sanitizedFilters = { ...filters };
+				if ('search' in sanitizedFilters) {
+					delete sanitizedFilters.search;
+				}
+				// Ensure filter keys match backend expectations (e.g., sector, city, size, etc.)
+				Object.entries(sanitizedFilters).forEach(([key, value]) => {
+					if (Array.isArray(value)) {
+						value.forEach((v) => {
+							if (v && v !== "") params.append(key, v);
+						});
+					} else if (value && value !== "") {
 						params.append(key, value);
 					}
 				});

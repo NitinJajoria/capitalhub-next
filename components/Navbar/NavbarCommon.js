@@ -91,10 +91,12 @@ const NotificationBell = ({ notificationCount, toggleNotifications }) => (
  */
 const UserAvatar = ({ profilePic }) => (
 	<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-		<Avatar className="h-8 w-8 cursor-pointer">
-			<AvatarImage src={profilePic ? profilePic : User.src} />
-			<AvatarFallback>U</AvatarFallback>
-		</Avatar>
+		<Link href="accounts">
+			<Avatar className="h-8 w-8 cursor-pointer">
+				<AvatarImage src={profilePic ? profilePic : User.src} />
+				<AvatarFallback>U</AvatarFallback>
+			</Avatar>
+		</Link>
 	</motion.div>
 );
 
