@@ -11,6 +11,7 @@ import { postApi } from "@/redux/api/postApi.js";
 import { connectionApi } from "@/redux/api/connectionApi.js";
 import { userApi } from "@/redux/api/userApi.js";
 import { startupApi } from "@/redux/api/startupApi.js";
+import { meetingApi } from "@/redux/api/meetingsApi.js";
 
 const persistConfig = {
 	key: "root",
@@ -26,6 +27,7 @@ const rootReducer = combineReducers({
 	[connectionApi.reducerPath]: connectionApi.reducer,
 	[userApi.reducerPath]: userApi.reducer,
 	[startupApi.reducerPath]: startupApi.reducer,
+	[meetingApi.reducerPath]: meetingApi.reducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -39,7 +41,8 @@ export const store = configureStore({
 			postApi.middleware,
 			connectionApi.middleware,
 			userApi.middleware,
-			startupApi.middleware
+			startupApi.middleware,
+			meetingApi.middleware
 		),
 });
 
