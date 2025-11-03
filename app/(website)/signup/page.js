@@ -1,16 +1,43 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Upload } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+	Form,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormControl,
+	FormMessage,
+} from "@/components/ui/form";
+import {
+	Select,
+	SelectTrigger,
+	SelectContent,
+	SelectItem,
+	SelectValue,
+} from "@/components/ui/select";
+import {
+	Card,
+	CardHeader,
+	CardTitle,
+	CardContent,
+	CardFooter,
+} from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { signOut, useSession } from "next-auth/react";
 
 // Components
 import OTPVerificationPopup from "@/components/Popup/OTPVerificationPopup";
@@ -26,7 +53,27 @@ import otpBanner from "@/public/Images/otpBanner.png";
 // Avatar images
 const avatars = [Avatar1, Avatar2, Avatar3, Avatar4, Avatar5];
 
-import { useSendOtpMutation, useResendOtpMutation, useVerifyOtpMutation, useLoginMutation, useCheckUsernameAvailabilityMutation, useUserSignupByOtpMutation, useVerifyOtpForSignupMutation, useSaveRequiredDataMutation } from "@/redux/api/authApi";
+const convertImageToBase64 = async (imageSrc) => {
+	return new Promise((resolve, reject) => {
+		const img = new Image();
+		img.crossOrigin = "anonymous";
+		img.onload = () => {
+			const canvas = document.createElement("canvas");
+			canvas.width = img.width;
+			canvas.height = img.height;
+			const ctx = canvas.getContext("2d");
+			ctx.drawImage(img, 0, 0);
+			try {
+				const base64 = canvas.toDataURL("image/png");
+				resolve(base64);
+			} catch (error) {
+				reject(error);
+			}
+		};
+		img.onerror = reject;
+		img.src = imageSrc;
+	});
+};
 
 export default function SignupPage() {
 	const [selectedAvatar, setSelectedAvatar] = useState(0);
@@ -36,19 +83,77 @@ export default function SignupPage() {
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [orderId, setOrderId] = useState(null); // Store OTP orderId
+	const [activeTab, setActiveTab] = useState("email"); // "email" or "google"
+	// Inline onboarding states
+	const [inOnboarding, setInOnboarding] = useState(false);
+	const [onboardingStep, setOnboardingStep] = useState(0); // 0 basic, 1 company
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [avatarDataUrl, setAvatarDataUrl] = useState(null);
+	const [prefilledEmail, setPrefilledEmail] = useState("");
+	const [prefilledName, setPrefilledName] = useState({
+		firstName: "",
+		lastName: "",
+	});
 
 	const fileInputRef = useRef(null);
 	const router = useRouter();
+	const { data: session, status } = useSession();
 
-	// RTK Query hooks
-	const [checkUsernameAvailability] = useCheckUsernameAvailabilityMutation();
-	const [userSignupByOtp] = useUserSignupByOtpMutation();
-	const [verifyOtpForSignup] = useVerifyOtpForSignupMutation();
-	const [saveRequiredData] = useSaveRequiredDataMutation();
-	const [sendOtp] = useSendOtpMutation();
-	const [resendOtp] = useResendOtpMutation();
-	const [verifyOtp] = useVerifyOtpMutation();
-	const [login] = useLoginMutation();
+	// Reset all signup state and forms
+	const resetSignupState = () => {
+		setInOnboarding(false);
+		setOnboardingStep(0);
+		setIsSubmitting(false);
+		setAvatarDataUrl(null);
+		setPrefilledEmail("");
+		setPrefilledName({ firstName: "", lastName: "" });
+		setSelectedAvatar(0);
+		setCustomAvatar(null);
+		setShowVerification(false);
+		setPhoneNumber("");
+		setIsLoading(false);
+		setOrderId(null);
+		setActiveTab("email");
+		
+		// Reset forms
+		formBasic.reset({
+			firstName: "",
+			lastName: "",
+			email: "",
+			phone: "",
+			linkedin: "",
+		});
+		formCompany.reset({
+			companyLogo: "",
+			companyName: "",
+			companySize: "",
+			industry: "",
+			stage: "",
+			website: "",
+			country: "",
+		});
+		
+		// Clear localStorage
+		try {
+			localStorage.removeItem("onboarding_role");
+			localStorage.removeItem("onboarding_avatar");
+		} catch {}
+		
+		// Clear any existing NextAuth session if present
+		if (session) {
+			signOut({ redirect: false });
+		}
+	};
+
+	// Reset state when component mounts to ensure clean state
+	useEffect(() => {
+		resetSignupState();
+	}, []);
+
+	// Handle back button from onboarding
+	const handleBackToSignup = () => {
+		resetSignupState();
+	};
 
 	// Handle custom avatar upload
 	const handleAvatarUpload = (e) => {
@@ -107,44 +212,288 @@ export default function SignupPage() {
 		}
 	};
 
+	// Import the SignupTabs component
+	const SignupTabs = dynamic(() => import("@/components/Signup/SignupTabs"), {
+		loading: () => <p>Loading...</p>,
+	});
+
+	// Utility
+	const isValidUrl = (url) => {
+		try {
+			new URL(url);
+			return true;
+		} catch {
+			return false;
+		}
+	};
+
+	// Schemas
+	const basicSchema = z.object({
+		firstName: z.string().min(1, "Required"),
+		lastName: z.string().min(1, "Required"),
+		email: z.string().email("Enter a valid email"),
+		phone: z.string().optional(),
+		linkedin: z
+			.string()
+			.optional()
+			.refine((val) => !val || isValidUrl(val), {
+				message: "Enter a valid URL",
+			}),
+	});
+
+	const companySchema = z.object({
+		companyLogo: z.string().optional(),
+		companyName: z.string().min(2, "Required"),
+		companySize: z.string().min(1, "Required"),
+		industry: z.string().min(2, "Required"),
+		stage: z.enum(["idea", "pre-revenue", "growth"], {
+			errorMap: () => ({ message: "Select a stage" }),
+		}),
+		website: z
+			.string()
+			.optional()
+			.refine((val) => !val || isValidUrl(val), {
+				message: "Enter a valid URL",
+			}),
+		country: z.string().min(2, "Required"),
+	});
+
+	const formBasic = useForm({
+		resolver: zodResolver(basicSchema),
+		defaultValues: {
+			firstName: "",
+			lastName: "",
+			email: "",
+			phone: "",
+			linkedin: "",
+		},
+		mode: "onChange",
+	});
+
+	const formCompany = useForm({
+		resolver: zodResolver(companySchema),
+		defaultValues: {
+			companyLogo: "",
+			companyName: "",
+			companySize: "",
+			industry: "",
+			stage: "",
+			website: "",
+			country: "",
+		},
+		mode: "onChange",
+	});
+
+	// Start onboarding after OTP or Google
+	// const handleStartOnboarding = (prefill = {}) => {
+	// 	// Determine avatar
+	// 	let avatar = null;
+	// 	if (customAvatar) {
+	// 		avatar = customAvatar;
+	// 	} else if (selectedAvatar >= 0 && avatars[selectedAvatar]?.src) {
+	// 		avatar = avatars[selectedAvatar]?.src;
+	// 	}
+	// 	setAvatarDataUrl(avatar || null);
+
+	// 	// Prefill values
+	// 	const { email = "", firstName = "", lastName = "" } = prefill;
+	// 	setPrefilledEmail(email);
+	// 	setPrefilledName({ firstName, lastName });
+	// 	formBasic.reset({
+	// 		firstName,
+	// 		lastName,
+	// 		email,
+	// 		phone: "",
+	// 		linkedin: "",
+	// 	});
+
+	// 	// Show onboarding wizard inline
+	// 	setInOnboarding(true);
+	// 	setOnboardingStep(0);
+	// };
+
+	const handleStartOnboarding = async (prefill = {}) => {
+		// Determine avatar and convert to base64
+		let avatar = null;
+
+		if (customAvatar) {
+			// Custom avatar is already in base64 format from FileReader
+			avatar = customAvatar;
+		} else if (selectedAvatar >= 0 && avatars[selectedAvatar]) {
+			// Convert predefined avatar to base64
+			try {
+				const imageSrc = avatars[selectedAvatar].src || avatars[selectedAvatar];
+				avatar = await convertImageToBase64(imageSrc);
+			} catch (error) {
+				console.error("Error converting avatar to base64:", error);
+				toast.error("Failed to process avatar image");
+			}
+		}
+
+		setAvatarDataUrl(avatar || null);
+
+		// Prefill values
+		const { email = "", firstName = "", lastName = "" } = prefill;
+		setPrefilledEmail(email);
+		setPrefilledName({ firstName, lastName });
+		formBasic.reset({
+			firstName,
+			lastName,
+			email,
+			phone: "",
+			linkedin: "",
+		});
+
+		// Show onboarding wizard inline
+		setInOnboarding(true);
+		setOnboardingStep(0);
+	};
+
+	const handleLogoChange = async (file) => {
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			const base64 = reader.result;
+			formCompany.setValue("companyLogo", String(base64), {
+				shouldValidate: true,
+			});
+		};
+		reader.readAsDataURL(file);
+	};
+
+	const nextStep = async () => {
+		const valid = await formBasic.trigger();
+		if (!valid) {
+			toast.error("Please complete required basic details");
+			return;
+		}
+		setOnboardingStep(1);
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	const prevStep = () => {
+		setOnboardingStep(0);
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	const finishOnboarding = async () => {
+		const valid = await formCompany.trigger();
+		if (!valid) {
+			toast.error("Please complete required company details");
+			return;
+		}
+		setIsSubmitting(true);
+		try {
+			const payload = {
+				// Basic
+				...formBasic.getValues(),
+				// Company
+				...formCompany.getValues(),
+				// Role & avatar
+				role: userType,
+				profilePicture: avatarDataUrl || null,
+			};
+
+			const res = await fetch("/api/auth/register-onboard", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+			});
+			const data = await res.json();
+			if (!res.ok) throw new Error(data?.message || "Registration failed");
+
+			toast.success("Account created! Check your email for onboarding.");
+			
+			// Clean up state and session before redirecting
+			resetSignupState();
+			
+			// Return user to login
+			router.push("/login");
+		} catch (err) {
+			toast.error(err.message || "Failed to complete onboarding");
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
+
 	// OTP verification handler
+	// const handleVerify = async (otpValue) => {
+	// 	try {
+	// 		// Determine which avatar to send
+	// 		let profilePicture = null;
+	// 		if (customAvatar) {
+	// 			profilePicture = customAvatar;
+	// 		} else if (selectedAvatar >= 0 && avatars[selectedAvatar]) {
+	// 			profilePicture = avatars[selectedAvatar];
+	// 		}
+
+	// 		const base64Data = profilePicture.blurDataUrl;
+
+	// 		// 4. Verify OTP for signup
+	// 		const verifyRes = await verifyOtpForSignup({
+	// 			orderId: orderId, // Use stored orderId
+	// 			otp: otpValue,
+	// 			phoneNumber: `+91${phoneNumber}`,
+	// 			isInvestor: userType === "investor",
+	// 			base64Data, // Pass the selected avatar
+	// 		}).unwrap();
+	// 		if (!verifyRes.status) {
+	// 			toast.error(verifyRes.message || "OTP verification failed");
+	// 			return;
+	// 		}
+	// 		// 5. Save required data (name, email, etc.)
+	// 		// const saveRes = await saveRequiredData({
+	// 		// 	firstName: "", // Collect from form if needed
+	// 		// 	lastName: "",
+	// 		// 	email: "",
+	// 		// 	userName: phoneNumber, // Or another username
+	// 		// 	investorData: userType === "investor" ? {} : undefined,
+	// 		// }).unwrap();
+	// 		// if (!saveRes.status) {
+	// 		// 	toast.error(saveRes.message || "Failed to save user data");
+	// 		// 	return;
+	// 		// }
+	// 		toast.success("Account created successfully!");
+	// 		setShowVerification(false);
+	// 		router.push(userType === "investor" ? "/investor/home" : "/startup/home");
+	// 	} catch (err) {
+	// 		toast.error(err?.data?.message || "Failed to verify OTP");
+	// 	}
+	// };
+
 	const handleVerify = async (otpValue) => {
 		try {
 			// Determine which avatar to send
 			let profilePicture = null;
+
 			if (customAvatar) {
+				// Custom avatar is already base64
 				profilePicture = customAvatar;
 			} else if (selectedAvatar >= 0 && avatars[selectedAvatar]) {
-				profilePicture = avatars[selectedAvatar];
+				// Convert predefined avatar to base64
+				try {
+					const imageSrc =
+						avatars[selectedAvatar].src || avatars[selectedAvatar];
+					profilePicture = await convertImageToBase64(imageSrc);
+				} catch (error) {
+					console.error("Error converting avatar to base64:", error);
+				}
 			}
-
-
-			const base64Data = profilePicture.blurDataUrl;
 
 			// 4. Verify OTP for signup
 			const verifyRes = await verifyOtpForSignup({
-				orderId: orderId, // Use stored orderId
+				orderId: orderId,
 				otp: otpValue,
 				phoneNumber: `+91${phoneNumber}`,
 				isInvestor: userType === "investor",
-				base64Data, // Pass the selected avatar
+				base64Data: profilePicture, // Send base64 string
 			}).unwrap();
+
 			if (!verifyRes.status) {
 				toast.error(verifyRes.message || "OTP verification failed");
 				return;
 			}
-			// 5. Save required data (name, email, etc.)
-			// const saveRes = await saveRequiredData({
-			// 	firstName: "", // Collect from form if needed
-			// 	lastName: "",
-			// 	email: "",
-			// 	userName: phoneNumber, // Or another username
-			// 	investorData: userType === "investor" ? {} : undefined,
-			// }).unwrap();
-			// if (!saveRes.status) {
-			// 	toast.error(saveRes.message || "Failed to save user data");
-			// 	return;
-			// }
+
 			toast.success("Account created successfully!");
 			setShowVerification(false);
 			router.push(userType === "investor" ? "/investor/home" : "/startup/home");
@@ -185,260 +534,510 @@ export default function SignupPage() {
 	};
 
 	return (
-		<div className="min-h-screen flex flex-col bg-linear-to-br from-pink-50 to-pink-100 dark:from-slate-950 dark:to-slate-900 mt-20">
-			<header className="max-w-6xl p-4 pl-14 flex justify-between items-center">
-				<Link href="/" className="flex items-center text-primary">
-					<ArrowLeft className="mr-2 h-5 w-5" />
-					<span>Back</span>
-				</Link>
-			</header>
+		<div className="min-h-screen flex flex-col bg-linear-to-br from-pink-50 to-pink-100 dark:from-slate-950 dark:to-slate-900">
+			{inOnboarding ? (
+				// Inline Onboarding Wizard
+				<main className="flex-1">
+					<header className="max-w-6xl mx-auto p-4 flex justify-between items-center">
+						<button 
+							onClick={handleBackToSignup}
+							className="flex items-center text-primary hover:text-primary/80 transition-colors"
+						>
+							<ArrowLeft className="mr-2 h-5 w-5" />
+							<span>Back to Signup</span>
+						</button>
+						<div className="text-sm text-slate-600 dark:text-slate-400">
+							Step {onboardingStep + 1} of 2
+						</div>
+					</header>
 
-			<main className="flex-1 flex items-center justify-center p-4 md:p-8 md:pt-0">
-				<motion.div
-					className="w-full max-w-6xl grid md:grid-cols-2 gap-8 rounded-xl overflow-hidden shadow-lg"
-					initial={{ opacity: 0, scale: 0.9 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ duration: 0.5 }}
-				>
-					{/* Left Panel */}
+					<section className="max-w-4xl mx-auto p-4">
+						<Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur border-0 shadow-xl">
+							<CardHeader>
+								<CardTitle className="text-2xl">
+									{onboardingStep === 0 ? "Basic Details" : "Company Details"}
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								{onboardingStep === 0 ? (
+									<Form {...formBasic}>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+											<FormField
+												control={formBasic.control}
+												name="firstName"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>First name</FormLabel>
+														<FormControl>
+															<Input placeholder="John" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+											<FormField
+												control={formBasic.control}
+												name="lastName"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>Last name</FormLabel>
+														<FormControl>
+															<Input placeholder="Doe" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+											<FormField
+												control={formBasic.control}
+												name="email"
+												render={({ field }) => (
+													<FormItem className="md:col-span-2">
+														<FormLabel>Email</FormLabel>
+														<FormControl>
+															<Input
+																type="email"
+																placeholder="name@example.com"
+																{...field}
+															/>
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+											<FormField
+												control={formBasic.control}
+												name="phone"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>Phone (optional)</FormLabel>
+														<FormControl>
+															<Input placeholder="+91 98765 43210" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+											<FormField
+												control={formBasic.control}
+												name="linkedin"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>
+															LinkedIn profile URL (optional)
+														</FormLabel>
+														<FormControl>
+															<Input
+																placeholder="https://www.linkedin.com/in/username"
+																{...field}
+															/>
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+										</div>
+									</Form>
+								) : (
+									<Form {...formCompany}>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+											<div className="md:col-span-2">
+												<FormLabel>Company logo (optional)</FormLabel>
+												<div className="flex items-center gap-4 mt-2">
+													<div className="size-16 flex-shrink-0 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700">
+														{formCompany.watch("companyLogo") ? (
+															<img
+																src={formCompany.watch("companyLogo")}
+																alt="Logo"
+																className="object-cover w-16 h-16"
+															/>
+														) : (
+															<div className="w-16 h-16 flex items-center justify-center text-slate-500 text-xs">
+																N/A
+															</div>
+														)}
+													</div>
+													<Input
+														type="file"
+														accept="image/*"
+														onChange={(e) =>
+															handleLogoChange(e.target.files?.[0])
+														}
+														className="cursor-pointer"
+													/>
+												</div>
+											</div>
+
+											<div>
+												<label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+													Company name
+												</label>
+												<Input
+													placeholder="Acme Inc."
+													value={formCompany.watch("companyName")}
+													onChange={(e) =>
+														formCompany.setValue(
+															"companyName",
+															e.target.value,
+															{
+																shouldValidate: true,
+															}
+														)
+													}
+													className="mt-2"
+												/>
+												{formCompany.formState.errors.companyName && (
+													<p className="text-sm text-red-500 mt-1">
+														{formCompany.formState.errors.companyName.message}
+													</p>
+												)}
+											</div>
+
+											<div>
+												<label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+													Company size
+												</label>
+												<Select
+													value={formCompany.watch("companySize")}
+													onValueChange={(value) =>
+														formCompany.setValue("companySize", value, {
+															shouldValidate: true,
+														})
+													}
+												>
+													<SelectTrigger className="w-full bg-white dark:bg-slate-900 mt-2">
+														<SelectValue placeholder="Select size" />
+													</SelectTrigger>
+													<SelectContent className="bg-white dark:bg-slate-900">
+														<SelectItem value="1-10">1-10</SelectItem>
+														<SelectItem value="11-50">11-50</SelectItem>
+														<SelectItem value="51-200">51-200</SelectItem>
+														<SelectItem value="200+">200+</SelectItem>
+													</SelectContent>
+												</Select>
+												{formCompany.formState.errors.companySize && (
+													<p className="text-sm text-red-500 mt-1">
+														{formCompany.formState.errors.companySize.message}
+													</p>
+												)}
+											</div>
+
+											<div>
+												<label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+													Industry
+												</label>
+												<Input
+													placeholder="Fintech, Healthtech, etc."
+													value={formCompany.watch("industry")}
+													onChange={(e) =>
+														formCompany.setValue("industry", e.target.value, {
+															shouldValidate: true,
+														})
+													}
+													className="mt-2"
+												/>
+												{formCompany.formState.errors.industry && (
+													<p className="text-sm text-red-500 mt-1">
+														{formCompany.formState.errors.industry.message}
+													</p>
+												)}
+											</div>
+
+											<div>
+												<label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+													Stage
+												</label>
+												<Select
+													value={formCompany.watch("stage")}
+													onValueChange={(value) =>
+														formCompany.setValue("stage", value, {
+															shouldValidate: true,
+														})
+													}
+												>
+													<SelectTrigger className="w-full bg-white dark:bg-slate-900 mt-2">
+														<SelectValue placeholder="Select stage" />
+													</SelectTrigger>
+													<SelectContent className="bg-white dark:bg-slate-900">
+														<SelectItem value="idea">Idea</SelectItem>
+														<SelectItem value="pre-revenue">
+															Pre Revenue
+														</SelectItem>
+														<SelectItem value="growth">Growth</SelectItem>
+													</SelectContent>
+												</Select>
+												{formCompany.formState.errors.stage && (
+													<p className="text-sm text-red-500 mt-1">
+														{formCompany.formState.errors.stage.message}
+													</p>
+												)}
+											</div>
+
+											<FormField
+												control={formCompany.control}
+												name="website"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>Website URL (optional)</FormLabel>
+														<FormControl>
+															<Input
+																placeholder="https://company.com"
+																{...field}
+															/>
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+
+											<FormField
+												control={formCompany.control}
+												name="country"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>Location</FormLabel>
+														<FormControl>
+															<Input placeholder="Bangalore" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+										</div>
+									</Form>
+								)}
+							</CardContent>
+							<CardFooter className="flex justify-between">
+								{onboardingStep === 0 ? (
+									<>
+										<div />
+										<Button
+											onClick={nextStep}
+											className="rounded-full px-6 py-2"
+										>
+											Next
+										</Button>
+									</>
+								) : (
+									<>
+										<Button
+											variant="outline"
+											onClick={prevStep}
+											className="rounded-full px-6 py-2"
+										>
+											Back
+										</Button>
+										<Button
+											onClick={finishOnboarding}
+											disabled={isSubmitting}
+											className="rounded-full px-6 py-2"
+										>
+											{isSubmitting ? "Submitting..." : "Complete"}
+										</Button>
+									</>
+								)}
+							</CardFooter>
+						</Card>
+					</section>
+				</main>
+			) : (
+				// Original signup content (hidden once onboarding starts)
+				<main className="flex-1 flex items-center justify-center p-4 md:p-8 md:pt-0">
 					<motion.div
-						className="bg-pink-50 dark:bg-slate-800 p-8 flex flex-col items-center justify-center text-center"
-						variants={containerVariants}
-						initial="hidden"
-						animate="visible"
+						className="w-full max-w-6xl grid md:grid-cols-2 gap-8 rounded-xl overflow-hidden shadow-lg"
+						initial={{ opacity: 0, scale: 0.9 }}
+						animate={{ opacity: 1, scale: 1 }}
+						transition={{ duration: 0.5 }}
 					>
-						<motion.div variants={itemVariants} className="mb-8">
-							<div className="relative w-64 h-64">
-								<div className="absolute inset-0 rounded-full border-2 border-dashed border-orange-400 animate-spin-slow"></div>
-								<div
-									className="absolute inset-2 bg-blue-400 rounded-full overflow-hidden cursor-pointer"
-									onClick={() => fileInputRef.current?.click()}
-								>
-									{selectedAvatar === -1 && customAvatar ? (
-										<Image
-											src={customAvatar}
-											alt="Custom profile"
-											width={200}
-											height={200}
-											className="w-full h-full object-cover"
-										/>
-									) : (
-										<Image
-											src={
-												avatars[selectedAvatar] ||
-												"/placeholder.svg?height=200&width=200"
-											}
-											alt="Profile avatar"
-											width={200}
-											height={200}
-											className="w-full h-full object-cover"
-										/>
-									)}
-									<div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-										<Upload className="text-white h-10 w-10" />
+						{/* Left Panel */}
+						<motion.div
+							className="bg-pink-50 dark:bg-slate-800 p-8 flex flex-col items-center justify-center text-center relative"
+							variants={containerVariants}
+							initial="hidden"
+							animate="visible"
+						>
+							<header className="absolute top-5 left-5 max-w-6xl p-4 flex justify-between items-center">
+								<Link href="/" className="flex items-center text-primary">
+									<ArrowLeft className="mr-2 h-5 w-5" />
+									<span>Back</span>
+								</Link>
+							</header>
+
+							<motion.div variants={itemVariants} className="mb-8">
+								<div className="relative w-64 h-64">
+									<div className="absolute inset-0 rounded-full border-2 border-dashed border-orange-400 animate-spin-slow"></div>
+									<div
+										className="absolute inset-2 bg-blue-400 rounded-full overflow-hidden cursor-pointer"
+										onClick={() => fileInputRef.current?.click()}
+									>
+										{selectedAvatar === -1 && customAvatar ? (
+											<Image
+												src={customAvatar}
+												alt="Custom profile"
+												width={200}
+												height={200}
+												className="w-full h-full object-cover"
+											/>
+										) : (
+											<Image
+												src={
+													avatars[selectedAvatar] ||
+													"/placeholder.svg?height=200&width=200"
+												}
+												alt="Profile avatar"
+												width={200}
+												height={200}
+												className="w-full h-full object-cover"
+											/>
+										)}
+										<div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+											<Upload className="text-white h-10 w-10" />
+										</div>
 									</div>
+									<input
+										type="file"
+										ref={fileInputRef}
+										onChange={handleAvatarUpload}
+										accept="image/*"
+										className="hidden"
+									/>
 								</div>
-								<input
-									type="file"
-									ref={fileInputRef}
-									onChange={handleAvatarUpload}
-									accept="image/*"
-									className="hidden"
-								/>
-							</div>
-						</motion.div>
+							</motion.div>
 
-						<motion.div variants={itemVariants} className="mb-6">
-							<p className="text-slate-600 dark:text-slate-300 mb-4">
-								Choose your avatar or upload a custom one
-							</p>
-							<div className="flex gap-3 justify-center flex-wrap">
-								{/* Custom upload button */}
-								<motion.button
-									whileHover={{ scale: 1.1 }}
-									whileTap={{ scale: 0.95 }}
-									onClick={() => fileInputRef.current?.click()}
-									className={cn(
-										"w-12 h-12 rounded-full overflow-hidden border-2 bg-slate-200 dark:bg-slate-700 flex items-center justify-center",
-										selectedAvatar === -1 && customAvatar
-											? "border-orange-500 dark:border-orange-400"
-											: "border-transparent"
-									)}
-								>
-									<Upload className="h-6 w-6 text-slate-600 dark:text-slate-400" />
-								</motion.button>
-
-								{/* Predefined avatars */}
-								{avatars.map((avatar, index) => (
+							<motion.div variants={itemVariants} className="mb-6">
+								<p className="text-slate-600 dark:text-slate-300 mb-4">
+									Choose your avatar or upload a custom one
+								</p>
+								<div className="flex gap-3 justify-center flex-wrap">
+									{/* Custom upload button */}
 									<motion.button
-										key={index}
 										whileHover={{ scale: 1.1 }}
 										whileTap={{ scale: 0.95 }}
-										onClick={() => setSelectedAvatar(index)}
+										onClick={() => fileInputRef.current?.click()}
 										className={cn(
-											"w-12 h-12 rounded-full overflow-hidden border-2",
-											selectedAvatar === index
+											"w-12 h-12 rounded-full overflow-hidden border-2 bg-slate-200 dark:bg-slate-700 flex items-center justify-center",
+											selectedAvatar === -1 && customAvatar
 												? "border-orange-500 dark:border-orange-400"
 												: "border-transparent"
 										)}
 									>
-										<Image
-											src={avatar || "/placeholder.svg?height=50&width=50"}
-											alt={`Avatar ${index + 1}`}
-											width={50}
-											height={50}
-											className="w-full h-full object-cover"
-										/>
+										<Upload className="h-6 w-6 text-slate-600 dark:text-slate-400" />
 									</motion.button>
-								))}
-							</div>
-						</motion.div>
 
-						<motion.div variants={itemVariants}>
-							<h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-4">
-								Join India's biggest community of startups and investors
-							</h2>
-						</motion.div>
-					</motion.div>
-
-					{/* Right Panel */}
-					<motion.div
-						className="bg-white dark:bg-slate-900 p-8 flex flex-col"
-						variants={containerVariants}
-						initial="hidden"
-						animate="visible"
-					>
-						<motion.h1
-							variants={itemVariants}
-							className="text-center text-3xl font-bold text-slate-800 dark:text-white mb-6"
-						>
-							Create your account
-						</motion.h1>
-
-						<motion.div variants={itemVariants} className="mb-6">
-							<Tabs
-								defaultValue="startup"
-								value={userType}
-								onValueChange={setUserType}
-								className="w-full"
-							>
-								<TabsList className="grid w-full grid-cols-2 gap-4 mb-8 rounded-full">
-									<TabsTrigger
-										value="startup"
-										className="data-[state=active]:bg-orange-500 data-[state=active]:text-white dark:data-[state=active]:bg-orange-500 rounded-full"
-									>
-										Startup
-									</TabsTrigger>
-									<TabsTrigger
-										value="investor"
-										className="data-[state=active]:bg-lime-400 data-[state=active]:text-slate-800 dark:data-[state=active]:bg-lime-400 rounded-full"
-									>
-										Investor
-									</TabsTrigger>
-								</TabsList>
-							</Tabs>
-						</motion.div>
-
-						<motion.div variants={itemVariants} className="mb-6">
-							<p className="text-slate-600 dark:text-slate-400 mb-4 text-center">
-								Create account using social networks
-							</p>
-
-							<motion.button
-								whileHover={{ scale: 1.05 }}
-								whileTap={{ scale: 0.95 }}
-								className="flex items-center justify-center w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 mx-auto"
-							>
-								<svg width="24" height="24" viewBox="0 0 24 24">
-									<path
-										d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-										fill="#4285F4"
-									/>
-									<path
-										d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-										fill="#34A853"
-									/>
-									<path
-										d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-										fill="#FBBC05"
-									/>
-									<path
-										d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-										fill="#EA4335"
-									/>
-									<path d="M1 1h22v22H1z" fill="none" />
-								</svg>
-							</motion.button>
-
-							<div className="flex items-center my-6">
-								<div className="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
-								<span className="px-4 text-sm text-slate-500 dark:text-slate-400">
-									Or
-								</span>
-								<div className="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
-							</div>
-						</motion.div>
-
-						<motion.form variants={itemVariants} onSubmit={handleSubmit}>
-							<div className="mb-6">
-								<div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-md h-12 px-3 mb-6">
-									<div className="flex items-center mr-2">
-										<span className="ml-2 text-slate-600 dark:text-slate-400">
-											+91
-										</span>
-									</div>
-									<Input
-										type="tel"
-										placeholder="Mobile Number"
-										value={phoneNumber}
-										onChange={(e) => setPhoneNumber(e.target.value)}
-										className="bg-transparent border-none h-full focus-visible:ring-0 focus-visible:ring-offset-0"
-										required
-									/>
+									{/* Predefined avatars */}
+									{avatars.map((avatar, index) => (
+										<motion.button
+											key={index}
+											whileHover={{ scale: 1.1 }}
+											whileTap={{ scale: 0.95 }}
+											onClick={() => setSelectedAvatar(index)}
+											className={cn(
+												"w-12 h-12 rounded-full overflow-hidden border-2",
+												selectedAvatar === index
+													? "border-orange-500 dark:border-orange-400"
+													: "border-transparent"
+											)}
+										>
+											<Image
+												src={avatar || "/placeholder.svg?height=50&width=50"}
+												alt={`Avatar ${index + 1}`}
+												width={50}
+												height={50}
+												className="w-full h-full object-cover"
+											/>
+										</motion.button>
+									))}
 								</div>
+							</motion.div>
+
+							<div>
+								<h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-4">
+									Join India&apos;s biggest community of startups and investors
+								</h2>
+							</div>
+						</motion.div>
+
+						{/* Right Panel */}
+						<motion.div
+							className="bg-white dark:bg-slate-900 p-8 flex flex-col"
+							variants={containerVariants}
+							initial="hidden"
+							animate="visible"
+						>
+							<motion.h1
+								variants={itemVariants}
+								className="text-center text-3xl font-bold text-slate-800 dark:text-white mb-6"
+							>
+								Create your account
+							</motion.h1>
+
+							{/* User Type Tabs */}
+							<motion.div variants={itemVariants}>
+								<Tabs
+									defaultValue="startup"
+									value={userType}
+									onValueChange={setUserType}
+									className="w-full"
+								>
+									<TabsList className="grid w-full grid-cols-2 gap-4 rounded-full">
+										<TabsTrigger
+											value="startup"
+											className="data-[state=active]:bg-orange-500 data-[state=active]:text-white dark:data-[state=active]:bg-orange-500 rounded-full cursor-pointer"
+										>
+											Startup
+										</TabsTrigger>
+										<TabsTrigger
+											value="investor"
+											className="data-[state=active]:bg-lime-400 data-[state=active]:text-slate-800 dark:data-[state=active]:bg-lime-400 rounded-full cursor-pointer"
+										>
+											Investor
+										</TabsTrigger>
+									</TabsList>
+								</Tabs>
+							</motion.div>
+
+							<div className="flex items-center justify-center my-6">
+								<span className="px-4 text-sm text-slate-500 dark:text-white">
+									Signup with
+								</span>
 							</div>
 
-							<motion.div
-								whileHover={{ scale: 1.02 }}
-								whileTap={{ scale: 0.98 }}
-								className="w-full flex justify-center items-center"
-							>
-								<Button
-									type="submit"
-									disabled={isLoading || !phoneNumber}
-									className={cn(
-										"w-fit h-10 text-white rounded-full",
-										userType === "startup"
-											? "bg-orange-500 hover:bg-orange-600"
-											: "bg-lime-500 hover:bg-lime-600"
-									)}
-								>
-									{isLoading ? "Creating..." : "Create Account"}
-								</Button>
+							{/* Signup Tabs Component */}
+							<motion.div variants={itemVariants} className="mb-6">
+								<SignupTabs
+									userType={userType}
+									avatarDataUrl={
+										customAvatar
+											? customAvatar
+											: (selectedAvatar >= 0 && avatars[selectedAvatar]?.src) ||
+											  null
+									}
+									onStartOnboarding={handleStartOnboarding}
+								/>
 							</motion.div>
-						</motion.form>
 
-						<motion.div variants={itemVariants} className="mt-6 text-center">
-							<p className="text-slate-600 dark:text-slate-400">
-								Already have an account?{" "}
-								<Link
-									href="/login"
-									className={cn(
-										"font-medium hover:underline",
-										userType === "startup"
-											? "text-orange-500 hover:text-orange-600 dark:text-orange-400"
-											: "text-lime-500 hover:text-lime-600 dark:text-lime-400"
-									)}
-								>
-									Login here
-								</Link>
-							</p>
+							<motion.div variants={itemVariants} className="text-center">
+								<p className="text-slate-600 dark:text-white">
+									Already have an account?{" "}
+									<Link
+										href="/login"
+										className={cn(
+											"font-medium hover:underline",
+											userType === "startup"
+												? "text-orange-500 hover:text-orange-600 dark:text-orange-400"
+												: "text-lime-500 hover:text-lime-600 dark:text-lime-400"
+										)}
+									>
+										Login here
+									</Link>
+								</p>
+							</motion.div>
 						</motion.div>
 					</motion.div>
-				</motion.div>
-			</main>
+				</main>
+			)}
 
-			{/* OTP Verification Popup */}
+			{/* Retained legacy phone OTP popup (not used in email flow) */}
 			<OTPVerificationPopup
 				isOpen={showVerification}
 				onClose={() => setShowVerification(false)}

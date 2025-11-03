@@ -3,7 +3,15 @@
 import { motion } from "framer-motion";
 import LoginForm from "@/components/Login/components/LoginForm.jsx";
 
-const RightPanel = ({ onOTPSent }) => {
+const RightPanel = ({ 
+	onOTPSent, 
+	onSubmit, 
+	register, 
+	errors, 
+	authError, 
+	isLoggingIn, 
+	handleGoogleSignIn 
+}) => {
 	const containerVariants = {
 		hidden: { opacity: 0 },
 		visible: {
@@ -22,7 +30,15 @@ const RightPanel = ({ onOTPSent }) => {
 			initial="hidden"
 			animate="visible"
 		>
-			<LoginForm onOTPSent={onOTPSent} />
+			<LoginForm 
+				onOTPSent={onOTPSent}
+				onSubmit={onSubmit}
+				register={register}
+				errors={errors}
+				authError={authError}
+				isLoggingIn={isLoggingIn}
+				handleGoogleSignIn={handleGoogleSignIn}
+			/>
 		</motion.div>
 	);
 };

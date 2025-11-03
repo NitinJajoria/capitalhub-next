@@ -1,17 +1,18 @@
 "use client";
 
-import { Provider } from "react-redux";
-import { store, persistor } from "@/redux/store.js";
-import { PersistGate } from "redux-persist/integration/react";
-
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider } from "@/components/Shared/ThemeProvider/ThemeProvider";
 import { Toaster } from "react-hot-toast";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { SessionProvider } from "next-auth/react";
 
 export function AppProviders({ children }) {
+	const [queryClient] = useState(() => new QueryClient());
+
 	return (
-		<Provider store={store}>
-			<PersistGate loading={null} persistor={persistor}>
+		<QueryClientProvider client={queryClient}>
+			<SessionProvider>
 				<GoogleOAuthProvider
 					clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
 				>
@@ -20,7 +21,7 @@ export function AppProviders({ children }) {
 						<Toaster />
 					</ThemeProvider>
 				</GoogleOAuthProvider>
-			</PersistGate>
-		</Provider>
+			</SessionProvider>
+		</QueryClientProvider>
 	);
 }

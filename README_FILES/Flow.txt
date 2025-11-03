@@ -1,0 +1,808 @@
+1️⃣ How NextAuth Stores Tokens (Internally)
+When you use a database adapter like MongoDBAdapter, NextAuth automatically stores all provider tokens (like Google) in an accounts collection/table.
+A record typically looks like this:
+{
+  "_id": "66ecbdb4...",
+  "userId": "66ecb...",
+  "provider": "google",
+  "providerAccountId": "109823...",
+  "access_token": "ya29.a0AfH6SMA...",
+  "refresh_token": "1//0f...",
+  "expires_at": 1732789932
+}
+This means:
+•	You already have a central, persistent store for Google access + refresh tokens.
+•	You can reuse it for any client — Next.js frontend or Flutter app — if they share the same database.
+So technically: ✅ yes, the same adapter and DB can be used.
+
+🧩 2️⃣ What Happens in the Web Flow (NextAuth)
+When a web user logs in via Google:
+•	NextAuth handles OAuth redirect → gets access_token, refresh_token
+•	It stores them in your MongoDB accounts collection via the adapter
+•	It maintains a session (JWT or database) for the web user
+So your web users’ tokens are stored and refreshed automatically.
+
+📱 3️⃣ How Flutter Fits In
+Your Flutter app cannot directly use NextAuth’s cookie-based session system,
+but it can use the same database and tokens.
+You can do one of two things:
+🔹 Option A (Recommended): Let NextAuth handle Google login for web only, and Flutter gets tokens separately
+Flutter uses its own Google OAuth flow (e.g. google_sign_in package), gets an ID token, and sends it to your backend.
+You verify that ID token with Google, just like this:
+import { OAuth2Client } from "google-auth-library";
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export async function verifyGoogleToken(idToken) {
+  const ticket = await client.verifyIdToken({
+    idToken,
+    audience: process.env.GOOGLE_CLIENT_ID,
+  });
+  return ticket.getPayload();
+}
+Then you:
+•	Create or find a matching user in MongoDB
+•	Manually insert/update their accounts record with the access_token / refresh_token
+•	Reuse that same data your web app uses
+✅ Both clients share the same token store
+✅ You control refresh and expiry logic manually
+✅ No dependency on cookies or NextAuth session for mobile
+
+4️⃣ So, What’s the “Modern” Architecture?
+Layer	Web (Next.js)	Mobile (Flutter)
+Auth library	NextAuth.js	Custom login APIs
+Token storage	NextAuth adapter (accounts collection)	Same DB, read via REST API
+Session type	Cookies (NextAuth)	JWT (custom)
+Google token refresh	Auto via NextAuth callbacks	Handled by backend API using same DB
+DB adapter	MongoDBAdapter	Shared connection
+✅ You get a single source of truth (one DB for all tokens)
+✅ Both platforms share the same users + Google refresh tokens
+✅ You only need to implement refresh logic once (backend)
+
+5️⃣ Implementation Summary
+Web users (NextAuth):
+•	Login with Google → tokens saved to MongoDB automatically.
+Flutter users:
+1.	Use google_sign_in to get Google ID token.
+2.	Send that to /api/mobile/google-login.
+3.	Backend verifies, gets access_token + refresh_token from Google.
+4.	Save them in the same accounts collection.
+5.	Return JWT to Flutter for API access.
+6.	When needed, /api/mobile/google/tokens refreshes token from DB.
+Question	Answer
+Can you use the same NextAuth adapter for web + Flutter?	✅ Yes
+Are tokens saved in MongoDB?	✅ Yes (accounts collection)
+Can Flutter use them?	✅ Yes, via custom APIs
+Should both use cookies?	❌ No (web = cookies, Flutter = JWT)
+Is this modern + scalable?	💯 Yes — one token store, two auth layers
+
+1️⃣ How to Verify Flutter’s Google Token and Save It in NextAuth’s accounts Table
+When a user signs in on Flutter using google_sign_in, you get:
+•	idToken
+•	accessToken
+(you may also get serverAuthCode if using signInOption.scopes)
+Your Flutter app will send this idToken to your backend.
+✅ /api/mobile/google-login/route.js
+// app/api/mobile/google-login/route.js
+import { NextResponse } from "next/server";
+import { OAuth2Client } from "google-auth-library";
+import clientPromise from "@/lib/mongodb";
+import { UserModel } from "@/models/User";
+import jwt from "jsonwebtoken";
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export async function POST(req) {
+  try {
+    const { idToken, accessToken, refreshToken } = await req.json();
+
+    // 1️⃣ Verify Google token
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+
+    const email = payload.email;
+    const name = payload.name;
+    const image = payload.picture;
+
+    // 2️⃣ Find or create user
+    const db = (await clientPromise).db();
+    let user = await UserModel.findOne({ email });
+    if (!user) {
+      user = await UserModel.create({
+        firstName: name.split(" ")[0],
+        lastName: name.split(" ")[1] || "",
+        email,
+        userName: email.split("@")[0],
+        profilePicture: image,
+      });
+    }
+
+    // 3️⃣ Store Google tokens in NextAuth "accounts" collection
+    const account = await db.collection("accounts").findOne({
+      provider: "google",
+      userId: user._id.toString(),
+    });
+
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600; // 1 hour default
+
+    if (account) {
+      await db.collection("accounts").updateOne(
+        { _id: account._id },
+        {
+          $set: {
+            access_token: accessToken,
+            refresh_token: refreshToken,
+            expires_at: expiresAt,
+            provider: "google",
+            providerAccountId: payload.sub,
+          },
+        }
+      );
+    } else {
+      await db.collection("accounts").insertOne({
+        userId: user._id.toString(),
+        provider: "google",
+        providerAccountId: payload.sub,
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expires_at: expiresAt,
+      });
+    }
+
+    // 4️⃣ Create JWT for Flutter session
+    const appToken = jwt.sign(
+      { id: user._id, email: user.email, role: user.userType || "startup" },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    return NextResponse.json({
+      success: true,
+      message: "Login successful",
+      token: appToken,
+      user: {
+        id: user._id,
+        name,
+        email,
+        image,
+      },
+    });
+  } catch (err) {
+    console.error("Google login error:", err);
+    return NextResponse.json({ success: false, message: "Login failed" }, { status: 401 });
+  }
+}
+✅ Now Flutter users:
+•	Verify Google login via backend
+•	Have tokens stored in accounts (shared with web)
+•	Receive a JWT for API authentication
+________________________________________
+🔁 2️⃣ Reuse NextAuth’s Refresh Logic for Mobile Tokens
+You can use a shared helper function (same one used in authOptions.callbacks.jwt) to refresh tokens for both web and mobile.
+/lib/refreshGoogleToken.js
+export async function refreshGoogleToken(refresh_token) {
+  try {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        grant_type: "refresh_token",
+        refresh_token,
+      }),
+    });
+
+    const refreshed = await res.json();
+    if (!res.ok) throw refreshed;
+
+    return {
+      access_token: refreshed.access_token,
+      expires_at: Math.floor(Date.now() / 1000) + refreshed.expires_in,
+      refresh_token: refreshed.refresh_token || refresh_token,
+    };
+  } catch (err) {
+    console.error("Failed to refresh token:", err);
+    return null;
+  }
+}
+Then, in your event-scheduling or event-fetching APIs:
+Before using the Google token, check expiry, and if expired, call this helper to refresh and update MongoDB.
+✅ Works for both web (NextAuth) and mobile.
+________________________________________
+🔐 3️⃣ Unified Authentication for Protected API Routes
+Now for your main question:
+Both web and Flutter users call /api/events, which is protected —
+How can this API know whether the user is authenticated,
+given that web uses cookies and Flutter uses JWT headers?
+________________________________________
+✅ Approach: Dual Authentication Middleware
+We’ll write a middleware.js in your root directory (/app/middleware.js) that checks:
+1.	If the request comes with a NextAuth session cookie → validate with getToken()
+2.	Else, if it has an Authorization: Bearer <JWT> header → validate manually
+________________________________________
+/middleware.js
+import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import jwt from "jsonwebtoken";
+
+const PROTECTED_PATHS = ["/api/events", "/api/investors", "/api/startups"];
+
+export async function middleware(req) {
+  const { pathname } = req.nextUrl;
+
+  // Only protect certain routes
+  if (!PROTECTED_PATHS.some((path) => pathname.startsWith(path))) {
+    return NextResponse.next();
+  }
+
+  // 1️⃣ Try NextAuth token (for web)
+  const session = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  if (session) {
+    req.user = session.user;
+    return NextResponse.next();
+  }
+
+  // 2️⃣ Try JWT token (for Flutter)
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = decoded;
+      return NextResponse.next();
+    } catch (err) {
+      return NextResponse.json({ message: "Invalid token" }, { status: 401 });
+    }
+  }
+
+  // 3️⃣ Otherwise unauthenticated
+  return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+}
+Add this to your next.config.js:
+export const config = {
+  matcher: ["/api/:path*"],
+};
+________________________________________
+✅ /api/events/route.js Example
+Now both web and Flutter clients can call this single API safely.
+import { NextResponse } from "next/server";
+import { EventModel } from "@/models/Event";
+
+export async function GET(req) {
+  // Web users authenticated via NextAuth
+  // Mobile users authenticated via JWT header
+  const user = req.user; // populated by middleware
+
+  if (!user) {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  }
+
+  const events = await EventModel.find({ userId: user.id });
+  return NextResponse.json({ success: true, data: events });
+}
+✅ Both web (cookie/session) and Flutter (Bearer JWT) users now hit the same endpoint and are authenticated properly.
+________________________________________
+🧩 4️⃣ Flow Summary
+Platform	Auth Mechanism	Token Type	Validation	Token Storage
+Web (Next.js)	NextAuth.js	Session / JWT	getToken()	accounts collection
+Flutter (Mobile)	Custom JWT	Bearer token	jwt.verify()	accounts collection (shared)
+Both share Google tokens	✅ Yes	Stored centrally	Refreshed via same helper	
+________________________________________
+✅ TL;DR — Unified System Design
+Component	Description
+NextAuth	Handles web login + stores Google tokens
+Custom /api/mobile/google-login	Handles Flutter login + stores tokens in same DB
+Shared accounts collection	Central token store for Google OAuth
+Middleware	Detects both NextAuth cookie or JWT header
+API routes (e.g., /api/events)	Work for both platforms seamlessly
+
+COMPLETE ROUTE LIST FOR NEW AUTH SYSTEM
+Below are all routes you’ll need — cleanly categorized by purpose:
+🔐 1. Core NextAuth Routes (handled automatically by NextAuth)
+Route	Method	Description
+/api/auth/[...nextauth]	All	Main NextAuth handler (email/password, Google, LinkedIn)
+/api/auth/signin	GET	Custom sign-in page (optional override)
+/api/auth/signout	GET	Sign out endpoint
+/api/auth/session	GET	Returns current session
+/api/auth/callback/google	GET	Handled by NextAuth provider
+/api/auth/callback/linkedin	GET	Handled by NextAuth provider
+✅ These are auto-managed by NextAuth, you’ll just configure them properly.
+👤 2. Manual Authentication Routes (for custom username/email + password)
+Route	Method	Purpose
+/api/auth/register	POST	Register new user (with Zod validation)
+/api/auth/login	POST	Manual login → issue JWT for Flutter
+/api/auth/logout	POST	Invalidate JWT (Flutter use only)
+/api/auth/verify-email	POST	Verify email link (skip for now)
+/api/auth/reset-password	POST	Reset password flow
+🌍 3. Flutter-Specific Auth Routes
+Route	Method	Purpose
+/api/mobile/google-login	POST	Accepts Google idToken / access_token from Flutter → verifies → returns JWT
+/api/mobile/linkedin-login	POST	Same for LinkedIn
+/api/mobile/refresh-token	POST	Refresh expired JWT using refresh token
+/api/mobile/user	GET	Returns user details (requires JWT in headers)
+🔄 4. Token and Session Management
+Route	Method	Purpose
+/api/auth/refresh-google-token	POST	Refresh Google token in accounts collection
+/api/auth/refresh-linkedin-token	POST	Refresh LinkedIn token
+/api/auth/check-session	GET	Validate NextAuth session (for web)
+/api/mobile/check-session	GET	Validate Flutter JWT session
+
+⚙️ 5. Utility / Middleware
+File	Purpose
+/lib/auth/nextAuthOptions.js	Full NextAuth config with credentials, Google, LinkedIn providers
+/lib/auth/jwt.js	Utility to issue/verify JWTs for Flutter
+/middleware.js	Protects server routes using NextAuth sessions or JWTs
+/lib/validation/authSchemas.js	Zod validation for register/login
+✅ This covers all web + mobile auth use cases:
+•	Manual login (email/password)
+•	OAuth login (Google, LinkedIn)
+•	Flutter login via token
+•	Token refresh
+•	Unified access control (middleware)
+I am migrating my Node.js backend authentication system to Next.js (App Router) using NextAuth v5 and MongoDB.
+My goal is to support:
+•	Web authentication using NextAuth
+•	Mobile (Flutter) authentication using JWT tokens
+•	Both manual email/password login and social login (Google, LinkedIn)
+•	Token storage using the accounts collection and user details in the users collection
+•	Validation using Zod
+I already have:
+•	✅ User model → stores user profile, role, email, password (hashed)
+•	✅ Account model → stores OAuth provider tokens (Google, LinkedIn)
+Please build the following:
+🧩 Authentication Setup
+1.	Configure NextAuth inside /app/api/auth/[...nextauth]/route.js with:
+o	Credentials provider (email/username + password)
+o	Google provider
+o	LinkedIn provider
+o	MongoDB Adapter using my User and Account models
+2.	In callbacks.jwt and callbacks.session, sync OAuth tokens into the accounts collection.
+3.	Use Zod for validating registration and login inputs.
+📱 Flutter Authentication
+4.	Create these REST API routes:
+o	/api/mobile/google-login
+o	/api/mobile/linkedin-login
+o	/api/mobile/refresh-token
+o	/api/mobile/user
+5.	These routes should:
+o	Accept tokens from Flutter (Google ID token or access token)
+o	Verify them server-side
+o	Create/update user + account in MongoDB
+o	Issue JWTs for mobile access (stored in secure storage on Flutter)
+🔐 Manual Authentication
+6.	Create /api/auth/register and /api/auth/login using Zod validation.
+7.	Hash passwords using bcryptjs.
+8.	Issue JWTs (for Flutter) upon successful login.
+🧱 Middleware & Session
+9.	Implement /middleware.js to:
+o	Protect API routes using NextAuth session (web)
+o	Protect mobile routes using JWT verification
+⚙️ Helpers
+10.	Create:
+o	/lib/auth/nextAuthOptions.js → all provider configs + callbacks
+o	/lib/auth/jwt.js → helper for issuing/verifying JWTs (Flutter)
+o	/lib/validation/authSchemas.js → Zod schemas for input validation
+💾 Database Adapter
+11.	Use MongoDBAdapter from @auth/mongodb-adapter and customize it to work with your AccountModel and UserModel.
+📘 Expected Outcome
+•	Web users login using NextAuth sessions (cookies)
+•	Flutter users login via JWT tokens
+•	Both share the same users and accounts collections
+•	Google/LinkedIn tokens are saved in accounts
+•	Credentials users are verified via hashed passwords in users
+•	API routes are protected and validated with Zod
+Please include:
+•	Folder structure
+•	Example NextAuth configuration file
+•	Example Flutter JWT login API
+•	Example Zod schema
+•	Middleware integration
+🧭 Recommended Folder Structure
+src/
+├── app/
+│   ├── api/
+│   │   ├── auth/
+│   │   │   ├── [...nextauth]/route.js
+│   │   │   ├── register/route.js
+│   │   │   ├── login/route.js
+│   │   │   ├── refresh-token/route.js
+│   │   ├── mobile/
+│   │   │   ├── google-login/route.js
+│   │   │   ├── linkedin-login/route.js
+│   │   │   ├── refresh-token/route.js
+│   │   │   ├── user/route.js
+│   ├── (frontend pages)
+├── lib/
+│   ├── auth/
+│   │   ├── nextAuthOptions.js
+│   │   ├── jwt.js
+│   ├── validation/
+│   │   ├── authSchemas.js
+│   ├── db.js
+├── models/
+│   ├── User.js
+│   ├── Account.js
+├── middleware.js
+
+
+
+
+
+
+1️⃣ How NextAuth Stores Tokens (Internally)
+When you use a database adapter like MongoDBAdapter, NextAuth automatically stores all provider tokens (like Google) in an accounts collection/table.
+A record typically looks like this:
+{
+  "_id": "66ecbdb4...",
+  "userId": "66ecb...",
+  "provider": "google",
+  "providerAccountId": "109823...",
+  "access_token": "ya29.a0AfH6SMA...",
+  "refresh_token": "1//0f...",
+  "expires_at": 1732789932
+}
+This means:
+•	You already have a central, persistent store for Google access + refresh tokens.
+•	You can reuse it for any client — Next.js frontend or Flutter app — if they share the same database.
+So technically: ✅ yes, the same adapter and DB can be used.
+🧩 2️⃣ What Happens in the Web Flow (NextAuth)
+When a web user logs in via Google:
+•	NextAuth handles OAuth redirect → gets access_token, refresh_token
+•	It stores them in your MongoDB accounts collection via the adapter
+•	It maintains a session (JWT or database) for the web user
+So your web users’ tokens are stored and refreshed automatically.
+📱 3️⃣ How Flutter Fits In
+Your Flutter app cannot directly use NextAuth’s cookie-based session system,
+but it can use the same database and tokens.
+You can do one of two things:
+🔹 Option A (Recommended): Let NextAuth handle Google login for web only, and Flutter gets tokens separately
+Flutter uses its own Google OAuth flow (e.g. google_sign_in package), gets an ID token, and sends it to your backend.
+You verify that ID token with Google, just like this:
+import { OAuth2Client } from "google-auth-library";
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export async function verifyGoogleToken(idToken) {
+  const ticket = await client.verifyIdToken({
+    idToken,
+    audience: process.env.GOOGLE_CLIENT_ID,
+  });
+  return ticket.getPayload();
+}
+Then you:
+•	Create or find a matching user in MongoDB
+•	Manually insert/update their accounts record with the access_token / refresh_token
+•	Reuse that same data your web app uses
+✅ Both clients share the same token store
+✅ You control refresh and expiry logic manually
+✅ No dependency on cookies or NextAuth session for mobile
+4️⃣ So, What’s the “Modern” Architecture?
+Layer	Web (Next.js)	Mobile (Flutter)
+Auth library	NextAuth.js	Custom login APIs
+Token storage	NextAuth adapter (accounts collection)	Same DB, read via REST API
+Session type	Cookies (NextAuth)	JWT (custom)
+Google token refresh	Auto via NextAuth callbacks	Handled by backend API using same DB
+DB adapter	MongoDBAdapter	Shared connection
+✅ You get a single source of truth (one DB for all tokens)
+✅ Both platforms share the same users + Google refresh tokens
+✅ You only need to implement refresh logic once (backend)
+
+5️⃣ Implementation Summary
+Web users (NextAuth):
+•	Login with Google → tokens saved to MongoDB automatically.
+Flutter users:
+1.	Use google_sign_in to get Google ID token.
+2.	Send that to /api/mobile/google-login.
+3.	Backend verifies, gets access_token + refresh_token from Google.
+4.	Save them in the same accounts collection.
+5.	Return JWT to Flutter for API access.
+6.	When needed, /api/mobile/google/tokens refreshes token from DB.
+Question	Answer
+Can you use the same NextAuth adapter for web + Flutter?	✅ Yes
+Are tokens saved in MongoDB?	✅ Yes (accounts collection)
+Can Flutter use them?	✅ Yes, via custom APIs
+Should both use cookies?	❌ No (web = cookies, Flutter = JWT)
+Is this modern + scalable?	💯 Yes — one token store, two auth layers
+1️⃣ How to Verify Flutter’s Google Token and Save It in NextAuth’s accounts Table
+When a user signs in on Flutter using google_sign_in, you get:
+•	idToken
+•	accessToken
+(you may also get serverAuthCode if using signInOption.scopes)
+Your Flutter app will send this idToken to your backend.
+✅ /api/mobile/google-login/route.js
+// app/api/mobile/google-login/route.js
+import { NextResponse } from "next/server";
+import { OAuth2Client } from "google-auth-library";
+import clientPromise from "@/lib/mongodb";
+import { UserModel } from "@/models/User";
+import jwt from "jsonwebtoken";
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export async function POST(req) {
+  try {
+    const { idToken, accessToken, refreshToken } = await req.json();
+
+    // 1️⃣ Verify Google token
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+
+    const email = payload.email;
+    const name = payload.name;
+    const image = payload.picture;
+
+    // 2️⃣ Find or create user
+    const db = (await clientPromise).db();
+    let user = await UserModel.findOne({ email });
+    if (!user) {
+      user = await UserModel.create({
+        firstName: name.split(" ")[0],
+        lastName: name.split(" ")[1] || "",
+        email,
+        userName: email.split("@")[0],
+        profilePicture: image,
+      });
+    }
+
+    // 3️⃣ Store Google tokens in NextAuth "accounts" collection
+    const account = await db.collection("accounts").findOne({
+      provider: "google",
+      userId: user._id.toString(),
+    });
+
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600; // 1 hour default
+
+    if (account) {
+      await db.collection("accounts").updateOne(
+        { _id: account._id },
+        {
+          $set: {
+            access_token: accessToken,
+            refresh_token: refreshToken,
+            expires_at: expiresAt,
+            provider: "google",
+            providerAccountId: payload.sub,
+          },
+        }
+      );
+    } else {
+      await db.collection("accounts").insertOne({
+        userId: user._id.toString(),
+        provider: "google",
+        providerAccountId: payload.sub,
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expires_at: expiresAt,
+      });
+    }
+
+    // 4️⃣ Create JWT for Flutter session
+    const appToken = jwt.sign(
+      { id: user._id, email: user.email, role: user.userType || "startup" },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    return NextResponse.json({
+      success: true,
+      message: "Login successful",
+      token: appToken,
+      user: {
+        id: user._id,
+        name,
+        email,
+        image,
+      },
+    });
+  } catch (err) {
+    console.error("Google login error:", err);
+    return NextResponse.json({ success: false, message: "Login failed" }, { status: 401 });
+  }
+}
+✅ Now Flutter users:
+•	Verify Google login via backend
+•	Have tokens stored in accounts (shared with web)
+•	Receive a JWT for API authentication
+________________________________________
+🔁 2️⃣ Reuse NextAuth’s Refresh Logic for Mobile Tokens
+You can use a shared helper function (same one used in authOptions.callbacks.jwt) to refresh tokens for both web and mobile.
+/lib/refreshGoogleToken.js
+export async function refreshGoogleToken(refresh_token) {
+  try {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        grant_type: "refresh_token",
+        refresh_token,
+      }),
+    });
+
+    const refreshed = await res.json();
+    if (!res.ok) throw refreshed;
+
+    return {
+      access_token: refreshed.access_token,
+      expires_at: Math.floor(Date.now() / 1000) + refreshed.expires_in,
+      refresh_token: refreshed.refresh_token || refresh_token,
+    };
+  } catch (err) {
+    console.error("Failed to refresh token:", err);
+    return null;
+  }
+}
+Then, in your event-scheduling or event-fetching APIs:
+Before using the Google token, check expiry, and if expired, call this helper to refresh and update MongoDB.
+✅ Works for both web (NextAuth) and mobile.
+________________________________________
+🔐 3️⃣ Unified Authentication for Protected API Routes
+Now for your main question:
+Both web and Flutter users call /api/events, which is protected —
+How can this API know whether the user is authenticated,
+given that web uses cookies and Flutter uses JWT headers?
+________________________________________
+✅ Approach: Dual Authentication Middleware
+We’ll write a middleware.js in your root directory (/app/middleware.js) that checks:
+1.	If the request comes with a NextAuth session cookie → validate with getToken()
+2.	Else, if it has an Authorization: Bearer <JWT> header → validate manually
+________________________________________
+/middleware.js
+import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import jwt from "jsonwebtoken";
+
+const PROTECTED_PATHS = ["/api/events", "/api/investors", "/api/startups"];
+
+export async function middleware(req) {
+  const { pathname } = req.nextUrl;
+
+  // Only protect certain routes
+  if (!PROTECTED_PATHS.some((path) => pathname.startsWith(path))) {
+    return NextResponse.next();
+  }
+
+  // 1️⃣ Try NextAuth token (for web)
+  const session = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  if (session) {
+    req.user = session.user;
+    return NextResponse.next();
+  }
+
+  // 2️⃣ Try JWT token (for Flutter)
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = decoded;
+      return NextResponse.next();
+    } catch (err) {
+      return NextResponse.json({ message: "Invalid token" }, { status: 401 });
+    }
+  }
+
+  // 3️⃣ Otherwise unauthenticated
+  return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+}
+Add this to your next.config.js:
+export const config = {
+  matcher: ["/api/:path*"],
+};
+________________________________________
+✅ /api/events/route.js Example
+Now both web and Flutter clients can call this single API safely.
+import { NextResponse } from "next/server";
+import { EventModel } from "@/models/Event";
+
+export async function GET(req) {
+  // Web users authenticated via NextAuth
+  // Mobile users authenticated via JWT header
+  const user = req.user; // populated by middleware
+
+  if (!user) {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  }
+
+  const events = await EventModel.find({ userId: user.id });
+  return NextResponse.json({ success: true, data: events });
+}
+✅ Both web (cookie/session) and Flutter (Bearer JWT) users now hit the same endpoint and are authenticated properly.
+________________________________________
+🧩 4️⃣ Flow Summary
+Platform	Auth Mechanism	Token Type	Validation	Token Storage
+Web (Next.js)	NextAuth.js	Session / JWT	getToken()	accounts collection
+Flutter (Mobile)	Custom JWT	Bearer token	jwt.verify()	accounts collection (shared)
+Both share Google tokens	✅ Yes	Stored centrally	Refreshed via same helper	
+________________________________________
+✅ TL;DR — Unified System Design
+Component	Description
+NextAuth	Handles web login + stores Google tokens
+Custom /api/mobile/google-login	Handles Flutter login + stores tokens in same DB
+Shared accounts collection	Central token store for Google OAuth
+Middleware	Detects both NextAuth cookie or JWT header
+API routes (e.g., /api/events)	Work for both platforms seamlessly
+Accounts Collection below -
+import mongoose, { Schema } from "mongoose";
+
+/**
+ * Account collection
+ * Centralized store for OAuth provider tokens (Google, LinkedIn)
+ * Shared between NextAuth (Web) and Flutter (Mobile)
+ */
+
+const accountSchema = new Schema(
+  {
+    // Linked user reference
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "Users",
+      required: true,
+      index: true,
+    },
+
+    // OAuth provider details
+    provider: {
+      type: String,
+      enum: ["google", "linkedin"],
+      required: true,
+    },
+    providerAccountId: {
+      type: String, // Google sub or LinkedIn ID
+      required: true,
+      index: true,
+    },
+
+    // Token details
+    access_token: { type: String },
+    refresh_token: { type: String },
+    id_token: { type: String },
+    token_type: { type: String },
+    scope: { type: String },
+    expires_at: { type: Date },
+
+    // LinkedIn specific field
+    session_state: { type: String },
+
+    // Track last token refresh/sync
+    lastSyncedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: true }
+);
+
+// ✅ Indexes for optimized lookups
+accountSchema.index({ provider: 1, providerAccountId: 1 }, { unique: true });
+accountSchema.index({ userId: 1, provider: 1 });
+
+// ✅ Instance Methods
+
+/** Update tokens after refresh */
+accountSchema.methods.updateTokens = async function (tokens = {}) {
+  this.access_token = tokens.access_token || this.access_token;
+  this.refresh_token = tokens.refresh_token || this.refresh_token;
+  this.id_token = tokens.id_token || this.id_token;
+  this.expires_at =
+    tokens.expires_at ||
+    new Date(Date.now() + (tokens.expires_in || 3600) * 1000);
+  this.lastSyncedAt = new Date();
+  return this.save();
+};
+
+/** Check if the token has expired */
+accountSchema.methods.isExpired = function () {
+  return !this.expires_at || this.expires_at < new Date();
+};
+
+// ✅ Static helper
+accountSchema.statics.findByUserAndProvider = function (userId, provider) {
+  return this.findOne({ userId, provider });
+};
+
+export const AccountModel =
+  mongoose.models.Accounts || mongoose.model("Accounts", accountSchema);

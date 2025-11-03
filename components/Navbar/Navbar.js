@@ -8,7 +8,6 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/Shared/ThemeToggle/ThemeToggle";
 import Logo from "@/Public/Images/thecapitalhub-logo.png";
-import { useCurrentUserData } from "@/hooks/useCurrentUserData.js";
 
 const navItems = [
 	{ name: "Home", href: "/" },
@@ -22,7 +21,7 @@ const navItems = [
 ];
 
 export default function Navbar() {
-	const { fullName, isAuthenticated } = useCurrentUserData();
+	const isAuthenticated = false;
 	const pathname = usePathname();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -87,7 +86,7 @@ export default function Navbar() {
 								href="/startup/accounts"
 								className="bg-[#111111] text-white text-xs lg:text-sm px-3 lg:px-6 py-2 rounded-full border border-[#FD5901] transition-colors whitespace-nowrap overflow-hidden text-ellipsis max-w-32"
 							>
-								{fullName}
+								Nitin Kumar
 							</Link>
 						) : (
 							<Link

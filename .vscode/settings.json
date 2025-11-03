@@ -2,7 +2,7 @@
 	"reactSnippets.settings.prettierEnabled": false,
 	"editor.bracketPairColorization.independentColorPoolPerBracketType": true,
 	"editor.defaultFormatter": "esbenp.prettier-vscode",
-	"workbench.colorTheme": "Dark Chai",
+	"workbench.colorTheme": "Visual Studio Light",
 	"prettier.enableDebugLogs": true,
 	"tailwindcss-intellisense.trace.server": "messages",
 	"tailwindCSS.emmetCompletions": true

@@ -3,22 +3,38 @@
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import AuthError from "@/components/Auth/AuthError";
 
-const LoginFormFields = ({ loginMethod, inputValues, handleInputChange }) => {
+const LoginFormFields = ({
+	loginMethod,
+	inputValues,
+	handleInputChange,
+	register,
+	errors,
+	authError,
+}) => {
 	return (
 		<>
+			{authError && <AuthError error={authError} className="mb-4" />}
+
 			{loginMethod === "email" ? (
 				<>
 					<div className="mb-4">
 						<Input
 							type="text"
-							name="usernameOrEmail"
+							name="identifier"
 							placeholder="Username or Email"
-							value={inputValues.usernameOrEmail}
+							value={inputValues.identifier}
 							onChange={handleInputChange}
 							className="bg-slate-100 dark:bg-slate-800 border-none h-12"
 							required
+							{...(register && register("identifier"))}
 						/>
+						{errors?.identifier && (
+							<p className="text-sm text-red-500 mt-1">
+								{errors.identifier.message}
+							</p>
+						)}
 					</div>
 					<div className="mb-6">
 						<Input
@@ -29,7 +45,13 @@ const LoginFormFields = ({ loginMethod, inputValues, handleInputChange }) => {
 							onChange={handleInputChange}
 							className="bg-slate-100 dark:bg-slate-800 border-none h-12"
 							required
+							{...(register && register("password"))}
 						/>
+						{errors?.password && (
+							<p className="text-sm text-red-500 mt-1">
+								{errors.password.message}
+							</p>
+						)}
 					</div>
 				</>
 			) : (
@@ -42,9 +64,9 @@ const LoginFormFields = ({ loginMethod, inputValues, handleInputChange }) => {
 						</div>
 						<Input
 							type="tel"
-							name="phoneNumber"
+							name="phone"
 							placeholder="Mobile Number"
-							value={inputValues.phoneNumber}
+							value={inputValues.phone}
 							onChange={handleInputChange}
 							className="bg-transparent border-none h-full focus-visible:ring-0 focus-visible:ring-offset-0"
 							required
@@ -53,7 +75,7 @@ const LoginFormFields = ({ loginMethod, inputValues, handleInputChange }) => {
 				</div>
 			)}
 
-			<div className="flex items-center justify-between mb-6">
+			{/* <div className="flex items-center justify-between mb-6">
 				<div className="flex items-center space-x-2">
 					<Checkbox id="stay-signed" />
 					<label
@@ -72,7 +94,7 @@ const LoginFormFields = ({ loginMethod, inputValues, handleInputChange }) => {
 						Forgot Password?
 					</Link>
 				)}
-			</div>
+			</div> */}
 		</>
 	);
 };

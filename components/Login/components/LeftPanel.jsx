@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import FloatingCircles from "@/components/Login/components/FloatingCircles.jsx";
 import LoginRocket from "@/public/Images/login/LoginRocket.png";
+import { ArrowLeft } from "lucide-react";
 
 const LeftPanel = ({ userType }) => {
 	const containerVariants = {
@@ -36,6 +37,12 @@ const LeftPanel = ({ userType }) => {
 			initial="hidden"
 			animate="visible"
 		>
+			<header className="absolute top-5 left-5 z-10 p-4 flex justify-between items-center">
+				<Link href="/" className="flex items-center text-primary">
+					<ArrowLeft className="mr-2 h-5 w-5" />
+					<span>Back</span>
+				</Link>
+			</header>
 			<FloatingCircles />
 
 			<motion.div variants={itemVariants} className="relative z-10 mb-8">

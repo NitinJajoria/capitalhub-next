@@ -1,58 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { signIn } from "next-auth/react";
 import { FaLinkedin } from "react-icons/fa";
 import styles from "./LinkedInLogin.module.scss"; // Import styles
 
-const LinkedInLogin = ({ setError }) => {
+const LinkedInLogin = ({ setError, isMobile = false }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
-  const handleLinkedInLogin = () => {
-    setIsLoading(true);
-    const clientId = process.env.NEXT_PUBLIC_LINKEDIN_CLIENT_ID;
-    const redirectUri = process.env.NEXT_PUBLIC_LINKEDIN_REDIRECT_URI;
-
-    const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(
-      redirectUri
-    )}&scope=r_liteprofile%20r_emailaddress%20w_member_social`;
-
-    window.location.href = authUrl;
-  };
-
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get("code");
-
-    if (code) {
-      exchangeCodeForTokens(code);
-      window.history.replaceState({}, document.title, window.location.pathname);
+  const handleLinkedInLogin = async () => {
+    if (isMobile) {
+      // For mobile, show alert that LinkedIn should be implemented in mobile app
+      alert("LinkedIn Sign In should be implemented in the mobile app");
+      return;
     }
-  }, []);
 
-  const exchangeCodeForTokens = async (code) => {
+    setIsLoading(true);
+    setError(""); // Clear any previous errors
+
     try {
-      const response = await fetch("/api/auth/linkedin", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ code }),
+      await signIn("linkedin", { 
+        callbackUrl: "/auth/check-user-type",
+        redirect: true 
       });
-
-      const data = await response.json();
-      if (data.success) {
-        localStorage.setItem("accessToken", data.token);
-        router.push("/dashboard");
-      }
     } catch (error) {
-      setError("LinkedIn login failed.");
+      console.error("LinkedIn login error:", error);
+      setError("LinkedIn login failed. Please try again.");
+      setIsLoading(false);
     }
   };
 
   return (
-    <button className={styles.linkedinButton} onClick={handleLinkedInLogin} disabled={isLoading}>
+    <button 
+      className={styles.linkedinButton} 
+      onClick={handleLinkedInLogin} 
+      disabled={isLoading}
+      type="button"
+    >
       {isLoading ? <div className={styles.spinner}></div> : <FaLinkedin size={24} />}
     </button>
   );
